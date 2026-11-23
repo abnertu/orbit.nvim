@@ -97,7 +97,7 @@ local ok, err = xpcall(function()
     "real Hangar did not reorder and disable Orbit's Python formatters: "
       .. vim.inspect(by_ft.python)
   )
-  assert(vim.deep_equal(by_ft.lua, { "stylua" }))
+  assert(vim.deep_equal(by_ft.lua, { "stylua", lsp_format = "first" }), vim.inspect(by_ft.lua))
   assert(formatter.opts.formatters_by_ft.python[1] == "ruff_fix", "Hangar mutated Orbit's opts")
   print("PASS real Hangar filters conform after Orbit's formatter owner sets it up")
 
