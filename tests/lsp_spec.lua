@@ -25,9 +25,11 @@ end)
 
 check("unknown server flag fails schema validation before side effects", function()
   local previous = orbit.get_config()
-  local ok, err = pcall(orbit.setup, { modules = {
-    lsp = { servers = { roslyn = true } },
-  } })
+  local ok, err = pcall(orbit.setup, {
+    modules = {
+      lsp = { servers = { roslyn = true } },
+    },
+  })
   assert(not ok and tostring(err):find("roslyn", 1, true))
   assert(vim.deep_equal(orbit.get_config(), previous))
 end)
@@ -56,6 +58,7 @@ check("server failures are isolated and diagnostics remain compatible", function
     if name == "powershell_es" then
       error("injected PowerShell activation failure")
     end
+
     activated[#activated + 1] = name
   end
   vim.diagnostic.config = function(opts)

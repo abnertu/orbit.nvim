@@ -59,6 +59,7 @@ local function values()
   for _, name in ipairs(option_names) do
     result[name] = vim.api.nvim_get_option_value(name, { scope = "global" })
   end
+
   return result
 end
 
@@ -76,6 +77,7 @@ local function refresh()
       }
     end
   end
+
   for name, value in pairs(values()) do
     local entry = entries[name]
     local source = vim.api.nvim_get_option_info2(name, {}).last_set_sid
@@ -96,6 +98,7 @@ local function write(desired)
   if not ok then
     error(err, 0)
   end
+
   for name, value in pairs(values()) do
     entries[name].observed = value
     entries[name].source = vim.api.nvim_get_option_info2(name, {}).last_set_sid
@@ -118,6 +121,7 @@ local function observe()
   if observing then
     return
   end
+
   local group = vim.api.nvim_create_augroup("OrbitTerminalShell", { clear = true })
   vim.api.nvim_create_autocmd("OptionSet", {
     group = group,
@@ -126,6 +130,7 @@ local function observe()
       if writing then
         return
       end
+
       local entry = entries[event.match]
       local value = vim.api.nvim_get_option_value(event.match, { scope = "global" })
       entry.original, entry.observed, entry.explicit, entry.owned = value, value, true, nil
@@ -145,18 +150,22 @@ local function split(shell)
   if vim.fn.executable(shell) == 1 then
     return { shell }
   end
+
   local args, pos = {}, 1
   while true do
     local _, last, argument = shell:find('^%s*"([^"]*)"', pos)
     if not last then
       _, last, argument = shell:find("^%s*(%S+)", pos)
     end
+
     if not last then
       break
     end
+
     args[#args + 1] = argument
     pos = last + 1
   end
+
   return args
 end
 
@@ -176,6 +185,7 @@ function M.capture()
   if vim.fn.has("win32") ~= 1 then
     return
   end
+
   refresh()
   return { values = values(), entries = vim.deepcopy(entries), active = active }
 end
@@ -194,6 +204,7 @@ function M.setup(enabled)
   if vim.fn.has("win32") ~= 1 then
     return
   end
+
   refresh()
   observe()
   local desired = values()
@@ -201,8 +212,10 @@ function M.setup(enabled)
     if entry.owned ~= nil and desired[name] == entry.owned then
       desired[name] = entry.original
     end
+
     entry.owned = nil
   end
+
   if enabled then
     if not entries.shell.explicit then
       for _, candidate in ipairs(profiles) do
@@ -213,6 +226,7 @@ function M.setup(enabled)
         end
       end
     end
+
     local selected = profile(split(desired.shell)[1] or "")
     if selected then
       for name, value in pairs(selected.options) do
@@ -222,6 +236,7 @@ function M.setup(enabled)
       end
     end
   end
+
   write(desired)
   active = enabled
 end
@@ -233,6 +248,7 @@ function M.argv()
   if #args == 1 and selected then
     vim.list_extend(args, selected.interactive)
   end
+
   return args
 end
 

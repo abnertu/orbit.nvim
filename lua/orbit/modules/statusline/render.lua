@@ -83,6 +83,7 @@ function M.container(children, opts)
       "container child " .. index .. " must be a component or a container"
     )
   end
+
   return { kind = "container", children = children, gap = width(opts.gap, "container gap") }
 end
 
@@ -128,6 +129,7 @@ local function evaluate(item, ctx, default)
   if type(item) == "function" then
     return item(ctx)
   end
+
   local visible = {}
   for _, child in ipairs(item.children) do
     local text = evaluate(child, ctx, default)
@@ -135,6 +137,7 @@ local function evaluate(item, ctx, default)
       visible[#visible + 1] = text
     end
   end
+
   return table.concat(visible, blank(item.gap or default))
 end
 
@@ -179,8 +182,10 @@ function M.compose(layout, win)
           output[pending.index] = blank(pending.width)
           pending = nil
         end
+
         seen = false
       end
+
       output[#output + 1] = item.text
     else
       local text = evaluate(item, ctx, default)
@@ -192,11 +197,13 @@ function M.compose(layout, win)
             or space
           pending = nil
         end
+
         output[#output + 1] = text
         seen = true
       end
     end
   end
+
   -- A trailing pending spacer stays empty.
   return table.concat(output)
 end
@@ -230,6 +237,7 @@ local function git(ctx)
   then
     return ""
   end
+
   local text = part("OrbitStGit", escape(head))
   local status = vim.b[buffer].gitsigns_status_dict
   if type(status) == "table" and ctx.width >= minimum.git_counts then
@@ -244,6 +252,7 @@ local function git(ctx)
       end
     end
   end
+
   return text
 end
 
@@ -255,11 +264,13 @@ local function file(ctx)
   if vim.bo[buffer].buftype ~= "" or vim.bo[buffer].filetype == "NvimTree" then
     return ""
   end
+
   local relative = name == "" and "[No Name]" or vim.fn.fnamemodify(name, ":.")
   local segments = vim.split(relative:gsub("\\", "/"), "/", { plain = true })
   if #segments > 3 then
     segments = { segments[1], "…", segments[#segments - 1], segments[#segments] }
   end
+
   local tail = table.remove(segments) or relative
   local directory = #segments > 0
       and ctx.width >= minimum.detail
@@ -285,6 +296,7 @@ local function label(ctx)
   if buftype == "" then
     return ""
   end
+
   local name = vim.api.nvim_buf_get_name(ctx.buffer)
   if buftype == "terminal" then
     -- term://{cwd}//{pid}:{command}
@@ -307,6 +319,7 @@ local function label(ctx)
         type(title) == "string" and title ~= "" and part("OrbitStDim", " " .. escape(title)) or ""
       )
   end
+
   local filetype = vim.bo[ctx.buffer].filetype
   return part("OrbitStFile", escape(filetype ~= "" and filetype or buftype))
 end
@@ -317,6 +330,7 @@ local function symbols(ctx)
   if ctx.width < minimum.symbols or vim.bo[ctx.buffer].buftype ~= "" then
     return ""
   end
+
   return require("orbit.modules.statusline.symbols").render()
 end
 
@@ -332,10 +346,12 @@ local function search()
   if not M.highlighting() then
     return ""
   end
+
   local ok, count = pcall(vim.fn.searchcount, { maxcount = 999, timeout = 20 })
   if not ok or type(count) ~= "table" or (count.total or 0) == 0 then
     return ""
   end
+
   -- incomplete = 2 means the count stopped at maxcount.
   local total = count.incomplete == 2 and ">" .. count.maxcount or tostring(count.total)
   return part("OrbitStDim", "\u{F002} " .. count.current .. "/" .. total)
@@ -347,6 +363,7 @@ local function selection()
   if not current:find("^[vV\22]") then
     return ""
   end
+
   local lines = math.abs(vim.fn.line("v") - vim.fn.line(".")) + 1
   local size = (current == "v" and lines == 1)
       and tostring(math.abs(vim.fn.charcol("v") - vim.fn.charcol(".")) + 1)
@@ -369,11 +386,13 @@ local function diagnostics(ctx)
       result[#result + 1] = part(item[3], item[2] .. count)
     end
   end
+
   -- Info and hint carry less signal, so they share one dim count.
   local minor = (counts[severity.INFO] or 0) + (counts[severity.HINT] or 0)
   if minor > 0 then
     result[#result + 1] = part("OrbitStDim", "\u{F02FC} " .. minor)
   end
+
   return table.concat(result, " ")
 end
 
@@ -388,16 +407,20 @@ local function format(ctx)
   if bo.buftype ~= "" then
     return ""
   end
+
   local flags = {}
   if bo.fileformat ~= vim.split(vim.o.fileformats, ",", { plain = true })[1] then
     flags[#flags + 1] = line_endings[bo.fileformat] or bo.fileformat
   end
+
   if bo.fileencoding ~= "" and bo.fileencoding ~= "utf-8" then
     flags[#flags + 1] = bo.fileencoding
   end
+
   if bo.bomb then
     flags[#flags + 1] = "BOM"
   end
+
   return #flags > 0 and part("OrbitStFormat", escape(table.concat(flags, " "))) or ""
 end
 
@@ -407,12 +430,14 @@ local function lsp(ctx)
   if ctx.width < minimum.lsp then
     return ""
   end
+
   local names = {}
   for _, client in ipairs(vim.lsp.get_clients({ bufnr = ctx.buffer })) do
     if client.name ~= "copilot" then
       names[#names + 1] = client.name
     end
   end
+
   table.sort(names)
   return #names > 0 and part("OrbitStLsp", escape(table.concat(names, " "))) or ""
 end
@@ -423,6 +448,7 @@ local function position(ctx)
   if vim.bo[ctx.buffer].buftype == "terminal" then
     return ""
   end
+
   return part("OrbitStPos", "%l:%v")
     .. (ctx.width >= minimum.detail and part("OrbitStDim", " %P") or "")
 end

@@ -61,6 +61,7 @@ local function attributes(source, location)
   if result.restart ~= nil then
     assert(result.restart == true, location .. ": @restart(true) is required")
   end
+
   return result
 end
 
@@ -98,6 +99,7 @@ local function field_type(source, location, classes, stack)
         stack
       )
     end
+
     stack[source] = nil
     return result
   end
@@ -110,6 +112,7 @@ local function field_type(source, location, classes, stack)
     values[#values + 1] = value
     exact[#exact + 1] = "'" .. value .. "'"
   end
+
   assert(
     #values > 0 and table.concat(exact, "|") == source,
     location .. ": unsupported LuaDoc type " .. source
@@ -162,6 +165,7 @@ compile_field = function(type_name, metadata, description, location, classes, st
           location .. ": " .. name .. " requires a numeric type"
         )
       end
+
       node[name] = value
     end
   end
@@ -173,12 +177,15 @@ compile_field = function(type_name, metadata, description, location, classes, st
   if node.minimum then
     assert(node.default >= node.minimum, location .. ": default is below minimum")
   end
+
   if node.maximum then
     assert(node.default <= node.maximum, location .. ": default exceeds maximum")
   end
+
   if node.minLength then
     assert(vim.fn.strchars(node.default) >= node.minLength, location .. ": default is too short")
   end
+
   if node.enum then
     assert(
       vim.tbl_contains(node.enum, node.default),
@@ -299,9 +306,11 @@ local function encode_pretty(value, depth)
     for _, item in ipairs(value) do
       entries[#entries + 1] = next_indent .. encode_pretty(item, depth + 1)
     end
+
     if #entries == 0 then
       return "[]"
     end
+
     return "[\n" .. table.concat(entries, ",\n") .. "\n" .. indent .. "]"
   end
 
@@ -313,9 +322,11 @@ local function encode_pretty(value, depth)
       .. ": "
       .. encode_pretty(value[key], depth + 1)
   end
+
   if #entries == 0 then
     return "{}"
   end
+
   return "{\n" .. table.concat(entries, ",\n") .. "\n" .. indent .. "}"
 end
 
@@ -333,10 +344,12 @@ function M.check(root)
   if not ok then
     return false, "settings.schema.json is missing"
   end
+
   local current = table.concat(lines, "\n") .. "\n"
   if current ~= M.generate(root) then
     return false, "settings.schema.json is stale; run scripts/generate_schema.lua"
   end
+
   return true
 end
 

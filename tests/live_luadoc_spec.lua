@@ -14,9 +14,11 @@ for _, repository in ipairs(sources) do
   if not vim.env.ORBIT_TYPE_PLUGIN_ROOT then
     lock.checkout(name, repository, directory)
   end
+
   assert(vim.fn.isdirectory(directory .. "/lua") == 1, "missing type library: " .. directory)
   vim.opt.rtp:append(directory)
 end
+
 if vim.env.ORBIT_TYPE_PLUGIN_ROOT then
   for name, kind in vim.fs.dir(plugins) do
     if kind == "directory" then
@@ -94,6 +96,7 @@ local ok, err = xpcall(function()
             found = true
           end
         end
+
         return found
       end, 100),
       "missing typed completion: " .. expression .. field
@@ -120,6 +123,7 @@ local ok, err = xpcall(function()
           return false
         end
       end
+
       return true
     end, 100),
     "annotation-only types remain undefined"

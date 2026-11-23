@@ -47,11 +47,13 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   local c = vim.deepcopy(accepted)
   local events = { "BufWritePost", "BufReadPost", "InsertLeave" }
   if c.lint_on_change then
     events[#events + 1] = "TextChanged"
   end
+
   return {
     {
       "mfussenegger/nvim-lint",

@@ -24,6 +24,7 @@ package.preload.lazy = function()
       for _, entry in ipairs(entries) do
         found[entry[1]] = true
       end
+
       assert(found["nvim-mini/mini.icons"])
       assert(found["lewis6991/gitsigns.nvim"])
       assert(config.defaults.lazy == true)

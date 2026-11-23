@@ -171,6 +171,7 @@ end)
       vim.fn.mkdir(vim.fs.dirname(target), "p")
       assert(vim.uv.fs_copyfile(vim.fs.joinpath(root, name), target))
     end
+
     local options = {
       site = site,
       installed = installed,
@@ -237,10 +238,12 @@ end)
         if event == "VeryLazy" then
           very_lazy = index
         end
+
         if event == "LazyLoad:noice.nvim" then
           noice_load = index
         end
       end
+
       assert(very_lazy and noice_load and very_lazy < noice_load, "Noice did not load on VeryLazy")
     end
 
@@ -268,6 +271,7 @@ end)
       else
         commandline(":" .. text)
       end
+
       local state = await(function(s)
         return s.mode == "c"
           and s.command_type == ":"
@@ -295,6 +299,7 @@ end)
           exec(string.format("assert(not vim.api.nvim_win_is_valid(%d)); return true", window.id))
         end
       end
+
       owner_state(state)
     end
 
@@ -312,6 +317,7 @@ end)
       for _, name in ipairs({ "OrbitCmdlineAlpha", "OrbitCmdlineBeta", "OrbitCmdlineGamma" }) do
         assert(vim.tbl_contains(menu.items, name), "missing first-batch candidate: " .. name)
       end
+
       record("candidates", menu)
       -- Observe selection, preview text, and menu redraw before the next key.
       ---@param index integer
@@ -436,10 +442,12 @@ end)
         if event == "CmdlineEnter" and not first_enter then
           first_enter = index
         end
+
         if event == "LazyLoad:blink.cmp" then
           blink_load = index
         end
       end
+
       assert(
         first_enter and blink_load and first_enter < blink_load,
         "Blink did not load on CmdlineEnter"
@@ -483,6 +491,7 @@ end)
         assert(vim.deep_equal(found.lines, initial.lines))
         exec("vim.api.nvim_win_set_cursor(0,{2,0}); return true")
       end
+
       local before = snapshot()
       exec("require('orbit.tests.live_cmdline_completion').repeat_setup(); return true")
       assert(
@@ -513,6 +522,7 @@ end)
       assert(vim.deep_equal(snapshot().loaded, before.loaded))
       cancel(enter("OrbitCmdlineGamma"))
     end
+
     local final = snapshot()
     owner_state(final)
     assert(closed(final) and #final.errors == 0 and final.errmsg == "")
@@ -530,6 +540,7 @@ end)
     for _, count in pairs(final.loaded) do
       assert(count == 1, "plugin activation repeated")
     end
+
     print("PASS " .. kind .. " commandline input, acceptance, cancellation, search, and ownership")
   end, debug.traceback)
   if job > 0 then
@@ -539,10 +550,12 @@ end)
       vim.fn.jobstop(job)
       vim.fn.jobwait({ job }, 2000)
     end
+
     if ok then
       assert(exit == 0, "child shutdown failed")
     end
   end
+
   assert(
     ok,
     "FAIL "
@@ -563,6 +576,7 @@ local ok, err = xpcall(function()
     lock.checkout(dependency[1], dependency[2], path)
     paths[dependency[1]] = path
   end
+
   check(true, true)
   check(true, false)
   check(false, true)
@@ -580,6 +594,7 @@ local ok, err = xpcall(function()
       check(true, messages, scenario)
     end
   end
+
   check(false, true, "batch")
 end, debug.traceback)
 local removed = vim.fn.delete(workspace, "rf")

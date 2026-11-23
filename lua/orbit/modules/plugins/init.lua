@@ -43,6 +43,7 @@ local function clear_searcher()
         break
       end
     end
+
     searcher = nil
   end
 end
@@ -58,9 +59,11 @@ function M.activate(event)
   if state == "loading" or state == "loaded" then
     return
   end
+
   if state == "failed" then
     error(failure, 0)
   end
+
   assert(state == "pending", "plugin startup is not enabled")
 
   local previous = {}
@@ -79,6 +82,7 @@ function M.activate(event)
       local path = require("orbit.lazy_bootstrap").ensure(options)
       vim.opt.rtp:prepend(path)
     end
+
     vim.go.loadplugins = true
     -- Lazy resets runtimepath, including native pack/start installations.
     -- Keep Orbit's manifest, deferred helpers, and after queries discoverable.
@@ -164,12 +168,14 @@ local function install()
         return loaded
       end
     end
+
     for _, loader in ipairs(package.loaders) do
       local result, data = loader(name)
       if type(result) == "function" then
         return result, data
       end
     end
+
     return "\n\tno plugin module found after orbit.nvim activation"
   end
   table.insert(package.loaders, searcher)
@@ -199,9 +205,11 @@ function M.restore(snapshot)
   if group ~= snapshot.group then
     clear_group()
   end
+
   if searcher ~= snapshot.searcher then
     clear_searcher()
   end
+
   group = snapshot.group
   searcher = snapshot.searcher
   options = snapshot.options and vim.deepcopy(snapshot.options) or nil
@@ -218,14 +226,17 @@ function M.setup(opts)
     assert(vim.deep_equal(options, opts), "plugin startup options require restarting Neovim")
     return
   end
+
   if opts.enabled and opts.bootstrap then
     assert(opts.path ~= "", "bootstrap requires a nonempty installation path")
   end
+
   options = vim.deepcopy(opts)
   if not opts.enabled then
     state = "disabled"
     return
   end
+
   initial_loadplugins = vim.go.loadplugins
   state = "pending"
   install()

@@ -23,6 +23,7 @@ local function equal_path(left, right)
   if vim.fn.has("win32") == 1 then
     left, right = left:lower(), right:lower()
   end
+
   return left == right
 end
 
@@ -38,6 +39,7 @@ check("default leader actions replace fixed physical slots", function()
   for _, lhs in ipairs({ " bn", " fd", " tf" }) do
     assert(type(mapping(lhs).callback) == "function", "missing " .. lhs)
   end
+
   assert(mapping(" w").rhs:lower():find("write", 1, true))
 end)
 
@@ -120,10 +122,11 @@ end)
 
 check("save key collisions are rejected before replacing accepted values", function()
   local before = orbit.get_config()
-  local ok, err =
-    pcall(orbit.setup, { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       keymaps = { leader = ",", save = "<leader>bn" },
-    } })
+    },
+  })
   assert(not ok and tostring(err):find("duplicate leader mapping", 1, true))
   assert(vim.deep_equal(orbit.get_config(), before))
   assert(type(mapping(",bn").callback) == "function")

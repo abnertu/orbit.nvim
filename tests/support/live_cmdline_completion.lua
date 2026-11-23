@@ -49,6 +49,7 @@ return function(opts)
   if vim.fn.has("win32") == 1 then
     source, installed = source:lower(), installed:lower()
   end
+
   assert(source:sub(1, #installed + 1) == installed .. "/", "wrong native Orbit installation")
 
   ---@type string[], string[], string[], string[], table<string, integer>
@@ -60,6 +61,7 @@ return function(opts)
     if level and level >= vim.log.levels.ERROR then
       errors[#errors + 1] = tostring(message)
     end
+
     return notify(message, level, options)
   end
   vim.ui_attach(
@@ -71,6 +73,7 @@ return function(opts)
         for _, chunk in ipairs(content) do
           parts[#parts + 1] = chunk[2]
         end
+
         errors[#errors + 1] = table.concat(parts)
       end
     end
@@ -111,6 +114,7 @@ return function(opts)
       executed[#executed + 1] = name
     end, {})
   end
+
   vim.bo.filetype = "text"
   vim.api.nvim_buf_set_lines(buffer, 0, -1, false, {
     "orbitSearchUniqueBackward",
@@ -129,6 +133,7 @@ return function(opts)
   for _, name in ipairs(manifest.order) do
     modules[name] = { enabled = false }
   end
+
   -- Hangar loads independently of Mason enablement.
   modules.mason = { enabled = false, hangar = { enabled = false } }
   modules.completion = { enabled = opts.completion, cmdline = opts.cmdline }
@@ -144,13 +149,16 @@ return function(opts)
     if type(spec) == "string" then
       spec = { spec }
     end
+
     spec.dir = assert(opts.dependencies[spec[1]:match("[^/]+$")], spec[1])
     if type(spec.dependencies) == "string" then
       spec.dependencies = { spec.dependencies }
     end
+
     for index, dependency in ipairs(spec.dependencies or {}) do
       spec.dependencies[index] = localize(dependency)
     end
+
     return spec
   end
 
@@ -165,6 +173,7 @@ return function(opts)
           spec.opts.fuzzy.implementation = "lua"
         end
       end
+
       return specs
     end,
     repeat_setup = function()
@@ -185,6 +194,7 @@ return function(opts)
           items[#items + 1] = item.label
         end
       end
+
       ---@type Orbit.LiveCmdlineWindow[]
       local windows = {}
       for _, window in ipairs(vim.api.nvim_list_wins()) do
@@ -196,6 +206,7 @@ return function(opts)
           lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false),
         }
       end
+
       return {
         mode = vim.api.nvim_get_mode().mode,
         command = vim.fn.getcmdline(),

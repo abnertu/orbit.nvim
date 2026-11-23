@@ -17,6 +17,7 @@ local function listed_others(current)
       result[#result + 1] = buffer
     end
   end
+
   return result
 end
 
@@ -32,6 +33,7 @@ function M.close_current()
     require("snacks").bufdelete()
     return
   end
+
   local ok, err = require("orbit.buffers").close(buffer)
   assert(ok, err)
 end
@@ -46,9 +48,11 @@ function M.close_others()
   for _, buffer in ipairs(others) do
     assert(not protected(buffer), "other buffer has unsaved changes: " .. buffer)
   end
+
   for _, buffer in ipairs(others) do
     vim.api.nvim_buf_delete(buffer, { force = false })
   end
+
   return #others
 end
 

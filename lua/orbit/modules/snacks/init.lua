@@ -47,6 +47,7 @@ local function notification_filter(notif)
       return false
     end
   end
+
   return true
 end
 
@@ -210,6 +211,7 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   return {
     {
       "folke/snacks.nvim",

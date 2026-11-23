@@ -9,9 +9,11 @@ function M.platform_name(windows, mac, machine)
   if windows then
     return "win"
   end
+
   if mac then
     return machine == "arm64" and "macos-arm64" or "macos"
   end
+
   return "linux"
 end
 

@@ -56,6 +56,7 @@ check("reapplying highlights never derives a new palette from Orbit overrides", 
   for _ = 1, 3 do
     runtime.apply_highlights()
   end
+
   assert(vim.deep_equal(runtime.palette(), before), "repeated highlights changed the palette")
   assert(hl("DiagnosticInfo").fg == before.green and hl("DiagnosticHint").fg == before.purple)
   assert(hl("OrbitStFill").bg == before.statusline_bg)

@@ -17,6 +17,7 @@ local function git(args, context)
       0
     )
   end
+
   return vim.trim(result.stdout or "")
 end
 
@@ -24,12 +25,14 @@ local function locked_revision(path)
   if vim.fn.filereadable(path) == 0 then
     return nil
   end
+
   local ok, decoded = pcall(vim.json.decode, table.concat(vim.fn.readfile(path), "\n"))
   assert(ok and type(decoded) == "table", "invalid Lazy lockfile JSON: " .. path)
   local entry = decoded["lazy.nvim"]
   if not entry then
     return nil
   end
+
   local revision = entry.commit
   assert(
     type(revision) == "string" and #revision == 40 and revision:match("^[0-9a-fA-F]+$"),
@@ -87,6 +90,7 @@ function M.ensure(opts)
     vim.fn.delete(path, "rf")
     error(tostring(err), 0)
   end
+
   assert(vim.uv.fs_stat(path), "Lazy clone did not create " .. path)
   return path
 end

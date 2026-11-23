@@ -25,6 +25,7 @@ local function initialize(path)
     assert(stat.type == "file", "settings path must be a regular file: " .. path)
     return
   end
+
   assert(code == "ENOENT", "cannot inspect settings path: " .. tostring(err))
 
   local parent = vim.fs.dirname(path)
@@ -42,6 +43,7 @@ local function initialize(path)
     assert(open_code == "EEXIST", "cannot create settings: " .. tostring(open_error))
     return
   end
+
   local written, write_error = vim.uv.fs_write(handle, content, 0)
   local closed, close_error = vim.uv.fs_close(handle)
   if not written or written ~= #content or not closed then
@@ -71,6 +73,7 @@ local function info(path)
   else
     lines[#lines + 1] = "No accepted configuration."
   end
+
   vim.cmd.new()
   local buffer = vim.api.nvim_get_current_buf()
   vim.bo[buffer].buftype = "nofile"
@@ -125,6 +128,7 @@ function M.restore(snapshot)
   if owned_name then
     pcall(vim.api.nvim_del_user_command, owned_name)
   end
+
   owned_name, owned_path = nil, nil
   if snapshot.name then
     register(snapshot.name)
@@ -139,9 +143,11 @@ function M.setup(opts)
     if owned_name then
       vim.api.nvim_del_user_command(owned_name)
     end
+
     owned_name, owned_path = nil, nil
     return
   end
+
   assert(opts.name:match("^[A-Z][A-Za-z0-9]*$"), "command name must begin with an uppercase letter")
   if owned_name ~= opts.name then
     assert(
@@ -151,9 +157,11 @@ function M.setup(opts)
     if owned_name then
       vim.api.nvim_del_user_command(owned_name)
     end
+
     register(opts.name)
     owned_name = opts.name
   end
+
   owned_path = opts.path
 end
 

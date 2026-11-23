@@ -12,6 +12,7 @@ local function check(label, fn)
   if not ok then
     error("FAIL " .. label .. "\n" .. tostring(err), 0)
   end
+
   passed = passed + 1
   print("PASS " .. label)
 end
@@ -21,6 +22,7 @@ local function with_settings(contents, fn)
   if contents ~= nil then
     assert(vim.fn.writefile({ contents }, path) == 0)
   end
+
   local ok, err = xpcall(function()
     fn(path)
   end, debug.traceback)

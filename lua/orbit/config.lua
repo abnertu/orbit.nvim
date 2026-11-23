@@ -61,11 +61,14 @@ local function default_for(node)
     for name, child in pairs(node.properties or {}) do
       result[name] = default_for(child)
     end
+
     return result
   end
+
   if node.default ~= nil then
     return vim.deepcopy(node.default)
   end
+
   if node.type == "array" then
     return {}
   end
@@ -113,8 +116,10 @@ local function resolve(value, node, path)
       if child == nil then
         error(path .. "." .. name .. ": unknown setting", 0)
       end
+
       overrides[name] = resolve(child_value, child, path .. "." .. name)
     end
+
     -- Validate first, then overlay only supplied fields. Deep merging would
     -- merge arrays by index and change the settings replacement contract.
     return vim.tbl_extend("force", default_for(node), overrides)
@@ -124,6 +129,7 @@ local function resolve(value, node, path)
       result[index] =
         resolve(item, assert(node.items, "array schema needs items"), path .. "[" .. index .. "]")
     end
+
     return result
   end
 
@@ -136,9 +142,11 @@ local function has_restart(node)
   if node["x-orbit-restart"] then
     return true
   end
+
   if node.type == "array" then
     return has_restart(assert(node.items, "array schema needs items"))
   end
+
   if node.type == "object" then
     for _, child in pairs(node.properties or {}) do
       if has_restart(child) then
@@ -146,6 +154,7 @@ local function has_restart(node)
       end
     end
   end
+
   return false
 end
 
@@ -155,6 +164,7 @@ local function defer_node(current, requested, node, path, pending)
       pending[path] = vim.deepcopy(requested)
       return vim.deepcopy(current)
     end
+
     return requested
   end
 
@@ -164,8 +174,10 @@ local function defer_node(current, requested, node, path, pending)
       effective[name] =
         defer_node(current[name], requested[name], child, path .. "." .. name, pending)
     end
+
     return effective
   end
+
   return requested
 end
 
@@ -179,6 +191,7 @@ function M.defer_restart(current, requested, supplied_schema)
   if not current then
     return vim.deepcopy(requested), {}
   end
+
   local pending = {}
   local effective =
     defer_node(current, requested, supplied_schema or get_schema(), "orbit", pending)

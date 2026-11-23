@@ -31,6 +31,7 @@ local ok, err = xpcall(function()
   for _, tool in ipairs({ "git", "dotnet", windows and "netcoredbg.exe" or "netcoredbg" }) do
     assert(vim.fn.executable(tool) == 1, tool .. " is required on PATH")
   end
+
   for index, pin in ipairs(pins) do
     local directory = vim.fs.joinpath(workspace, "plugin" .. index)
     lock.checkout(pin[1], pin[2], directory)
@@ -74,6 +75,7 @@ local ok, err = xpcall(function()
     spellings =
       { { "native", (program:gsub("/", "\\")) }, { "forward", (program:gsub("\\", "/")) } }
   end
+
   for _, spelling in ipairs(spellings) do
     local label, path = spelling[1], spelling[2]
     for _, buffer in ipairs(vim.api.nvim_list_bufs()) do
@@ -81,6 +83,7 @@ local ok, err = xpcall(function()
         vim.api.nvim_buf_delete(buffer, { force = true })
       end
     end
+
     local buffer = vim.fn.bufadd(path)
     vim.fn.bufload(buffer)
     vim.api.nvim_set_current_buf(buffer)

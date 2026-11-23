@@ -40,6 +40,7 @@ return function(opts)
   if vim.fn.has("win32") == 1 then
     source, installed = source:lower(), installed:lower()
   end
+
   assert(source:sub(1, #installed + 1) == installed .. "/", "wrong native Orbit installation")
 
   ---@type string[], string[], boolean[], table<string, integer>
@@ -50,6 +51,7 @@ return function(opts)
     if level and level >= vim.log.levels.ERROR then
       errors[#errors + 1] = tostring(message)
     end
+
     return notify(message, level, options)
   end
   -- Observe real emitted errors too; :silent! errors need not be emitted.
@@ -62,6 +64,7 @@ return function(opts)
         for _, chunk in ipairs(content) do
           parts[#parts + 1] = chunk[2]
         end
+
         errors[#errors + 1] = table.concat(parts)
       end
     end
@@ -99,6 +102,7 @@ return function(opts)
   for _, name in ipairs(manifest.order) do
     modules[name] = { enabled = false }
   end
+
   -- Hangar loads independently of Mason enablement.
   modules.mason = { enabled = false, hangar = { enabled = false } }
   modules.corekeys = { enabled = true }
@@ -116,13 +120,16 @@ return function(opts)
     if type(spec) == "string" then
       spec = { spec }
     end
+
     spec.dir = assert(opts.dependencies[spec[1]:match("[^/]+$")], spec[1])
     if type(spec.dependencies) == "string" then
       spec.dependencies = { spec.dependencies }
     end
+
     for index, dependency in ipairs(spec.dependencies or {}) do
       spec.dependencies[index] = localize(dependency)
     end
+
     return spec
   end
 
@@ -137,6 +144,7 @@ return function(opts)
           spec.opts.fuzzy.implementation = "lua"
         end
       end
+
       return specs
     end,
     repeat_setup = function()
@@ -158,6 +166,7 @@ return function(opts)
           lines = vim.api.nvim_buf_get_lines(buffer, 0, -1, false),
         }
       end
+
       local ok, handlers =
         pcall(vim.api.nvim_get_autocmds, { group = "OrbitSnippets", event = "InsertLeave" })
       return {

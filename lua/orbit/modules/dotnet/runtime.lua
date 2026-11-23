@@ -8,6 +8,7 @@ function M.setup(opts)
   if installed then
     return
   end
+
   local dotnet = require("dotnet-cli")
   dotnet.setup(opts)
   local open = dotnet.open
@@ -18,6 +19,7 @@ function M.setup(opts)
     if not manager then
       return
     end
+
     for _, window in ipairs({ manager.input_win, manager.list_win, manager.output_win }) do
       if vim.api.nvim_win_is_valid(window) then
         vim.wo[window].winhighlight =

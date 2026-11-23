@@ -40,6 +40,7 @@ function M.add_bin_to_path(mode)
   if mode == "skip" then
     return
   end
+
   local bin = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "bin")
   local separator = vim.fn.has("win32") == 1 and ";" or ":"
   local path = vim.env.PATH or ""
@@ -48,6 +49,7 @@ function M.add_bin_to_path(mode)
       return
     end
   end
+
   vim.env.PATH = mode == "prepend" and (bin .. separator .. path) or (path .. separator .. bin)
 end
 
@@ -101,15 +103,18 @@ function M.spec()
   if not accepted then
     return {}
   end
+
   local c = vim.deepcopy(accepted)
   ---@type LazySpec
   local result = {}
   if c.enabled then
     result[#result + 1] = mason_spec(c)
   end
+
   if c.hangar.enabled then
     vim.list_extend(result, hangar_spec(c.hangar))
   end
+
   return result
 end
 

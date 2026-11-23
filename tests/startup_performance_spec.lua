@@ -10,6 +10,7 @@ local function measure(argv, label)
     assert(result.code == 0, label .. " failed: " .. tostring(result.stderr or result.stdout))
     elapsed[#elapsed + 1] = (vim.uv.hrtime() - start) / 1e6
   end
+
   table.sort(elapsed)
   print(
     string.format(
@@ -74,6 +75,7 @@ for _ = 1, 50 do
   orbit.setup()
   repeats[#repeats + 1] = (vim.uv.hrtime() - before) / 1e6
 end
+
 table.sort(repeats)
 assert(group_count("DiagnosticChanged") == diagnostics)
 assert(group_count("VimEnter") == startup)

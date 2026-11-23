@@ -58,6 +58,7 @@ local function normal_window(window)
   if not vim.api.nvim_win_is_valid(window) then
     return false
   end
+
   local buffer = vim.api.nvim_win_get_buf(window)
   return normal_buffer(buffer) and vim.api.nvim_win_get_config(window).relative == ""
 end
@@ -117,8 +118,10 @@ function M.capture()
         end
       end
     end
+
     snapshot[name] = previous
   end
+
   -- Setup changes only the global 'fileformat'.
   snapshot.fileformat = {
     global = vim.api.nvim_get_option_value("fileformat", { scope = "global" }),
@@ -139,12 +142,14 @@ function M.restore(snapshot)
         vim.api.nvim_set_option_value(name, value, { buf = buffer })
       end
     end
+
     for window, value in pairs(previous.windows) do
       if normal_window(window) then
         vim.api.nvim_set_option_value(name, value, { win = window })
       end
     end
   end
+
   local fileformat = assert(snapshot.fileformat, "missing editor option snapshot: fileformat")
   vim.api.nvim_set_option_value("fileformat", fileformat.global, { scope = "global" })
 end

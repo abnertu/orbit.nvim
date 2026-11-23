@@ -21,6 +21,7 @@ check("setup and spec collection keep external imports deferred", function()
   for _, key in ipairs(spec.keys) do
     assert(vim.deep_equal(key.mode, { "n", "v" }))
   end
+
   for _, name in ipairs({ "menu", "volt", "nvim-tree.api", "orbit.modules.menu.runtime" }) do
     assert(not package.loaded[name], name .. " imported before demand")
   end
@@ -84,6 +85,7 @@ package.loaded.menu = {
       for _, id in ipairs(state.bufids) do
         vim.api.nvim_buf_delete(id, { force = true })
       end
+
       state.bufids = {}
     end, { buffer = buffer })
     mappings.auto_close()
@@ -105,6 +107,7 @@ local function find(items, text)
       return item
     end
   end
+
   error("missing item " .. text)
 end
 
@@ -123,6 +126,7 @@ check(
         calls = calls + 1
       end, { buffer = buffer, desc = "local escape" })
     end
+
     open()
     runtime.install()
     open() -- replacement must release and reacquire exactly once.
@@ -133,11 +137,13 @@ check(
         assert(binding.desc == (lhs == "<Esc>" and "local escape" or "local mouse"))
         binding.callback()
       end
+
       vim.keymap.del(mode, "<LeftMouse>", { buffer = buffer })
       local global = vim.fn.maparg("<LeftMouse>", mode, false, true)
       assert(global.desc == "global mouse")
       global.callback()
     end
+
     assert(calls == 6)
   end
 )
@@ -217,18 +223,17 @@ check("tree actions capture the node and reject nil rather than falling back", f
       return action
     end,
   })
-  local fs = setmetatable(
-    { copy = setmetatable({}, {
+  local fs = setmetatable({
+    copy = setmetatable({}, {
       __index = function()
         return action
       end,
-    }) },
-    {
-      __index = function()
-        return action
-      end,
-    }
-  )
+    }),
+  }, {
+    __index = function()
+      return action
+    end,
+  })
   package.loaded["nvim-tree.api"] = {
     tree = tree,
     node = {

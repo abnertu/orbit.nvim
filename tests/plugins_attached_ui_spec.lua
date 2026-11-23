@@ -12,6 +12,7 @@ if arg[1] ~= "child" then
     assert(result.code == 0, case .. ": " .. tostring(result.stderr) .. tostring(result.stdout))
     io.write(result.stdout)
   end
+
   return
 end
 
@@ -21,6 +22,7 @@ local path = vim.fn.tempname()
 if case == "installed" then
   vim.fn.mkdir(path, "p")
 end
+
 local started = 0
 package.preload.lazy = function()
   return {

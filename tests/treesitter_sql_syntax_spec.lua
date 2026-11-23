@@ -129,15 +129,18 @@ end)
 
 check("invalid SQL settings fail before runtime activation and restart fields defer", function()
   local before = orbit.get_config()
-  local ok, err =
-    pcall(orbit.setup, { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       treesitter_plugins = { sql_dialect = "" },
-    } })
+    },
+  })
   assert(not ok and tostring(err):find("sql_dialect", 1, true))
   assert(vim.deep_equal(orbit.get_config(), before))
-  orbit.setup({ modules = {
-    treesitter_plugins = { sql_syntax_fallback = false },
-  } })
+  orbit.setup({
+    modules = {
+      treesitter_plugins = { sql_syntax_fallback = false },
+    },
+  })
   assert(orbit.get_config().modules.treesitter_plugins.sql_syntax_fallback)
   assert(
     orbit.get_pending_restart()["orbit.modules.treesitter_plugins.sql_syntax_fallback"] == false
@@ -149,4 +152,5 @@ for _, buf in ipairs(buffers) do
     vim.api.nvim_buf_delete(buf, { force = true })
   end
 end
+
 print(string.format("%d SQL syntax fallback tests passed.", passed))

@@ -44,6 +44,7 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   return {
     {
       "folke/tokyonight.nvim",

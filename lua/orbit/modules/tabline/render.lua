@@ -22,14 +22,17 @@ local function labels(buffers)
     local tail = name(buffer)
     counts[tail] = (counts[tail] or 0) + 1
   end
+
   for _, buffer in ipairs(buffers) do
     local tail = name(buffer)
     local path = vim.api.nvim_buf_get_name(buffer)
     if counts[tail] > 1 and path ~= "" then
       tail = vim.fn.fnamemodify(path, ":h:t") .. "/" .. tail
     end
+
     result[buffer] = tail
   end
+
   return result
 end
 
@@ -41,6 +44,7 @@ local function offset()
       return vim.api.nvim_win_get_width(win) + 1
     end
   end
+
   return 0
 end
 
@@ -61,14 +65,17 @@ local function tab(buffer, label, current, available)
   if limit < 1 then
     return "", 0
   end
+
   if vim.api.nvim_strwidth(label) > limit then
     local length = vim.fn.strchars(label)
     repeat
       length = length - 1
       label = vim.fn.strcharpart(label, 0, length)
     until vim.api.nvim_strwidth(label) < limit
+
     label = label .. "…"
   end
+
   local remaining = width - vim.api.nvim_strwidth(glyph .. label .. mark) - 2
   local left = math.floor(remaining / 2)
   local text = string.rep(" ", left)
@@ -122,18 +129,22 @@ function M.render()
       focus = index
     end
   end
+
   local first, last, used = focus, focus - 1, 0
   while last < #rendered and used + widths[last + 1] <= available do
     last = last + 1
     used = used + widths[last]
   end
+
   while first > 1 and used + widths[first - 1] <= available do
     first = first - 1
     used = used + widths[first]
   end
+
   for index = first, last do
     parts[#parts + 1] = rendered[index]
   end
+
   parts[#parts + 1] = "%#OrbitTbFill#%="
   return table.concat(parts)
 end

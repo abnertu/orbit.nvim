@@ -4,6 +4,7 @@ local function snippet_forward(cmp)
   if cmp.snippet_active({ direction = 1 }) then
     return cmp.snippet_forward()
   end
+
   return false
 end
 
@@ -28,6 +29,7 @@ function M.build(opts)
           else
             cmp.show()
           end
+
           return true
         end,
       },

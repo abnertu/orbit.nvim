@@ -27,8 +27,10 @@ function M.read(path)
     if code == "ENOENT" then
       return require("orbit.config").resolve({}), nil, {}
     end
+
     return nil, "cannot stat settings " .. filename .. ": " .. tostring(stat_error)
   end
+
   if stat.type ~= "file" then
     return nil, "settings path must refer to a file: " .. filename
   end
@@ -49,6 +51,7 @@ function M.read(path)
   if not valid then
     return nil, tostring(values)
   end
+
   return values, nil, raw
 end
 
@@ -65,10 +68,12 @@ function M.update(path, keys, value)
   if not stat or stat.type ~= "file" then
     return false, "settings file does not exist; open settings to create it: " .. filename
   end
+
   local file, open_error = io.open(filename, "rb")
   if not file then
     return false, "cannot open settings " .. filename .. ": " .. tostring(open_error)
   end
+
   local source = file:read("*a")
   file:close()
   local decoded, raw = pcall(vim.json.decode, source)
@@ -82,11 +87,14 @@ function M.update(path, keys, value)
     if node[key] == nil then
       node[key] = vim.empty_dict()
     end
+
     if type(node[key]) ~= "table" then
       return false, "settings key is not an object: " .. table.concat(keys, ".", 1, index)
     end
+
     node = node[key]
   end
+
   node[keys[#keys]] = value
   local valid, err = pcall(require("orbit.config").resolve, raw)
   if not valid then
@@ -99,6 +107,7 @@ function M.update(path, keys, value)
   if not handle then
     return false, "cannot write settings: " .. tostring(create_error)
   end
+
   local written, write_error = vim.uv.fs_write(handle, content, 0)
   local synced = written == #content and vim.uv.fs_fsync(handle)
   vim.uv.fs_close(handle)
@@ -106,11 +115,13 @@ function M.update(path, keys, value)
     vim.uv.fs_unlink(temporary)
     return false, "cannot write settings: " .. tostring(write_error or "short write")
   end
+
   local renamed, rename_error = vim.uv.fs_rename(temporary, filename)
   if not renamed then
     vim.uv.fs_unlink(temporary)
     return false, "cannot replace settings: " .. tostring(rename_error)
   end
+
   return true
 end
 
@@ -133,6 +144,7 @@ function M.watch(path)
         actual = actual:lower()
         target = target:lower()
       end
+
       if actual ~= target then
         return
       end

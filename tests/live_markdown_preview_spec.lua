@@ -28,11 +28,13 @@ local function find_browser()
       { "google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge" }
     )
   end
+
   for _, candidate in ipairs(candidates) do
     if candidate and candidate ~= "" and vim.fn.executable(candidate) == 1 then
       return candidate
     end
   end
+
   error("Chrome or Edge is required; set ORBIT_BROWSER")
 end
 
@@ -47,24 +49,30 @@ local function connect(port, path)
         if #buffer < 4 then
           return
         end
+
         length, offset = buffer:byte(3) * 256 + buffer:byte(4), 5
       elseif length == 127 then
         if #buffer < 10 then
           return
         end
+
         length = 0
         for index = 3, 10 do
           length = length * 256 + buffer:byte(index)
         end
+
         offset = 11
       end
+
       if #buffer < offset + length - 1 then
         return
       end
+
       local opcode = bit.band(buffer:byte(1), 0x0f)
       if opcode == 1 then
         messages[#messages + 1] = buffer:sub(offset, offset + length - 1)
       end
+
       buffer = buffer:sub(offset + length)
     end
   end
@@ -73,23 +81,28 @@ local function connect(port, path)
       failure = connect_error
       return
     end
+
     tcp:read_start(function(read_error, chunk)
       if read_error or not chunk then
         failure = read_error or "closed"
         return
       end
+
       buffer = buffer .. chunk
       if not opened then
         local boundary = buffer:find("\r\n\r\n", 1, true)
         if not boundary then
           return
         end
+
         if not buffer:match("^HTTP/1%.1 101") then
           failure = buffer
           return
         end
+
         buffer, opened = buffer:sub(boundary + 4), true
       end
+
       frames()
     end)
     tcp:write(table.concat({
@@ -127,6 +140,7 @@ local function connect(port, path)
     for index = 1, length do
       bytes[index] = string.char(bit.bxor(payload:byte(index), mask[(index - 1) % 4 + 1]))
     end
+
     tcp:write(header .. string.char(unpack(mask)) .. table.concat(bytes))
     local response
     wait(30000, function()
@@ -138,12 +152,14 @@ local function connect(port, path)
           return true
         end
       end
+
       return failure ~= nil
     end, method .. " got no DevTools response")
     assert(response, "DevTools socket failed: " .. tostring(failure))
     assert(not response.error, method .. ": " .. vim.inspect(response.error))
     return response.result
   end
+
   return client
 end
 
@@ -209,6 +225,7 @@ local ok, err = xpcall(function()
         target = info
       end
     end
+
     return target ~= nil
   end, "browser did not load " .. url)
   local session =
@@ -248,6 +265,7 @@ local ok, err = xpcall(function()
     if not settled then
       probe:close()
     end
+
     return connected
   end
   assert(accepts(), "the running preview server refused a connection on port " .. port)
@@ -266,6 +284,7 @@ if socket then
     socket.tcp:close()
   end)
 end
+
 if browser then
   pcall(function()
     browser:kill(9)
@@ -274,6 +293,7 @@ if browser then
     browser:wait(10000)
   end)
 end
+
 pcall(vim.fn["mkdp#util#stop_preview"])
 vim.fn.delete(workspace, "rf")
 assert(ok, tostring(err))

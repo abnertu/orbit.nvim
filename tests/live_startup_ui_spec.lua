@@ -55,6 +55,7 @@ local function buffer(state, id)
       return item
     end
   end
+
   error("missing buffer " .. id)
 end
 
@@ -146,9 +147,11 @@ end)
       vim.fn.mkdir(vim.fs.dirname(target), "p")
       assert(vim.uv.fs_copyfile(vim.fs.joinpath(root, name), target))
     end
+
     if kind ~= "new" then
       vim.fn.writefile({ "return 'first'" }, first)
     end
+
     vim.fn.writefile({ "return 'second'" }, second)
     local options = {
       site = site,
@@ -186,9 +189,11 @@ end)
     if kind == "existing" or kind == "new" then
       argv[#argv + 1] = first
     end
+
     if kind == "directory" then
       argv[#argv + 1] = project
     end
+
     job = vim.fn.jobstart(argv, {
       rpc = true,
       cwd = kind == "directory" and base or project,
@@ -237,6 +242,7 @@ end)
           "Lazy dropped the installed Orbit runtime"
         )
       end
+
       assert(initial.helper_loaded, "real Snacks callback could not load deferred Orbit helper")
       assert(not initial.tree, "tree loaded before mapped demand")
       assert(
@@ -246,6 +252,7 @@ end)
     else
       assert(not initial.tree and not initial.oil, "disabled plugins imported explorers")
     end
+
     local posts = #events(initial, "FilePost")
     if kind == "empty" and plugins and dashboard then
       local dashboards = buffers(initial, "snacks_dashboard")
@@ -263,6 +270,7 @@ end)
     else
       assert(#buffers(initial, "snacks_dashboard") == 0, "unexpected startup dashboard")
     end
+
     if kind == "existing" or kind == "new" then
       local current = buffer(initial, initial.current)
       assert(canonical(current.name) == canonical(first), "startup replaced file argument")
@@ -310,6 +318,7 @@ end)
           floating = w.floating
         end
       end
+
       assert(floating, "Oil did not open in a float")
       assert(canonical(exec("return require('oil').get_current_dir()")) == canonical(project))
       exec("require('oil').close(); return true")
@@ -336,6 +345,7 @@ end)
         end, "tree did not close")
       end
     end
+
     exec(string.format("vim.cmd.edit(vim.fn.fnameescape(%q)); return true", second))
     local final = snapshot()
     healthy(final)
@@ -354,6 +364,7 @@ end)
         assert(count == 1, "plugin activation repeated")
       end
     end
+
     assert(vim.deep_equal(vim.fn.readfile(second), { "return 'second'" }))
     if kind == "new" then
       assert(vim.fn.filereadable(first) == 0, "startup wrote new file")
@@ -372,10 +383,12 @@ end)
       vim.fn.jobstop(job)
       vim.fn.jobwait({ job }, 2000)
     end
+
     if ok then
       assert(exit == 0, "child shutdown failed")
     end
   end
+
   local log = vim.fs.joinpath(base, "startup.log")
   local details = not ok
       and vim.fn.filereadable(log) == 1
@@ -402,6 +415,7 @@ local ok, err = xpcall(function()
     lock.checkout(dependency.name, dependency.repository, path)
     paths[dependency.name] = path
   end
+
   for _, kind in ipairs({
     "empty",
     "existing",

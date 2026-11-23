@@ -29,6 +29,7 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   return {
     { "Orbit-Lua/telemetry.lua", lazy = true, version = "^0.1" },
   }

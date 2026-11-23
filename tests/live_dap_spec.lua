@@ -61,6 +61,7 @@ local ok, err = xpcall(function()
     if request.type ~= "request" then
       return
     end
+
     requests[#requests + 1] = request
     if request.command == "initialize" then
       assert(request.arguments.clientID == "neovim")
@@ -76,6 +77,7 @@ local ok, err = xpcall(function()
       for _, bp in ipairs(bps) do
         reply[#reply + 1] = { verified = true, line = bp.line }
       end
+
       respond(request, { breakpoints = reply })
     elseif request.command == "configurationDone" then
       respond(request)
@@ -92,12 +94,14 @@ local ok, err = xpcall(function()
       if not finish then
         return
       end
+
       local header = received:sub(1, finish - 1)
       local length = tonumber(header:match("[Cc]ontent%-[Ll]ength:%s*(%d+)"))
       assert(length and length > 0, "missing DAP Content-Length header")
       if #received < finish + 3 + length then
         return
       end
+
       local body = received:sub(finish + 4, finish + 3 + length)
       received = received:sub(finish + 4 + length)
       on_message(vim.json.decode(body))
@@ -111,6 +115,7 @@ local ok, err = xpcall(function()
       protocol_error = tostring(failure)
       return
     end
+
     client = assert(vim.uv.new_tcp())
     assert(listener:accept(client))
     client:read_start(function(read_error, chunk)
@@ -118,9 +123,11 @@ local ok, err = xpcall(function()
         protocol_error = tostring(read_error)
         return
       end
+
       if not chunk then
         return
       end
+
       local valid, message = xpcall(function()
         consume(chunk)
       end, debug.traceback)

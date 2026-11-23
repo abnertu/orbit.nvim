@@ -32,6 +32,7 @@ local function restore_mapping(buffer, key, previous)
   if not previous then
     return
   end
+
   vim.api.nvim_buf_call(buffer, function()
     vim.fn.mapset("n", false, previous)
   end)
@@ -47,6 +48,7 @@ local function release(buffer)
       end
     end
   end
+
   owned[buffer] = nil
 end
 
@@ -56,13 +58,16 @@ local function refresh(buffer)
     owned[buffer] = nil
     return
   end
+
   if not active then
     return
   end
+
   if #vim.lsp.get_clients({ bufnr = buffer }) == 0 then
     release(buffer)
     return
   end
+
   owned[buffer] = owned[buffer] or {}
   for key, action in pairs(actions) do
     if not owned[buffer][key] then
@@ -86,11 +91,14 @@ local function sync_group()
       vim.api.nvim_del_augroup_by_id(group)
       group = nil
     end
+
     return
   end
+
   if group then
     return
   end
+
   local exists, entries = pcall(vim.api.nvim_get_autocmds, { group = group_name })
   assert(
     not exists or #entries == 0,
@@ -131,11 +139,13 @@ function M.capture()
   for buffer in pairs(owned) do
     buffers[buffer] = true
   end
+
   for _, client in ipairs(vim.lsp.get_clients()) do
     for buffer in pairs(client.attached_buffers) do
       buffers[buffer] = true
     end
   end
+
   for buffer in pairs(buffers) do
     if vim.api.nvim_buf_is_valid(buffer) then
       current[buffer] = {}
@@ -144,6 +154,7 @@ function M.capture()
       end
     end
   end
+
   return { active = active, owned = vim.deepcopy(owned), current = current }
 end
 
@@ -152,6 +163,7 @@ function M.restore(snapshot)
   for _, buffer in ipairs(vim.tbl_keys(owned)) do
     release(buffer)
   end
+
   for buffer, entries in pairs(snapshot.current) do
     if vim.api.nvim_buf_is_valid(buffer) then
       for key, previous in pairs(entries) do
@@ -159,6 +171,7 @@ function M.restore(snapshot)
       end
     end
   end
+
   active, owned = snapshot.active, vim.deepcopy(snapshot.owned)
   sync_group()
 end
@@ -171,8 +184,10 @@ function M.setup(enabled)
     for _, buffer in ipairs(vim.tbl_keys(owned)) do
       release(buffer)
     end
+
     return
   end
+
   for _, client in ipairs(vim.lsp.get_clients()) do
     for buffer in pairs(client.attached_buffers) do
       refresh(buffer)

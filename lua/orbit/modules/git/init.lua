@@ -44,6 +44,7 @@ local function translate(marks)
   for name, text in pairs(marks) do
     signs[name] = { text = text }
   end
+
   return signs
 end
 
@@ -53,6 +54,7 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   local config = vim.deepcopy(accepted)
   return {
     {

@@ -24,6 +24,7 @@ local function group(hex)
     vim.api.nvim_set_hl(0, name, { fg = tonumber(hex, 16) })
     defined[name] = true
   end
+
   return name
 end
 
@@ -45,6 +46,7 @@ function M.matches(line)
       result[#result + 1] = { col = start - 1, hex = hex }
     end
   end
+
   return result
 end
 
@@ -55,6 +57,7 @@ function M.update(buffer)
   if not hex_active or not vim.api.nvim_buf_is_valid(buffer) or vim.bo[buffer].buftype ~= "" then
     return
   end
+
   vim.api.nvim_buf_clear_namespace(buffer, ns, 0, -1)
   local seen = {}
   for _, win in ipairs(vim.fn.win_findbuf(buffer)) do
@@ -80,6 +83,7 @@ local function schedule(buffer)
   if pending[buffer] then
     return
   end
+
   pending[buffer] = true
   local scheduled_generation = generation
   vim.schedule(function()
@@ -99,14 +103,17 @@ function M.set_hex(active, opts)
   if opts and not swatch_set then
     swatch, swatch_set = opts.swatch, true
   end
+
   for _, buffer in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_buf_is_valid(buffer) then
       vim.api.nvim_buf_clear_namespace(buffer, ns, 0, -1)
     end
   end
+
   if not active then
     return
   end
+
   local preview_group = vim.api.nvim_create_augroup(group_name, { clear = true })
   vim.api.nvim_create_autocmd(
     { "BufWinEnter", "TextChanged", "TextChangedI", "WinScrolled", "WinResized" },
@@ -152,12 +159,15 @@ function M.set_lsp(owned, active, opts)
     if lsp_original ~= nil then
       vim.lsp.document_color.enable(lsp_original)
     end
+
     lsp_original = nil
     return
   end
+
   if lsp_original == nil then
     lsp_original = vim.lsp.document_color.is_enabled()
   end
+
   if active and not lsp_styled then
     vim.lsp.document_color.enable(true, nil, { style = opts.swatch })
     lsp_styled = true

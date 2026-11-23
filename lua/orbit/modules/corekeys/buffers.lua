@@ -20,6 +20,7 @@ function M.next()
   if #buffers == 0 then
     return
   end
+
   local index = current_index(buffers) or 0
   vim.api.nvim_set_current_buf(buffers[index == #buffers and 1 or index + 1])
 end
@@ -29,6 +30,7 @@ function M.prev()
   if #buffers == 0 then
     return
   end
+
   local index = current_index(buffers) or 1
   vim.api.nvim_set_current_buf(buffers[index == 1 and #buffers or index - 1])
 end

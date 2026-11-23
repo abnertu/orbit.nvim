@@ -59,6 +59,7 @@ local ok, err = xpcall(function()
                 }),
               }
             end
+
             callback(nil, result, id)
             if notify_reply then
               notify_reply(id)

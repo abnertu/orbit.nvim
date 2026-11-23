@@ -24,10 +24,12 @@ local function release_startup_buffer()
   if not is_active("startup_buffer") then
     return
   end
+
   local buffer = startup_buffer
   if not buffer then
     return
   end
+
   startup_buffer = nil
   if
     not vim.api.nvim_buf_is_valid(buffer)
@@ -40,6 +42,7 @@ local function release_startup_buffer()
   then
     return
   end
+
   vim.api.nvim_buf_delete(buffer, { force = false })
 end
 
@@ -55,6 +58,7 @@ local function has_listed_unnamed_buffer()
       return true
     end
   end
+
   return false
 end
 
@@ -68,10 +72,12 @@ local function replay_editorconfig(buffer)
   then
     return
   end
+
   local ok, editorconfig = pcall(require, "editorconfig")
   if not ok or type(editorconfig.config) ~= "function" then
     return
   end
+
   local applied, err = pcall(editorconfig.config, buffer)
   if not applied then
     vim.notify("[editorconfig] " .. tostring(err), vim.log.levels.WARN)
@@ -96,6 +102,7 @@ local function register()
       if event.event == "UIEnter" then
         ui_entered = true
       end
+
       if filepost_emitted or not is_active("filepost") or not ui_entered then
         return
       end
@@ -104,6 +111,7 @@ local function register()
       if not buffer or not vim.api.nvim_buf_is_valid(buffer) then
         return
       end
+
       local name = vim.api.nvim_buf_get_name(buffer)
       local buftype = vim.api.nvim_get_option_value("buftype", { buf = buffer })
       if name == "" or buftype ~= "" then
@@ -214,6 +222,7 @@ function M.restore(snapshot)
     group = nil
     filepost_id = nil
   end
+
   ui_entered = snapshot.ui_entered
   filepost_emitted = snapshot.filepost_emitted
   filepost_id = snapshot.filepost_id
@@ -228,6 +237,7 @@ function M.setup(opts)
   if opts.enabled and not group then
     register()
   end
+
   active = vim.deepcopy(opts)
 end
 

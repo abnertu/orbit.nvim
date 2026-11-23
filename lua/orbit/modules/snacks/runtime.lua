@@ -20,6 +20,7 @@ function M.setup(opts)
       desc = "Refresh dashboard startup statistics after Lazy's UI timing completes",
     })
   end
+
   if not wrapped then
     local redraw = snacks.util.redraw_range
     assert(type(redraw) == "function", "Snacks redraw_range API is missing")
@@ -31,6 +32,7 @@ function M.setup(opts)
     end
     wrapped = true
   end
+
   snacks.setup(opts)
 end
 

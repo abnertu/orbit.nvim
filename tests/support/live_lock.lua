@@ -15,6 +15,7 @@ local function read()
   if entries then
     return entries
   end
+
   local file = assert(io.open(lockfile, "rb"), "cannot read " .. lockfile)
   local text = file:read("*a")
   file:close()
@@ -40,6 +41,7 @@ local function git(name, argv)
       0
     )
   end
+
   return result.stdout or ""
 end
 
@@ -56,9 +58,11 @@ function M.commit(name)
   if type(entry) ~= "table" or type(entry.commit) ~= "string" then
     error(string.format("%s has no entry in %s", name, lockfile), 0)
   end
+
   if not entry.commit:match("^%x+$") or #entry.commit ~= 40 then
     error(string.format("%s has an invalid commit in %s", name, lockfile), 0)
   end
+
   return entry.commit
 end
 
@@ -72,11 +76,13 @@ function M.checkout(name, repository, directory)
   if vim.fn.executable("git") ~= 1 then
     error(name .. ": Git is required for live plugin checkouts", 0)
   end
+
   local url = repository:find("://", 1, true) and repository
     or ("https://github.com/" .. repository .. ".git")
   if vim.fn.isdirectory(directory) == 0 and vim.fn.mkdir(directory, "p") ~= 1 then
     error(name .. ": cannot create " .. directory, 0)
   end
+
   git(name, { "git", "init", "--quiet", directory })
   git(name, { "git", "-C", directory, "fetch", "--quiet", "--depth", "1", url, commit })
   git(name, { "git", "-C", directory, "checkout", "--quiet", "--detach", "FETCH_HEAD" })
@@ -84,6 +90,7 @@ function M.checkout(name, repository, directory)
   if head ~= commit then
     error(string.format("%s: checked out %s, lock has %s", name, head, commit), 0)
   end
+
   return directory
 end
 

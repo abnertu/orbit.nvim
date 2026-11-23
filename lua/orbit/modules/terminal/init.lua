@@ -62,6 +62,7 @@ function M.toggle(pos, id)
   if not accepted or not accepted.enabled then
     return false
   end
+
   return require("orbit.modules.terminal.runtime").toggle(pos, id, accepted)
 end
 

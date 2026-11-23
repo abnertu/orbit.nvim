@@ -108,10 +108,11 @@ end)
 
 check("invalid context limit is rejected and safe config remains accepted", function()
   local accepted = orbit.get_config()
-  local ok, err =
-    pcall(orbit.setup, { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       treesitter_plugins = { context_lines = -1 },
-    } })
+    },
+  })
   assert(not ok and tostring(err):find("context_lines", 1, true))
   assert(vim.deep_equal(orbit.get_config(), accepted))
 end)

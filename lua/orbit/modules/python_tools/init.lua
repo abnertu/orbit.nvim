@@ -12,12 +12,14 @@ local function list_stubs(root)
   if not scan then
     return {}
   end
+
   local found = {}
   while true do
     local name, kind = vim.uv.fs_scandir_next(scan)
     if not name then
       break
     end
+
     if kind == "directory" and not name:match("^%.orbit%-stub%-") then
       local stat = vim.uv.fs_lstat(vim.fs.joinpath(parent, name))
       if stat and stat.type == "directory" then
@@ -25,6 +27,7 @@ local function list_stubs(root)
       end
     end
   end
+
   table.sort(found)
   return found
 end
@@ -45,10 +48,12 @@ local function register()
       )
       return
     end
+
     vim.ui.select(candidates, { prompt = "Choose existing stub" }, function(name)
       if name == nil then
         return
       end
+
       require("orbit.modules.python_tools.runtime").recreate(root, name, function(ok, err)
         vim.notify(
           err or "Stub regenerated successfully",
@@ -72,6 +77,7 @@ function M.restore(snapshot)
     pcall(vim.api.nvim_del_user_command, "PyrightReCreateStub")
     owns_command = false
   end
+
   if snapshot.owns_command then
     register()
   end

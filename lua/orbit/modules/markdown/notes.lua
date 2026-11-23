@@ -48,6 +48,7 @@ function M.apply_highlights()
   if not path then
     return false
   end
+
   local text = table.concat(vim.fn.readfile(path), "\n")
   local ok, err = pcall(vim.treesitter.query.parse, "markdown", text)
   if not ok then
@@ -58,6 +59,7 @@ function M.apply_highlights()
     )
     return false
   end
+
   vim.treesitter.query.set("markdown", "highlights", text)
   -- Existing highlighters keep their parsed query until restarted.
   for buffer, _ in pairs(vim.treesitter.highlighter.active) do
@@ -66,6 +68,7 @@ function M.apply_highlights()
       pcall(vim.treesitter.start, buffer, "markdown")
     end
   end
+
   return true
 end
 
@@ -92,6 +95,7 @@ function M.setup(opts, highlights)
       desc = "Conceal Markdown markup in note windows",
     })
   end
+
   conceal_markdown(vim.api.nvim_get_current_buf())
   if highlights ~= false then
     M.apply_highlights()

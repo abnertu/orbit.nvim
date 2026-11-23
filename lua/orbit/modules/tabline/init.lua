@@ -21,6 +21,7 @@ local function sync(active)
     buffers.detach("tabline")
     return
   end
+
   buffers.attach("tabline")
   local group = vim.api.nvim_create_augroup(group_name, { clear = true })
   vim.api.nvim_create_autocmd("ColorScheme", {
@@ -51,14 +52,17 @@ function M.setup(opts)
     if not owned then
       original, owned = options(), true
     end
+
     vim.go.tabline, vim.go.showtabline = expression, 2
   elseif owned then
     -- Keep a tab line the user set after Orbit took ownership.
     if vim.go.tabline == expression then
       vim.go.tabline, vim.go.showtabline = original.tabline, original.showtabline
     end
+
     owned, original = false, nil
   end
+
   sync(owned)
 end
 

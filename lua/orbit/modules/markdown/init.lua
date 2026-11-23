@@ -33,6 +33,7 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   local c = vim.deepcopy(accepted)
   ---@type LazySpec
   local specs = {}
@@ -50,6 +51,7 @@ function M.spec()
       end,
     }
   end
+
   if c.notes and c.vault ~= "" then
     specs[#specs + 1] = {
       "obsidian-nvim/obsidian.nvim",
@@ -68,6 +70,7 @@ function M.spec()
       end,
     }
   end
+
   return specs
 end
 

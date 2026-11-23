@@ -27,6 +27,7 @@ local function restore_old()
   if vim.fn.isdirectory(target) == 0 then
     assert(vim.fn.mkdir(target, "p") == 1)
   end
+
   assert(vim.fn.writefile({ "old stub" }, vim.fs.joinpath(target, "old.pyi")) == 0)
 end
 local function assert_no_backup()
@@ -36,6 +37,7 @@ local function assert_no_backup()
     if not name then
       break
     end
+
     assert(not name:match("^%.orbit%-stub%-"), "backup leaked: " .. name)
   end
 end
@@ -130,6 +132,7 @@ check("unsafe selections and concurrent requests are rejected", function()
     end))
     assert(called == "Invalid stub selection")
   end
+
   local exit
   vim.fn.jobstart = function(_, opts)
     exit = opts.on_exit

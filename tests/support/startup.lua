@@ -152,6 +152,7 @@ return function(opts)
           buftype = vim.bo[buffer].buftype,
         }
       end
+
       return {
         entered = vim.v.vim_did_enter == 1,
         journal = journal,

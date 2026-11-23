@@ -13,6 +13,7 @@ function M.request()
   if pending then
     return
   end
+
   pending = true
   vim.schedule(function()
     pending = false
@@ -38,6 +39,7 @@ function M.attach()
       if creating[event.buf] then
         M.request()
       end
+
       creating[event.buf] = nil
     end,
   })

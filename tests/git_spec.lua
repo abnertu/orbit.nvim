@@ -28,9 +28,11 @@ check("module defaults keep the sign marker values", function()
 end)
 
 check("feature accepts nested LuaDoc options on initial setup", function()
-  orbit.setup({ modules = {
-    git = { marks = { change = "X" }, staged = { add = "+" } },
-  } })
+  orbit.setup({
+    modules = {
+      git = { marks = { change = "X" }, staged = { add = "+" } },
+    },
+  })
   local spec = git.spec()
   assert(#spec == 1 and spec[1][1] == "lewis6991/gitsigns.nvim")
   assert(spec[1].event == "User FilePost")
@@ -48,6 +50,7 @@ check("manifest-backed import includes icons and gitsigns without a second inven
   for _, spec in ipairs(specs) do
     named[spec[1]] = (named[spec[1]] or 0) + 1
   end
+
   assert(named["nvim-mini/mini.icons"] == 1)
   assert(named["lewis6991/gitsigns.nvim"] == 1)
   assert(named["folke/which-key.nvim"] == 1)

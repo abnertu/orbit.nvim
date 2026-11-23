@@ -40,6 +40,7 @@ if windows then
     while #path <= 10000 do
       path = path .. ";" .. workspace .. ";" .. system32
     end
+
     local cmd, sentinel = vim.env.ORBIT_TERMINAL_CMD, vim.env.ORBIT_TERMINAL_SENTINEL
     vim.env.ORBIT_TERMINAL_CMD = system32 .. "\\cmd.exe"
     vim.env.ORBIT_TERMINAL_SENTINEL = "preserved-42"
@@ -94,6 +95,7 @@ if windows then
     if child then
       pcall(vim.fn.jobstop, child)
     end
+
     vim.env.ORBIT_TERMINAL_CMD, vim.env.ORBIT_TERMINAL_SENTINEL = cmd, sentinel
     vim.fn.delete(workspace, "rf")
     assert(ok, err)

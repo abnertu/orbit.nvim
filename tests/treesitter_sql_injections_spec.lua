@@ -30,6 +30,7 @@ local function node(kind, value, children)
   function current.type()
     return kind
   end
+
   function current.iter_children()
     local index = 0
     return function()
@@ -37,12 +38,15 @@ local function node(kind, value, children)
       return (children or {})[index]
     end
   end
+
   function current.parent()
     return current.up
   end
+
   function current.prev_named_sibling()
     return current.previous
   end
+
   return current
 end
 local function run(name, captured)
@@ -145,17 +149,18 @@ end)
 
 check("invalid saved injection options preserve accepted state", function()
   local before = orbit.get_config()
-  local ok, err = pcall(
-    orbit.setup,
-    { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       treesitter_plugins = { sql_injections = { comment = "bad" } },
-    } }
-  )
+    },
+  })
   assert(not ok and tostring(err):find("comment", 1, true))
   assert(vim.deep_equal(orbit.get_config(), before))
-  orbit.setup({ modules = {
-    treesitter_plugins = { sql_injections = { comment = false } },
-  } })
+  orbit.setup({
+    modules = {
+      treesitter_plugins = { sql_injections = { comment = false } },
+    },
+  })
   assert(orbit.get_config().modules.treesitter_plugins.sql_injections.comment)
   local deferred = orbit.get_pending_restart()
   assert(deferred["orbit.modules.treesitter_plugins.sql_injections"].comment == false)

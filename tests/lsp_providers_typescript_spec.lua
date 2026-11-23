@@ -77,6 +77,7 @@ local ok, err = xpcall(function()
     if not message.method then
       return
     end
+
     request_log[#request_log + 1] = message.method
     if message.method == "initialize" then
       assert(message.id ~= nil)
@@ -111,11 +112,13 @@ local ok, err = xpcall(function()
       if not boundary then
         return
       end
+
       local size = tonumber(bytes:sub(1, boundary - 1):match("[Cc]ontent%-[Ll]ength:%s*(%d+)"))
       assert(size and size > 0, "LSP frame missing Content-Length")
       if #bytes < boundary + 3 + size then
         return
       end
+
       local payload = bytes:sub(boundary + 4, boundary + 3 + size)
       bytes = bytes:sub(boundary + 4 + size)
       handle(vim.json.decode(payload))
@@ -130,6 +133,7 @@ local ok, err = xpcall(function()
       protocol_error = tostring(failure)
       return
     end
+
     peer = assert(uv.new_tcp())
     assert(listener:accept(peer))
     peer:read_start(function(read_error, chunk)
@@ -137,9 +141,11 @@ local ok, err = xpcall(function()
         protocol_error = tostring(read_error)
         return
       end
+
       if not chunk then
         return
       end
+
       local good, message = xpcall(function()
         receive(chunk)
       end, debug.traceback)
@@ -173,6 +179,7 @@ local ok, err = xpcall(function()
   for _, diagnostic in ipairs(diagnostics) do
     counts[diagnostic.message] = (counts[diagnostic.message] or 0) + 1
   end
+
   assert(
     counts.duplicate == 1 and counts.distinct == 1 and counts["repeat"] == 2,
     "TypeScript duplicate filtering removed distinct/other diagnostics: " .. vim.inspect(counts)

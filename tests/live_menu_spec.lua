@@ -74,6 +74,7 @@ end)
     for _, menu in ipairs(state.menus) do
       observed_buffers[menu.buf], observed_windows[menu.win] = true, true
     end
+
     return state
   end
   ---@param s Orbit.LiveMenuSnapshot
@@ -112,6 +113,7 @@ end)
         return false
       end, 20)
     end
+
     vim.rpcnotify(job, "nvim_input_mouse", "move", "", "", 0, row, col)
     exec("return true")
     vim.rpcnotify(job, "nvim_input_mouse", button, "press", modifier or "", 0, row, col)
@@ -141,12 +143,14 @@ end)
         "orphan menu buffer"
       )
     end
+
     for id in pairs(observed_windows) do
       assert(
         exec(string.format("return not vim.api.nvim_win_is_valid(%d)", id)),
         "orphan menu window"
       )
     end
+
     if initial then
       for _, id in ipairs(initial.windows) do
         assert(
@@ -155,6 +159,7 @@ end)
         )
       end
     end
+
     healthy(snapshot())
     return s
   end
@@ -170,6 +175,7 @@ end)
         return
       end
     end
+
     error("missing rendered menu label " .. text .. ": " .. vim.inspect(menu.rows))
   end
 
@@ -183,6 +189,7 @@ end)
       vim.fn.mkdir(vim.fs.dirname(target), "p")
       assert(vim.uv.fs_copyfile(vim.fs.joinpath(root, name), target))
     end
+
     vim.fn.writefile(
       { "alpha source line", "second source line", "third source line", "fourth source line" },
       first
@@ -314,6 +321,7 @@ end)
       input("<Esc>")
       closed()
     end
+
     s = open()
     local old = s.menus[1].buf
     s = open(2, 6)
@@ -423,6 +431,7 @@ end)
         choice = candidate
       end
     end
+
     assert(choice, "tree picker did not offer the existing file window")
     input(choice.key)
     await(function()
@@ -444,10 +453,12 @@ end)
       vim.fn.jobstop(job)
       vim.fn.jobwait({ job }, 2000)
     end
+
     if ok then
       assert(exit == 0, "menu child shutdown failed")
     end
   end
+
   assert(ok, "FAIL " .. kind .. "\n" .. tostring(err) .. "\n" .. table.concat(stderr, "\n"))
   print("PASS pinned real menu " .. kind)
 end
@@ -459,6 +470,7 @@ local ok, err = xpcall(function()
     lock.checkout(dependency.name, dependency.repository, path)
     paths[dependency.name] = path
   end
+
   local cases = arg[1] and { arg[1] } or { "normal", "visual", "no-corekeys", "disabled" }
   for _, kind in ipairs(cases) do
     assert(

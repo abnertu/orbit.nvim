@@ -94,11 +94,13 @@ check("Noice message ownership reserves the final command-line height at Lazy in
     if spec.init then
       spec.init(spec)
     end
+
     assert(
       vim.o.cmdheight == (owned and 0 or 1),
       "unexpected cmdheight for messages=" .. tostring(owned)
     )
   end
+
   messages.restore(snapshot)
   vim.o.cmdheight = height
 end)

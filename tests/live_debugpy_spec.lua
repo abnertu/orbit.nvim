@@ -141,6 +141,7 @@ if debuggee then
     debuggee:kill(9)
   end)
 end
+
 vim.fn.delete(workspace, "rf")
 assert(ok, tostring(err))
 print("Real debugpy integration tests passed.")

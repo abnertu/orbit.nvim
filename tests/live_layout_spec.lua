@@ -20,6 +20,7 @@ local ok, err = xpcall(function()
     lock.checkout(pin[1], pin[2], directory)
     vim.opt.rtp:prepend(directory)
   end
+
   vim.o.laststatus = 3
   vim.o.splitkeep = "screen"
 

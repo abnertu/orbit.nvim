@@ -25,6 +25,7 @@ local function suppress(events, callback)
   if vim.api.nvim_get_mode().mode ~= "c" then
     return
   end
+
   events.ignore_next_cursor_moved = true
   if vim.fn.getcmdpos() == before then
     vim.defer_fn(function()
@@ -64,6 +65,7 @@ local function recover_first_input(events)
       then
         return
       end
+
       local prefix = text:sub(1, position - 1)
       local char = vim.fn.strcharpart(prefix, vim.fn.strchars(prefix) - 1, 1)
       if char ~= "" then

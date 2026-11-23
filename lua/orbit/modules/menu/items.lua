@@ -33,6 +33,7 @@ local function deferred(source, action)
       then
         return
       end
+
       local ok, err = pcall(function()
         vim.api.nvim_set_current_win(source.win)
         action()

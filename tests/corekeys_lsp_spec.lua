@@ -25,6 +25,7 @@ local client_id = assert(vim.lsp.start({
             requests = requests + 1
             result = { contents = { kind = "plaintext", value = "Orbit hover documentation" } }
           end
+
           callback(nil, result, id)
           if notify_reply then
             notify_reply(id)
@@ -73,6 +74,7 @@ local function hover_visible()
       end
     end
   end
+
   return false
 end
 assert(vim.wait(1000, hover_visible), "K did not display hover documentation")

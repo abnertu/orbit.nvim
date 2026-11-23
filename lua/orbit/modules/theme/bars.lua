@@ -37,6 +37,7 @@ return function(c)
   for suffix, color in pairs({ Error = c.red, Warn = c.yellow }) do
     groups["OrbitSt" .. suffix] = { fg = color, bg = status }
   end
+
   for mode, color in pairs({
     Normal = c.nord_blue,
     Visual = c.cyan,
@@ -50,5 +51,6 @@ return function(c)
   }) do
     groups["OrbitStMode" .. mode] = { fg = color, bg = status, bold = true }
   end
+
   return groups
 end

@@ -105,9 +105,11 @@ local function setup_tree(opts)
   if not watching then
     refresh.attach()
   end
+
   if subscribed then
     return
   end
+
   local api = require("nvim-tree.api")
   api.events.subscribe(api.events.Event.FileCreated, function()
     vim.api.nvim_exec_autocmds("User", { pattern = "CreateFile", modeline = false })
@@ -115,6 +117,7 @@ local function setup_tree(opts)
   if not watching then
     api.events.subscribe(api.events.Event.TreeOpen, refresh.request)
   end
+
   subscribed = true
 end
 
@@ -123,6 +126,7 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   local c = vim.deepcopy(accepted)
   ---@type LazySpec
   local specs = {}
@@ -143,6 +147,7 @@ function M.spec()
       opts = oil_options(c),
     }
   end
+
   if c.tree then
     specs[#specs + 1] = {
       "nvim-tree/nvim-tree.lua",
@@ -167,6 +172,7 @@ function M.spec()
       end,
     }
   end
+
   if c.harpoon then
     specs[#specs + 1] = {
       "Orbit-Lua/harpoon",
@@ -208,6 +214,7 @@ function M.spec()
       end,
     }
   end
+
   return specs
 end
 

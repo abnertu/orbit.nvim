@@ -269,6 +269,7 @@ check("shell arguments are an argv vector and match the host platform", function
   else
     assert(vim.deep_equal(args, { "/bin/sh" }))
   end
+
   vim.o.shell = original
 end)
 
@@ -380,11 +381,13 @@ check("exited saved PTY is replaced on reopen, not reused", function()
   if vim.api.nvim_get_current_win() ~= origin then
     pcall(vim.api.nvim_win_close, vim.api.nvim_get_current_win(), true)
   end
+
   for _, buffer in ipairs(buffers) do
     if vim.api.nvim_buf_is_valid(buffer) then
       pcall(vim.api.nvim_buf_delete, buffer, { force = true })
     end
   end
+
   assert(ok, err)
 end)
 
@@ -394,13 +397,12 @@ check("leader and mode mappings survive injected failure and disable", function(
   commands.setup = function()
     error("terminal rollback injected")
   end
-  local ok, err = pcall(
-    orbit.setup,
-    { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       keymaps = { leader = "," },
       commands = { enabled = false },
-    } }
-  )
+    },
+  })
   commands.setup = original
   assert(not ok and tostring(err):find("terminal rollback injected", 1, true))
   assert(vim.deep_equal(orbit.get_config(), accepted))

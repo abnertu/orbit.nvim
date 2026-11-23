@@ -18,6 +18,7 @@ local function sync_group(active)
   if not active then
     return
   end
+
   local group = vim.api.nvim_create_augroup(group_name, { clear = true })
   -- The events module owns the DiagnosticChanged redraw.
   vim.api.nvim_create_autocmd({ "LspAttach", "LspDetach" }, {
@@ -79,14 +80,17 @@ function M.setup(opts)
     if not owned then
       original, owned = vim.go.statusline, true
     end
+
     vim.go.statusline = expression
   elseif owned then
     -- Keep a value the user set after Orbit took ownership.
     if vim.go.statusline == expression then
       vim.go.statusline = original
     end
+
     owned, original = false, nil
   end
+
   sync_group(owned)
   if changed and owned then
     vim.cmd.redrawstatus()

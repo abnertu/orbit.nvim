@@ -100,6 +100,7 @@ local ok, err = xpcall(function()
       header = vim.api.nvim_buf_get_lines(candidate, 0, -1, false)
     end
   end
+
   assert(header and header[2]:match("^%s*$") and header[4]:match("^%s*$"))
   assert(header[3]:find("Buffer", 1, true) and header[5]:find("Tool", 1, true))
   print("PASS real Orbit keys navigate floating Hangar panes with separated headers")

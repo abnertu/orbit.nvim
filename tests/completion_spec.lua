@@ -309,9 +309,11 @@ check("first commandline recovery respects readiness, session lifetime, and disa
       elseif scenario == "cursor" then
         position = position - 1
       end
+
       for _, callback in ipairs(scheduled) do
         callback()
       end
+
       if scenario == "current" then
         assert(
           vim.deep_equal(delivered, { "候" }),
@@ -320,6 +322,7 @@ check("first commandline recovery respects readiness, session lifetime, and disa
       else
         assert(#delivered == 0, "stale or disabled recovery reached listeners: " .. scenario)
       end
+
       assert(
         #vim.api.nvim_get_autocmds({ group = "OrbitCompletionCmdline" }) == 0,
         "temporary initialization observers survived recovery"
@@ -354,10 +357,11 @@ end)
 
 check("invalid settings and restart-only edits retain accepted state", function()
   local original = orbit.get_config()
-  local ok, err =
-    pcall(orbit.setup, { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       completion = { documentation_delay = -1 },
-    } })
+    },
+  })
   assert(not ok and tostring(err):find("documentation_delay", 1, true))
   assert(vim.deep_equal(orbit.get_config(), original))
   orbit.setup({ modules = { completion = { ghost_text = true } } })

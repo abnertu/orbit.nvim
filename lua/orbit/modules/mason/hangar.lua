@@ -12,6 +12,7 @@ function M.options(opts)
       if opts.state_file ~= "" then
         return opts.state_file
       end
+
       return vim.g.hangar_state_path or vim.fs.joinpath(vim.fn.stdpath("data"), "hangar.json")
     end,
     border = opts.border,
@@ -23,6 +24,7 @@ function M.setup(opts)
   if active then
     return
   end
+
   assert(
     opts.command:match("^[A-Z][A-Za-z0-9]*$"),
     "Hangar command must start with an uppercase letter"

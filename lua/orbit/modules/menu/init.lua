@@ -26,6 +26,7 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   local keys = {}
   for _, lhs in ipairs({ "<RightMouse>", "<2-RightMouse>", "<3-RightMouse>", "<4-RightMouse>" }) do
     keys[#keys + 1] = {
@@ -37,6 +38,7 @@ function M.spec()
       desc = "Open context menu",
     }
   end
+
   return {
     {
       "Orbit-Lua/menu",

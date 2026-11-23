@@ -47,6 +47,7 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   local c = vim.deepcopy(accepted)
   ---@type LazySpec
   local specs = {}
@@ -74,6 +75,7 @@ function M.spec()
       end,
     }
   end
+
   if c.context then
     specs[#specs + 1] = {
       "nvim-treesitter/nvim-treesitter-context",
@@ -93,6 +95,7 @@ function M.spec()
       },
     }
   end
+
   if c.autotag then
     specs[#specs + 1] = {
       "windwp/nvim-ts-autotag",
@@ -114,6 +117,7 @@ function M.spec()
       end,
     }
   end
+
   return specs
 end
 

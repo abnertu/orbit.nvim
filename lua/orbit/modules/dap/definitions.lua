@@ -17,10 +17,12 @@ function M.build(opts)
             vim.notify("Activate a virtual environment", vim.log.levels.WARN)
             return
           end
+
           if vim.fn.filereadable(executable) ~= 1 then
             vim.notify("Install debugpy in the virtual environment", vim.log.levels.WARN)
             return
           end
+
           callback({
             type = "executable",
             command = python.venv_python(),

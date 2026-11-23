@@ -16,6 +16,7 @@ local function key(keys, lhs)
       return entry
     end
   end
+
   error("missing Snacks key " .. lhs)
 end
 
@@ -37,6 +38,7 @@ check("picker and UI defaults are configured", function()
   for _, lhs in ipairs({ "<leader>ff", "<leader>sg", "<leader>bd", "<leader>gg" }) do
     assert(type(key(spec[1].keys, lhs)[2]) == "function")
   end
+
   assert(package.loaded.snacks == nil)
 end)
 
@@ -76,6 +78,7 @@ check("redraw suppression is narrow and installed once", function()
           if v == 1 then
             error("Invalid window id: 14")
           end
+
           if v == 2 then
             error("bad redraw")
           end

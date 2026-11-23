@@ -43,6 +43,7 @@ function M.root(path)
   if filename == "" then
     return vim.fs.normalize(vim.fn.getcwd())
   end
+
   local expanded = vim.fs.normalize(vim.fn.expand(filename))
   local directory = vim.fn.isdirectory(expanded) == 1 and expanded or vim.fs.dirname(expanded)
   for _, marker in ipairs(markers) do
@@ -51,6 +52,7 @@ function M.root(path)
       return vim.fs.dirname(result)
     end
   end
+
   return directory
 end
 

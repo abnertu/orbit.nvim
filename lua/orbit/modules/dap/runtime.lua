@@ -14,6 +14,7 @@ local function remove_configs(dap, name)
         table.remove(configs, index)
       end
     end
+
     if #configs == 0 then
       dap.configurations[ft] = nil
     end
@@ -33,6 +34,7 @@ local function add_configs(dap, name, definitions)
             break
           end
         end
+
         if not exists then
           table.insert(dap.configurations[ft], vim.deepcopy(entry))
         end
@@ -48,8 +50,10 @@ function M.apply_adapter(dap, name, enabled, definitions)
       if not ok then
         return false, "dotnet-cli is unavailable"
       end
+
       return dotnet.setup_dap()
     end
+
     assert(definitions.adapters[name], "unknown debug adapter: " .. name)
     dap.adapters[name] = definitions.adapters[name]
     add_configs(dap, name, definitions)
@@ -57,6 +61,7 @@ function M.apply_adapter(dap, name, enabled, definitions)
     dap.adapters[name] = nil
     remove_configs(dap, name)
   end
+
   return true
 end
 
@@ -70,13 +75,16 @@ function M.adapter_status(dap, name)
       end
     end
   end
+
   local label = string.format("%s %d cfg", registered and "registered" or "not registered", count)
   if not registered then
     return label, "DiagnosticError"
   end
+
   if count == 0 then
     return label, "DiagnosticWarn"
   end
+
   return label, "DiagnosticOk"
 end
 
@@ -84,6 +92,7 @@ function M.setup(dap, definitions)
   if initialized then
     return
   end
+
   -- The DAP owner registers signs; the theme owner supplies their colors.
   for name, spec in pairs({
     DapStopped = { text = "󰁕 ", texthl = "DiagnosticWarn", linehl = "DiagnosticVirtualTextWarn" },
@@ -94,18 +103,21 @@ function M.setup(dap, definitions)
   }) do
     vim.fn.sign_define(name, spec)
   end
+
   dap.adapters = dap.adapters or {}
   dap.configurations = dap.configurations or {}
   -- Hangar gates each session of an adapter that saved state disables.
   if definitions.enabled.python then
     M.apply_adapter(dap, "python", true, definitions)
   end
+
   if definitions.enabled.coreclr then
     local ok, message = M.apply_adapter(dap, "coreclr", true, definitions)
     if not ok then
       vim.notify(tostring(message), vim.log.levels.WARN, { title = "Dotnet" })
     end
   end
+
   initialized = true
 end
 
@@ -114,6 +126,7 @@ function M.setup_ui(opts)
   if ui_initialized then
     return
   end
+
   local dap, ui = require("dap"), require("dapui")
   ui.setup(opts or {})
   dap.listeners.before.terminate["orbit_dapui"] = function()

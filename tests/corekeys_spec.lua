@@ -214,9 +214,11 @@ end)
 
 check("duplicate bindings are rejected before activation", function()
   local accepted = orbit.get_config()
-  local ok, err = pcall(orbit.setup, { modules = {
-    corekeys = { save = "<C-h>" },
-  } })
+  local ok, err = pcall(orbit.setup, {
+    modules = {
+      corekeys = { save = "<C-h>" },
+    },
+  })
   assert(not ok and tostring(err):find("duplicate core mapping", 1, true))
   assert(rhs("<F12>"):lower():find("write", 1, true))
   assert(vim.deep_equal(orbit.get_config(), accepted))
@@ -224,9 +226,11 @@ end)
 
 check("fixed editing key collisions are rejected before activation", function()
   local accepted = orbit.get_config()
-  local ok, err = pcall(orbit.setup, { modules = {
-    corekeys = { save = ";" },
-  } })
+  local ok, err = pcall(orbit.setup, {
+    modules = {
+      corekeys = { save = ";" },
+    },
+  })
   assert(not ok and tostring(err):find("duplicate core mapping", 1, true))
   assert(rhs("<F12>"):lower():find("write", 1, true))
   assert(mapping_rhs("n", ";") == ":")

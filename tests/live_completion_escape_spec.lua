@@ -20,11 +20,13 @@ local function menu_closed(state)
   if state.visible then
     return false
   end
+
   for _, window in ipairs(state.windows) do
     if window.ft == "blink-cmp-menu" then
       return false
     end
   end
+
   return true
 end
 
@@ -123,6 +125,7 @@ end)
       vim.fn.mkdir(vim.fs.dirname(target), "p")
       assert(vim.uv.fs_copyfile(vim.fs.joinpath(root, name), target))
     end
+
     local options = { site = site, installed = installed, dependencies = paths, plugins = plugins }
     vim.fn.writefile(
       vim.split(
@@ -200,6 +203,7 @@ end)
           if not s.visible or s.selected ~= "orbitCandidateUnique" then
             return false
           end
+
           for _, window in ipairs(s.windows) do
             if
               window.ft == "blink-cmp-menu"
@@ -208,6 +212,7 @@ end)
               return true
             end
           end
+
           return false
         end, "real Blink candidate window")
         assert(menu.mode == "i")
@@ -287,6 +292,7 @@ end)
             return s.mode == "i" and s.snippet
           end, "edit real placeholder")
         end
+
         local before = snapshot()
         input(exit)
         local stopped = await(function(s)
@@ -320,6 +326,7 @@ end)
       for _, count in pairs(snapshot().loaded) do
         assert(count == 1, "plugin activation repeated")
       end
+
       print("PASS real Blink input, LuaSnip navigation, independent cleanup, and repeated setup")
     else
       input("i")
@@ -348,10 +355,12 @@ end)
       vim.fn.jobstop(job)
       vim.fn.jobwait({ job }, 2000)
     end
+
     if ok then
       assert(exit == 0, "child shutdown failed")
     end
   end
+
   assert(ok, "FAIL " .. kind .. "\n" .. tostring(err) .. "\n" .. table.concat(stderr, "\n"))
 end
 
@@ -362,6 +371,7 @@ local ok, err = xpcall(function()
     lock.checkout(dependency[1], dependency[2], path)
     paths[dependency[1]] = path
   end
+
   check(true)
   check(false)
 end, debug.traceback)

@@ -16,6 +16,7 @@ local function tree_window()
       return win
     end
   end
+
   error("nvim-tree did not open a window")
 end
 
@@ -58,6 +59,7 @@ local function assert_junction(label)
       )
     )
   end
+
   -- The tabline row keeps its own background, so compare the separator foreground.
   local offset = cell(1, column)
   assert(offset == "│", label .. ": tabline offset separator shows " .. vim.inspect(offset))
@@ -74,6 +76,7 @@ local ok, err = xpcall(function()
     lock.checkout(pin[1], pin[2], directory)
     vim.opt.rtp:prepend(directory)
   end
+
   vim.o.termguicolors = true
   vim.o.laststatus = 3
 
@@ -86,6 +89,7 @@ local ok, err = xpcall(function()
       tree = spec
     end
   end
+
   assert(tree, "navigation did not declare nvim-tree")
   tree.config(tree, tree.opts)
 

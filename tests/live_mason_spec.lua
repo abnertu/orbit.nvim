@@ -52,6 +52,7 @@ local ok, err = xpcall(function()
   if windows and not vim.uv.fs_stat(binary) then
     binary = vim.fs.joinpath(install_root, "bin", package_name .. ".exe")
   end
+
   assert(vim.uv.fs_stat(binary), "Mason did not link " .. binary)
   local version = vim.system({ binary, "--version" }, { text = true }):wait(30000)
   assert(

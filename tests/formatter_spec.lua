@@ -121,9 +121,11 @@ end)
 
 check("invalid timeout and restart-only options are validated", function()
   local old = orbit.get_config()
-  local ok, err = pcall(orbit.setup, { modules = {
-    formatter = { timeout_ms = 0 },
-  } })
+  local ok, err = pcall(orbit.setup, {
+    modules = {
+      formatter = { timeout_ms = 0 },
+    },
+  })
   assert(not ok and tostring(err):find("timeout_ms", 1, true))
   assert(vim.deep_equal(orbit.get_config(), old))
   orbit.setup({ modules = { formatter = { format_on_save = true } } })

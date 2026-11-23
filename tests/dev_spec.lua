@@ -28,6 +28,7 @@ check("bundled spec import collects telemetry.lua once", function()
       found = found + 1
     end
   end
+
   assert(found == 1)
 end)
 

@@ -29,6 +29,7 @@ local function release_tag(commit)
       return tag
     end
   end
+
   error("blink.cmp lock commit " .. commit .. " has no release tag", 0)
 end
 
@@ -49,6 +50,7 @@ local ok, err = xpcall(function()
   for _, tool in ipairs({ "git", "make" }) do
     assert(vim.fn.executable(tool) == 1, tool .. " is required on PATH")
   end
+
   local blink_commit = lock.commit("blink.cmp")
   local tag = release_tag(blink_commit)
   local blink_dir =
@@ -65,6 +67,7 @@ local ok, err = xpcall(function()
       snippets = dependency
     end
   end
+
   assert(snippets, "Orbit did not declare LuaSnip")
 
   snippets.build({ dir = luasnip_dir })

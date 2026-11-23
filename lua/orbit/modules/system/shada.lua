@@ -7,11 +7,14 @@ local function inspect(directory)
     if code == "ENOENT" then
       return 0
     end
+
     return nil, tostring(err)
   end
+
   if stat.type ~= "directory" then
     return nil, "ShaDa path is not a directory: " .. directory
   end
+
   local scan, scan_error = vim.uv.fs_scandir(directory)
   if not scan then
     return nil, tostring(scan_error)
@@ -23,6 +26,7 @@ local function inspect(directory)
     if not name then
       break
     end
+
     -- Never delete the persistent ShaDa file or unrelated user data.
     if name ~= "main.shada" and name:lower():match("%.tmp$") then
       local path = vim.fs.joinpath(directory, name)
@@ -33,10 +37,12 @@ local function inspect(directory)
         if not removed then
           return nil, tostring(remove_error)
         end
+
         deleted = deleted + 1
       end
     end
   end
+
   return deleted
 end
 
@@ -57,9 +63,11 @@ function M.clear(directories)
       if not removed then
         return nil, err
       end
+
       count = count + removed
     end
   end
+
   return count
 end
 

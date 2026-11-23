@@ -61,6 +61,7 @@ local ok, err = xpcall(function()
       found_extension = true
     end
   end
+
   assert(found_extension, "Orbit C# extension query was not loaded: " .. vim.inspect(query_files))
   local query = assert(
     vim.treesitter.query.get("c_sharp", "injections"),
@@ -83,6 +84,7 @@ local ok, err = xpcall(function()
       end
     end
   end
+
   if not matches["SELECT 10"] then
     print(
       "DEBUG C# query files: "
@@ -91,6 +93,7 @@ local ok, err = xpcall(function()
     print("DEBUG C# query captures: " .. vim.inspect(query.captures))
     print("DEBUG collected SQL matches: " .. vim.inspect(matches))
   end
+
   assert(
     matches["SELECT 10"] == 1,
     "comment-annotated raw SQL was not injected exactly once: " .. vim.inspect(matches)

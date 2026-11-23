@@ -32,6 +32,7 @@ local ok, err = xpcall(function()
   for _, tool in ipairs({ "git", "dotnet" }) do
     assert(vim.fn.executable(tool) == 1, tool .. " is required on PATH")
   end
+
   for index, pin in ipairs(pins) do
     local directory = vim.fs.joinpath(workspace, "plugin" .. index)
     lock.checkout(pin[1], pin[2], directory)
@@ -121,6 +122,7 @@ local ok, err = xpcall(function()
         diagnostic = item
       end
     end
+
     return diagnostic ~= nil
   end, "Roslyn did not report CS0029: " .. vim.inspect(vim.diagnostic.get(buffer)))
   print("PASS real Roslyn reports a diagnostic: " .. diagnostic.message)
@@ -136,6 +138,7 @@ for _, client in ipairs(vim.lsp.get_clients()) do
     client:stop(true)
   end)
 end
+
 vim.wait(5000, function()
   return #vim.lsp.get_clients() == 0
 end, 50)

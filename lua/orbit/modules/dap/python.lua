@@ -6,6 +6,7 @@ function M.venv_executable(name)
   if not environment or environment == "" then
     return nil
   end
+
   local win = vim.fn.has("win32") == 1
   return vim.fs.joinpath(
     vim.fs.normalize(environment),

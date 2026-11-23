@@ -16,6 +16,7 @@ function M.setup()
   if registered then
     return
   end
+
   if vim.api.nvim_get_commands({}).TSInstallAll ~= nil then
     vim.notify(
       "TSInstallAll already exists; Orbit leaves it unchanged",
@@ -24,6 +25,7 @@ function M.setup()
     )
     return
   end
+
   vim.api.nvim_create_user_command("TSInstallAll", function()
     require("nvim-treesitter").install(M.parsers())
   end, { desc = "Install all configured Tree-sitter parsers" })

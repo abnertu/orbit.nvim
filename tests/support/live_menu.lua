@@ -67,6 +67,7 @@ return function(opts)
   if vim.fn.has("win32") == 1 then
     source, installed = source:lower(), installed:lower()
   end
+
   assert(source:sub(1, #installed + 1) == installed .. "/", "loaded a different Orbit package")
   local manifest = vim.json.decode(
     table.concat(
@@ -78,6 +79,7 @@ return function(opts)
   for _, name in ipairs(manifest.order) do
     modules[name] = { enabled = false }
   end
+
   -- Hangar loads independently of Mason enablement.
   modules.mason = { enabled = false, hangar = { enabled = false } }
   modules.menu = { enabled = opts.enabled }
@@ -102,6 +104,7 @@ return function(opts)
     if level and level >= vim.log.levels.WARN then
       errors[#errors + 1] = tostring(message)
     end
+
     return original_notify(message, level, config)
   end
   local group = vim.api.nvim_create_augroup("OrbitLiveMenu", {})
@@ -153,6 +156,7 @@ return function(opts)
             original = value
           end
         end
+
         originals[#originals + 1] = {
           mode = mode,
           lhs = lhs,
@@ -176,6 +180,7 @@ return function(opts)
       if vim.fn.has("win32") == 1 then
         first, second = first:lower(), second:lower()
       end
+
       return first == second
     end,
     ---@return LazySpec
@@ -191,6 +196,7 @@ return function(opts)
           end
         end
       end
+
       return specs
     end,
     prepare = function()
@@ -223,6 +229,7 @@ return function(opts)
             called = true
           end
         end
+
         assert(called, "restored mapping is missing")
       end
     end,
@@ -265,13 +272,16 @@ return function(opts)
               for _, part in ipairs(extmark[4].virt_text) do
                 text[#text + 1] = part[1]
               end
+
               rows[extmark[2] + 1] = (rows[extmark[2] + 1] or "") .. table.concat(text)
             end
           end
+
           local positions = {}
           for row = 1, vim.api.nvim_buf_line_count(buf) do
             positions[row] = vim.fn.screenpos(win, row, 1)
           end
+
           menus[#menus + 1] = {
             buf = buf,
             win = win,
@@ -281,6 +291,7 @@ return function(opts)
           }
         end
       end
+
       local preserved = true
       for _, old in ipairs(originals) do
         local maps = old.buffer and vim.api.nvim_buf_get_keymap(old.buffer, old.mode)
@@ -291,8 +302,10 @@ return function(opts)
             found = vim.deep_equal(map, old.mapping)
           end
         end
+
         preserved = preserved and found
       end
+
       local windows = {}
       local picker = {}
       for _, win in ipairs(vim.api.nvim_list_wins()) do
@@ -302,6 +315,7 @@ return function(opts)
           picker[#picker + 1] = { win = win, key = key }
         end
       end
+
       return {
         menus = menus,
         loaded = loaded,

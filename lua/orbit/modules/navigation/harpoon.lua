@@ -11,6 +11,7 @@ function M.pretty_path(path, length, root)
   if path == "" then
     return ""
   end
+
   local normalized = vim.fs.normalize(path)
   if root then
     local prefix = vim.fs.normalize(root)
@@ -20,13 +21,16 @@ function M.pretty_path(path, length, root)
       normalized = normalized:sub(#boundary + 1)
     end
   end
+
   local parts = vim.split(normalized, "[\\/]", { plain = false })
   if length == 1 then
     return parts[#parts]
   end
+
   if #parts <= length then
     return table.concat(parts, "/")
   end
+
   local trimmed = { parts[1], "…" }
   vim.list_extend(trimmed, vim.list_slice(parts, #parts - length + 2, #parts))
   return table.concat(trimmed, "/")
@@ -38,6 +42,7 @@ function M.format_display(path)
   if ok then
     icon = icons.get("file", path) or ""
   end
+
   return "  " .. icon .. " " .. path
 end
 
@@ -51,6 +56,7 @@ function M.create_list_item(config, value, length)
     local root = config.get_root_dir()
     value = vim.fs.relpath(root, path) or path
   end
+
   local buffer = vim.fn.bufnr(value, false)
   local pos = buffer ~= -1 and vim.api.nvim_win_get_cursor(0) or { 1, 0 }
   return {
@@ -70,6 +76,7 @@ function M.highlight_current_file(length)
       if current == "" or not vim.api.nvim_buf_is_valid(cx.bufnr) then
         return
       end
+
       local display = M.format_display(current)
       for line, entry in pairs(cx.contents or {}) do
         if
@@ -100,6 +107,7 @@ function M.setup(length)
   if started then
     return
   end
+
   local harpoon = require("harpoon")
   harpoon:setup({
     default = {

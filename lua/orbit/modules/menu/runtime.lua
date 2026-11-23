@@ -47,6 +47,7 @@ local function release()
   if not session then
     return
   end
+
   for _, owned in ipairs(session.maps) do
     if not owned.buffer or vim.api.nvim_buf_is_valid(owned.buffer) then
       local current = mapping(owned.mode, owned.lhs, owned.buffer)
@@ -79,6 +80,7 @@ function M.close()
       end
     end
   end
+
   local buffer = buffers[1]
   local closed = false
   if buffer and vim.api.nvim_buf_is_valid(buffer) then
@@ -87,6 +89,7 @@ function M.close()
       closed = pcall(quit.callback)
     end
   end
+
   local remaining = vim.tbl_filter(vim.api.nvim_buf_is_valid, buffers)
   if state and (not closed or #state.bufids > 0 or #remaining > 0) then
     -- Upstream allocates buffers and renders before installing close mappings.
@@ -99,15 +102,18 @@ function M.close()
           vim.notify(tostring(err), vim.log.levels.ERROR, { title = "Context Menu" })
         end
       end
+
       if volt_state then
         volt_state[id] = nil
       end
+
       if events then
         events.bufs = vim.tbl_filter(function(value)
           return value ~= id
         end, events.bufs)
       end
     end
+
     state.bufs, state.bufids, state.nested_menu, state.config = {}, {}, "", nil
     if
       active
@@ -117,6 +123,7 @@ function M.close()
       vim.api.nvim_set_current_win(active.win)
     end
   end
+
   release()
 end
 
@@ -149,6 +156,7 @@ local function own_input()
   if #session.maps > 0 then
     return
   end
+
   local function escape()
     vim.schedule(function()
       if active == session then
@@ -188,6 +196,7 @@ function M.install()
   if installed then
     return
   end
+
   local mappings = require("menu.mappings")
   local auto_close = mappings.auto_close
   mappings.auto_close = function()
@@ -205,14 +214,17 @@ function M.install()
       if not session then
         return
       end
+
       local before = package.loaded["menu.state"]
       for _, id in ipairs(before and before.bufids or {}) do
         session.buffers[id] = true
       end
+
       vim.schedule(function()
         if active ~= session then
           return
         end
+
         local state = package.loaded["menu.state"]
         if not state or #state.bufids == 0 then
           M.close()
@@ -230,11 +242,13 @@ function M.open()
   if mouse.winid == 0 or not vim.api.nvim_win_is_valid(mouse.winid) then
     return
   end
+
   vim.cmd.exec('"normal! \\<RightMouse>"')
   local buffer = vim.api.nvim_win_get_buf(mouse.winid)
   if vim.bo[buffer].filetype == "NvMenu" then
     return
   end
+
   vim.api.nvim_set_current_win(mouse.winid)
   active = { win = mouse.winid, buf = buffer, maps = {}, buffers = {} }
   local ok, err = xpcall(function()

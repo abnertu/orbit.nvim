@@ -119,10 +119,12 @@ end)
     if kind ~= "new" then
       vim.fn.writefile({ "return 'first'" }, first)
     end
+
     vim.fn.writefile({ "return 'second'" }, second)
     if plugins then
       lazy_fixture(lazy)
     end
+
     local options = {
       root = root,
       lazy = lazy,
@@ -144,9 +146,11 @@ end)
     if kind == "existing" or kind == "new" then
       argv[#argv + 1] = first
     end
+
     if kind == "directory" then
       argv[#argv + 1] = project
     end
+
     job = vim.fn.jobstart(argv, {
       rpc = true,
       cwd = base,
@@ -207,6 +211,7 @@ end)
       for _, buffer in ipairs(initial.buffers) do
         assert(canonical(buffer.name) ~= canonical(project), "directory argument buffer survived")
       end
+
       -- Record, rather than redefine, when directory startup consumes FilePost.
       print("INFO directory startup FilePost count: " .. initial.fileposts)
     else
@@ -234,6 +239,7 @@ end)
             and editorconfig.shiftwidth == 6
         end
       end
+
       assert(replayed, "FilePost did not replay FileType then real EditorConfig on its buffer")
       assert(
         initial.shiftwidth == 6 and initial.tabstop == 6,
@@ -293,6 +299,7 @@ end)
         "opening a file deleted edited startup scratch contents"
       )
     end
+
     local expected = initial.fileposts == 0 and 1 or initial.fileposts
     assert(
       final.fileposts == expected and final.setups == initial.setups,
@@ -302,6 +309,7 @@ end)
     if plugins then
       assert(#events(final, "LazyRead", second) == 1, "later Lazy read observer count changed")
     end
+
     assert(#final.errors == 0 and final.errmsg == "", vim.inspect(final.errors) .. final.errmsg)
     assert(
       vim.deep_equal(vim.fn.readfile(second), { "return 'second'" }),
@@ -319,14 +327,17 @@ end)
       pcall(vim.fn.jobstop, job)
       vim.fn.jobwait({ job }, 2000)
     end
+
     if ok and exit ~= 0 then
       ok, err = false, "child shutdown failed: " .. exit
     end
   end
+
   local removed = vim.fn.delete(base, "rf")
   if ok and removed ~= 0 then
     ok, err = false, "fixture cleanup failed"
   end
+
   assert(
     ok,
     string.format("FAIL %s plugins=%s\n%s\n%s", kind, plugins, err, table.concat(stderr, "\n"))
@@ -347,4 +358,5 @@ for _, plugins in ipairs({ false, true }) do
     check(kind, plugins)
   end
 end
+
 print(string.format("%d actual Neovim startup cases passed.", passed))

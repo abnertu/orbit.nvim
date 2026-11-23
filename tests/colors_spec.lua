@@ -20,6 +20,7 @@ local function swatches(buffer)
     local chunk = mark[4].virt_text[1]
     result[#result + 1] = { row = mark[2], col = mark[3], hl = chunk[2], text = chunk[1] }
   end
+
   return result
 end
 

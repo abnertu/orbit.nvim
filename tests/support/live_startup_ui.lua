@@ -56,6 +56,7 @@ return function(opts)
   if vim.fn.has("win32") == 1 then
     source, installed = source:lower(), installed:lower()
   end
+
   assert(
     source:sub(1, #installed + 1) == installed .. "/",
     "native package loaded a different Orbit checkout: " .. source
@@ -99,6 +100,7 @@ return function(opts)
     if level and level >= vim.log.levels.WARN then
       errors[#errors + 1] = tostring(message)
     end
+
     return notify(message, level, options)
   end
 
@@ -112,6 +114,7 @@ return function(opts)
   for _, name in ipairs(manifest.order) do
     modules[name] = { enabled = false }
   end
+
   -- Hangar loads independently of Mason enablement.
   modules.mason = { enabled = false, hangar = { enabled = false } }
   modules.events = { enabled = true }
@@ -132,6 +135,7 @@ return function(opts)
       for _, spec in ipairs(specs) do
         spec.dir = assert(opts.dependencies[spec[1]:match("[^/]+$")], spec[1])
       end
+
       vim.api.nvim_create_autocmd("BufReadPre", {
         group = vim.api.nvim_create_augroup("OrbitLiveNewRead", {}),
         callback = function(event)
@@ -156,6 +160,7 @@ return function(opts)
             or {},
         }
       end
+
       ---@type Orbit.LiveStartupWindow[]
       local windows = {}
       for _, window in ipairs(vim.api.nvim_list_wins()) do
@@ -165,6 +170,7 @@ return function(opts)
           floating = vim.api.nvim_win_get_config(window).relative ~= "",
         }
       end
+
       return {
         current = vim.api.nvim_get_current_buf(),
         window = vim.api.nvim_get_current_win(),

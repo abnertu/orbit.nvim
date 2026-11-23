@@ -17,6 +17,7 @@ local function child_environment()
   if vim.fn.has("win32") ~= 1 or not path then
     return
   end
+
   local seen, compact = {}, {}
   for entry in vim.gsplit(path, ";", { plain = true }) do
     local key = vim.fn.tolower(entry)
@@ -25,6 +26,7 @@ local function child_environment()
       seen[key] = true
     end
   end
+
   -- pnpm adds script paths before invoking cmd, which drops oversized PATH values.
   -- Keep every unique directory and leave Neovim's own environment unchanged.
   return { PATH = table.concat(compact, ";") }
@@ -84,6 +86,7 @@ local function display(buffer, pos, on_open, opts)
     vim.cmd(pos == "sp" and "belowright split" or "belowright vsplit")
     win = vim.api.nvim_get_current_win()
   end
+
   -- Record ownership before later window setup can throw or switch focus.
   on_open(win)
   if pos ~= "float" then
@@ -101,6 +104,7 @@ local function display(buffer, pos, on_open, opts)
       math.max(1, math.floor(vim.o.columns * opts.vertical_size / 100))
     )
   end
+
   vim.wo[win].number = false
   vim.wo[win].relativenumber = false
   vim.bo[buffer].buflisted = false
@@ -113,6 +117,7 @@ function M.can_toggle()
   if config.relative == "" then
     return true
   end
+
   -- A filetype is user-controlled; only a saved session owns a floating buffer.
   local current = vim.api.nvim_get_current_buf()
   for _, buffer in pairs(sessions) do
@@ -120,6 +125,7 @@ function M.can_toggle()
       return true
     end
   end
+
   return false
 end
 
@@ -130,6 +136,7 @@ function M.is_live_terminal(buffer)
   if not vim.api.nvim_buf_is_valid(buffer) or vim.bo[buffer].buftype ~= "terminal" then
     return false
   end
+
   local job = vim.b[buffer].terminal_job_id
   return type(job) == "number" and vim.fn.jobwait({ job }, 0)[1] == -1
 end
@@ -150,9 +157,11 @@ function M.open(pos, id, opts)
   if buffer and not M.is_live_terminal(buffer) then
     buffer = nil
   end
+
   if not buffer then
     buffer = vim.api.nvim_create_buf(false, true)
   end
+
   local created = not (reuse and buffer == reuse)
   local origin = vim.api.nvim_get_current_win()
   local displayed
@@ -163,6 +172,7 @@ function M.open(pos, id, opts)
     if created then
       M.spawn()
     end
+
     vim.bo[buffer].filetype = "Term_" .. pos
     if opts.startinsert then
       M.start_insert()
@@ -173,15 +183,18 @@ function M.open(pos, id, opts)
     if displayed and displayed ~= origin and vim.api.nvim_win_is_valid(displayed) then
       pcall(vim.api.nvim_win_close, displayed, true)
     end
+
     if created and vim.api.nvim_buf_is_valid(buffer) then
       pcall(vim.api.nvim_buf_delete, buffer, { force = true })
     end
+
     error(err, 0)
   end
 
   if id then
     sessions[id] = buffer
   end
+
   return buffer
 end
 
@@ -195,6 +208,7 @@ function M.toggle(pos, id, opts)
   if not M.can_toggle() then
     return false
   end
+
   local buffer = sessions[id]
   local win = buffer and vim.api.nvim_buf_is_valid(buffer) and tab_window_for(buffer) or nil
   if win then
@@ -206,6 +220,7 @@ function M.toggle(pos, id, opts)
           break
         end
       end
+
       if not other_normal then
         -- Neovim cannot close the tab's last normal window. Hide the
         -- terminal in place so its session stays available for reopening.
@@ -215,12 +230,15 @@ function M.toggle(pos, id, opts)
           pcall(vim.api.nvim_buf_delete, replacement, { force = true })
           error(err, 0)
         end
+
         return true
       end
     end
+
     vim.api.nvim_win_close(win, true)
     return true
   end
+
   M.open(pos, id, opts)
   return true
 end

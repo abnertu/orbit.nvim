@@ -35,6 +35,7 @@ for _, snippet in ipairs(snippets) do
     "deprecated RAISERROR syntax in " .. snippet.trigger
   )
 end
+
 assert(#snippets == 105, "T-SQL snippet inventory changed: " .. #snippets)
 
 local expected = {
@@ -48,4 +49,5 @@ for trigger, text in pairs(expected) do
   assert(by_trigger[trigger], "missing T-SQL trigger " .. trigger)
   assert(by_trigger[trigger].body:find(text, 1, true), "missing expected content for " .. trigger)
 end
+
 print("PASS 105 unique T-SQL declarations and representative templates")

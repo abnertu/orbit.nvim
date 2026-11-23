@@ -24,6 +24,7 @@ local function snapshot()
   for _, name in ipairs(compose_files) do
     previous.filename[name] = registry.filename[name] or false
   end
+
   previous.extension.jsx = registry.extension.jsx or false
   return previous
 end

@@ -14,6 +14,7 @@ function M.client_capabilities()
   if ok and type(blink.get_lsp_capabilities) == "function" then
     return blink.get_lsp_capabilities(overrides, true)
   end
+
   return vim.tbl_deep_extend("force", vim.lsp.protocol.make_client_capabilities(), overrides)
 end
 
@@ -47,6 +48,7 @@ function M.setup(opts)
   if started then
     return { already_started = true, activated = {}, failures = {} }
   end
+
   local capabilities = M.client_capabilities()
   local configs = require("orbit.modules.lsp.servers")
   local activated, failures = {}, {}
@@ -74,11 +76,13 @@ function M.setup(opts)
       else
         failures[name] = tostring(failure)
       end
+
       if failures[name] then
         vim.notify("orbit.nvim LSP " .. name .. ": " .. failures[name], vim.log.levels.WARN)
       end
     end
   end
+
   started = true
   return { activated = activated, failures = failures }
 end

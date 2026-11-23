@@ -33,6 +33,7 @@ local function check_expression_mapping()
       "restoration changed expression mapping field: " .. field
     )
   end
+
   vim.api.nvim_buf_set_lines(source, 0, -1, false, { "" })
   vim.api.nvim_win_set_cursor(0, { 1, 0 })
   vim.api.nvim_feedkeys("gy", "xt", false)
@@ -75,6 +76,7 @@ local client_id = assert(vim.lsp.start({
               { uri = vim.uri_from_fname(target), range = { start = position, ["end"] = position } }
             result = method == "textDocument/references" and { location } or location
           end
+
           callback(nil, result, id)
           if notify_reply then
             notify_reply(id)
@@ -125,6 +127,7 @@ for _, item in ipairs({
     assert(vim.api.nvim_win_get_cursor(0)[1] == 2, item[1] .. " jumped to the wrong line")
   end
 end
+
 vim.api.nvim_set_current_buf(source)
 orbit.setup({ modules = { corekeys = { enabled = false } } })
 check_expression_mapping()

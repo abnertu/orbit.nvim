@@ -21,6 +21,7 @@ local function tree_window()
       return win
     end
   end
+
   error("nvim-tree did not open a window")
 end
 
@@ -40,6 +41,7 @@ local ok, err = xpcall(function()
       tree = spec
     end
   end
+
   assert(tree, "navigation did not declare nvim-tree")
   tree.opts.filesystem_watchers.enable = false
   tree.config(tree, tree.opts)

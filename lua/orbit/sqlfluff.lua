@@ -41,6 +41,7 @@ local function directory(filename)
   if not filename or filename == "" then
     return vim.fn.getcwd()
   end
+
   return vim.fn.fnamemodify(filename, ":p:h")
 end
 
@@ -49,6 +50,7 @@ local function declares_sqlfluff(path)
   if not ok then
     return false
   end
+
   local toml = vim.fs.basename(path) == "pyproject.toml"
   for _, line in ipairs(lines) do
     if toml then
@@ -59,6 +61,7 @@ local function declares_sqlfluff(path)
       return true
     end
   end
+
   return false
 end
 
@@ -94,6 +97,7 @@ function M.cwd(filename)
       return vim.fs.dirname(found[1])
     end
   end
+
   return start
 end
 
@@ -102,12 +106,15 @@ local function args(operation, filename)
   if operation == "lint" then
     result[#result + 1] = "--format=json"
   end
+
   if filename and filename ~= "" then
     vim.list_extend(result, { "--stdin-filename", filename })
   end
+
   if not M.find_config(filename) then
     vim.list_extend(result, { "--config", M.fallback_config })
   end
+
   result[#result + 1] = "-"
   return result
 end

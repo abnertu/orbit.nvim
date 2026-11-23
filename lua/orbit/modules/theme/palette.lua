@@ -18,6 +18,7 @@ function M.mix(from, to, percent)
     local b = bit.band(bit.rshift(to, shift), 0xff)
     result = result + bit.lshift(math.floor(a + (b - a) * percent / 100), shift)
   end
+
   return result
 end
 
@@ -30,6 +31,7 @@ function M.lighten(value, percent)
   for shift = 16, 0, -8 do
     channels[#channels + 1] = bit.band(bit.rshift(value, shift), 0xff) / 255
   end
+
   local high, low = math.max(unpack(channels)), math.min(unpack(channels))
   local light, delta = (high + low) / 2, high - low
   local next_light = math.max(0, math.min(1, light + percent / 100))
@@ -41,6 +43,7 @@ function M.lighten(value, percent)
       math.max(0, math.min(255, math.floor(((channel - light) * scale + next_light) * 255)))
     result = result + bit.lshift(adjusted, (3 - index) * 8)
   end
+
   return result
 end
 
@@ -49,6 +52,7 @@ function M.resolve()
   if vim.g.colors_name == "tokyonight-night" or vim.g.colors_name == "tokyonight" then
     return vim.deepcopy(require("orbit.modules.theme.tokyonight"))
   end
+
   -- Other schemes keep their own foreground, accents and light/dark background.
   local bg = color("Normal", "bg") or (vim.o.background == "dark" and 0x1a1b26 or 0xe1e2e7)
   local fg = color("Normal", "fg") or 0xc0caf5

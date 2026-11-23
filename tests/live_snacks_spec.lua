@@ -57,6 +57,7 @@ local ok, err = xpcall(function()
   }) do
     assert(text:find(needle, 1, true), "dashboard is missing " .. needle .. "\n" .. text)
   end
+
   results[#results + 1] = "PASS real Snacks dashboard renders header and sections"
 
   Snacks.notify("roslyn: -32000 request cancelled")
@@ -70,6 +71,7 @@ local ok, err = xpcall(function()
         vim.list_extend(lines, vim.api.nvim_buf_get_lines(buf, 0, -1, false))
       end
     end
+
     return table.concat(lines, "\n")
   end
   assert(
@@ -99,6 +101,7 @@ local ok, err = xpcall(function()
     paths[name] = vim.fs.normalize(picks .. "/" .. name)
     assert(vim.fn.writefile({ name }, paths[name]) == 0)
   end
+
   -- Unlisted a and b exist in a-b handle order, so selecting b first
   -- separates selection order from handle order.
   local a, b = vim.fn.bufadd(paths["pick-a.txt"]), vim.fn.bufadd(paths["pick-b.txt"])
@@ -121,9 +124,11 @@ local ok, err = xpcall(function()
   for item in picker:iter() do
     items[vim.fs.basename(item.file)] = item
   end
+
   for _, name in ipairs({ "pick-b.txt", "pick-a.txt" }) do
     picker.list:select(items[name])
   end
+
   picker.list:view(items["pick-b.txt"].idx)
   vim.api.nvim_set_current_win(picker.input.win.win)
   vim.api.nvim_feedkeys(vim.keycode("<CR>"), "xt", false)
@@ -157,5 +162,6 @@ vim.fn.delete(directory, "rf")
 for _, line in ipairs(results) do
   print(line)
 end
+
 assert(ok, tostring(err))
 print("Pinned upstream Snacks integration tests passed.")

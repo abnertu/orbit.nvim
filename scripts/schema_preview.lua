@@ -12,4 +12,5 @@ for index = 1, count do
   local fragment = result:sub((index - 1) * chunk_size + 1, index * chunk_size)
   print(string.format("ORBIT_SCHEMA_PART:%d:%s", index, vim.json.encode(fragment)))
 end
+
 print(string.format("ORBIT_SCHEMA_END:%d:%d", count, #result))

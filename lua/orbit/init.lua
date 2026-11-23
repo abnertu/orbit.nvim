@@ -64,6 +64,7 @@ function M.setup(opts)
           .. table.concat(rollback_errors, "; ")
           .. "); restart required"
       end
+
       error(message, 0)
     end
   end

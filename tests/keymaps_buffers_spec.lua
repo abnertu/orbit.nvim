@@ -145,23 +145,23 @@ end)
 
 check("collision and downstream rollback leave mappings unchanged", function()
   local accepted = orbit.get_config()
-  local ok, err =
-    pcall(orbit.setup, { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       keymaps = { leader = ",", save = "<leader>x" },
-    } })
+    },
+  })
   assert(not ok and tostring(err):find("duplicate leader mapping", 1, true))
   assert(vim.deep_equal(orbit.get_config(), accepted))
   local before = commands.setup
   commands.setup = function()
     error("injected buffer actions failure")
   end
-  ok, err = pcall(
-    orbit.setup,
-    { modules = {
+  ok, err = pcall(orbit.setup, {
+    modules = {
       keymaps = { leader = ";" },
       commands = { enabled = false },
-    } }
-  )
+    },
+  })
   commands.setup = before
   assert(not ok and tostring(err):find("injected buffer actions failure", 1, true))
   assert(vim.g.mapleader == ",")
@@ -183,4 +183,5 @@ for buffer, listed in pairs(saved) do
     vim.bo[buffer].buflisted = listed
   end
 end
+
 print(string.format("%d buffer action tests passed.", passed))

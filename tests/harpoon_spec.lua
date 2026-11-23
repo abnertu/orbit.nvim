@@ -70,6 +70,7 @@ check("Harpoon invokes plugin only when a Lazy callback runs", function()
   for _, key in ipairs(item.keys) do
     key[2]()
   end
+
   assert(count.menu == 1 and count.prev == 1 and count.next == 1 and count.add == 1)
   assert(count.setup == 0 and count.extend == 0)
   item.config()
@@ -142,10 +143,11 @@ end)
 
 check("bad path-length options do not alter accepted settings", function()
   local before = orbit.get_config()
-  local ok, err =
-    pcall(orbit.setup, { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       navigation = { harpoon_short_path_length = 0 },
-    } })
+    },
+  })
   assert(not ok and tostring(err):find("harpoon_short_path_length", 1, true))
   assert(vim.deep_equal(orbit.get_config(), before))
   orbit.setup({ modules = { navigation = { harpoon = false } } })

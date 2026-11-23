@@ -14,6 +14,7 @@ local ok, err = xpcall(function()
     lock.checkout(pin[1], pin[2], path)
     vim.opt.rtp:prepend(path)
   end
+
   vim.api.nvim_set_current_dir(workspace)
   require("orbit").setup({ modules = { theme = { colorscheme = "habamax" } } })
   require("orbit.modules.theme.runtime").start()
@@ -23,6 +24,7 @@ local ok, err = xpcall(function()
   else
     require("dotnet-cli").setup(spec.opts)
   end
+
   vim.cmd("DotnetManager")
   local state = require("comet.state")
   local manager = assert(state.get())
@@ -34,6 +36,7 @@ local ok, err = xpcall(function()
       "DotnetManager inherited menu background/border groups: " .. highlights
     )
   end
+
   vim.cmd.colorscheme("desert")
   assert(
     vim.api.nvim_get_hl(0, { name = "FloatBorder" }).fg

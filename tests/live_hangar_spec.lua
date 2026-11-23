@@ -132,6 +132,7 @@ local ok, err = xpcall(function()
             return true
           end
         end
+
         return false
       end),
       "Hangar did not report the disabled adapter: " .. vim.inspect(notices)

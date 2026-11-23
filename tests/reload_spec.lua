@@ -17,6 +17,7 @@ local function check(label, callback)
     vim.fn.delete(path)
     error("FAIL " .. label .. "\n" .. tostring(err), 0)
   end
+
   passed = passed + 1
   print("PASS " .. label)
 end

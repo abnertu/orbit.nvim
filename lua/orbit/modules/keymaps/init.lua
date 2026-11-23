@@ -167,6 +167,7 @@ local definitions = {
         vim.notify("orbit.nvim settings command is disabled", vim.log.levels.WARN)
         return
       end
+
       -- Resolve the command on demand so renaming it does not orphan this key.
       vim.cmd[commands.name]()
     end,
@@ -191,6 +192,7 @@ local function mapping_at(mode, lhs)
   if type(mapping) == "table" and not vim.tbl_isempty(mapping) then
     return vim.deepcopy(mapping)
   end
+
   return false
 end
 
@@ -199,6 +201,7 @@ local function restore_mapping(mode, lhs, mapping)
   if mapping == false then
     return
   end
+
   vim.keymap.set(mode, lhs, mapping.callback or mapping.rhs, {
     remap = mapping.noremap == 0,
     silent = mapping.silent == 1,
@@ -213,6 +216,7 @@ local function targets(opts)
   if not opts.enabled then
     return result
   end
+
   for _, definition in ipairs(definitions) do
     local lhs = expand_leader(definition.lhs or opts[definition.name], opts.leader)
     local mode = definition.mode
@@ -228,6 +232,7 @@ local function targets(opts)
       remap = definition.remap,
     }
   end
+
   return result
 end
 
@@ -243,6 +248,7 @@ function M.capture(opts)
       current = mapping_at(previous.mode, previous.lhs),
     }
   end
+
   for _, target in ipairs(targets(opts)) do
     if affected[target.key] == nil then
       affected[target.key] = {
@@ -252,6 +258,7 @@ function M.capture(opts)
       }
     end
   end
+
   return {
     leader = vim.g.mapleader,
     owned = vim.deepcopy(owned),
@@ -264,9 +271,11 @@ function M.restore(snapshot)
   for _, entry in pairs(owned) do
     pcall(vim.keymap.del, entry.mode, entry.lhs)
   end
+
   for _, entry in pairs(snapshot.affected) do
     restore_mapping(entry.mode, entry.lhs, entry.current)
   end
+
   vim.g.mapleader = snapshot.leader
   owned = vim.deepcopy(snapshot.owned)
 end
@@ -285,6 +294,7 @@ function M.setup(opts)
       restore_mapping(entry.mode, entry.lhs, entry.original)
     end
   end
+
   if opts.enabled then
     vim.g.mapleader = opts.leader
   end
@@ -304,6 +314,7 @@ function M.setup(opts)
       original = original,
     }
   end
+
   owned = next_owned
 end
 

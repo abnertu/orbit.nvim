@@ -40,6 +40,7 @@ local ok, err = xpcall(function()
   if vim.v.vim_did_enter == 0 then
     vim.api.nvim_exec_autocmds("VimEnter", {})
   end
+
   assert(
     vim.wait(10000, function()
       return require("noice.config").is_running()

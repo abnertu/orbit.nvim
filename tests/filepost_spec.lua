@@ -55,6 +55,7 @@ check("named special buffers do not consume the one-shot FilePost", function()
     assert(filepost == 0, buftype .. " consumed FilePost")
     vim.api.nvim_buf_delete(buffer, { force = true })
   end
+
   assert(#vim.api.nvim_get_autocmds({
     group = "OrbitCoreEvents",
     event = "BufReadPost",

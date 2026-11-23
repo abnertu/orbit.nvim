@@ -98,10 +98,11 @@ check("leader changes preserve old mappings and reject reserved theme keys", fun
   assert(type(mapping(",ut").callback) == "function")
   assert(type(mapping(",ur").callback) == "function")
   local accepted = orbit.get_config()
-  local ok, err =
-    pcall(orbit.setup, { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       keymaps = { leader = ",", save = "<leader>ur" },
-    } })
+    },
+  })
   assert(not ok and tostring(err):find("duplicate leader mapping", 1, true))
   assert(vim.deep_equal(orbit.get_config(), accepted))
 end)
@@ -112,13 +113,12 @@ check("downstream rollback and disable restore physical theme mappings", functio
   commands.setup = function()
     error("injected theme mapping failure")
   end
-  local ok, err = pcall(
-    orbit.setup,
-    { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       keymaps = { leader = ";" },
       commands = { enabled = false },
-    } }
-  )
+    },
+  })
   commands.setup = original
   assert(not ok and tostring(err):find("injected theme mapping failure", 1, true))
   assert(vim.deep_equal(orbit.get_config(), accepted))

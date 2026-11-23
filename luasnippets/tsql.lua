@@ -23,4 +23,5 @@ for _, family in ipairs(families) do
     snippets[#snippets + 1] = parse({ trig = trigger, name = name, dscr = name }, vim.trim(body))
   end
 end
+
 return snippets

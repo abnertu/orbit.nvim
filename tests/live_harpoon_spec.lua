@@ -40,6 +40,7 @@ local ok, err = xpcall(function()
       break
     end
   end
+
   assert(spec and type(spec.config) == "function", "Harpoon Lazy spec missing")
 
   assert(vim.fn.mkdir(vim.fs.joinpath(project, "nested"), "p") == 1)

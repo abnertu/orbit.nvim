@@ -89,11 +89,13 @@ check("file icons retain their color on active and inactive backgrounds", functi
         end
       end
     end
+
     assert(
       seen.OrbitTbActive and seen.OrbitTbInactive,
       "both icon colors must reach the rendered row"
     )
   end
+
   package.loaded["mini.icons"] = previous
 end)
 

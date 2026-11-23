@@ -21,9 +21,11 @@ check("vault integration is absent without an explicit vault", function()
   assert(#feature.spec() == 1)
   assert(package.loaded.obsidian == nil)
   local before = orbit.get_config()
-  local ok, err = pcall(orbit.setup, { modules = {
-    markdown = { vault = 42 },
-  } })
+  local ok, err = pcall(orbit.setup, {
+    modules = {
+      markdown = { vault = 42 },
+    },
+  })
   assert(not ok and tostring(err):find("vault", 1, true))
   assert(vim.deep_equal(orbit.get_config(), before))
 end)
@@ -56,6 +58,7 @@ local function conceals_fences()
       end
     end
   end
+
   return false
 end
 
@@ -122,6 +125,7 @@ check("frontmatter preserves note metadata and refreshes modified time", functio
   for _, id in ipairs({ "AGENTS", "CLAUDE", "SKILL" }) do
     assert(vim.tbl_isempty(notes.frontmatter({ id = id })))
   end
+
   local frontmatter = notes.frontmatter({
     id = "daily",
     aliases = { "day" },

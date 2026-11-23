@@ -32,6 +32,7 @@ local function specs(prefix)
       found[#found + 1] = name
     end
   end
+
   table.sort(found)
   return vim.tbl_map(function(name)
     return suite("tests/" .. name)
@@ -64,6 +65,7 @@ if pattern then
     return item.name:find(pattern, 1, true) ~= nil
   end, list)
 end
+
 assert(#list > 0, "no suites match " .. tostring(pattern))
 
 local sandbox = vim.fn.tempname() .. "-orbit-tests"
@@ -78,6 +80,7 @@ local function private_env(index)
     assert(vim.fn.mkdir(directory, "p") == 1, "cannot create " .. directory)
     env["XDG_" .. name:upper() .. "_HOME"] = directory
   end
+
   return env
 end
 
@@ -98,6 +101,7 @@ if vim.uv.fs_stat(vim.fs.joinpath(telemetry_root, "lua", "telemetry", "init.lua"
       timeout = (group == "live" and 1800 or 300) * 1000,
     }
   end
+
   local result = telemetry.run({ title = group, suites = suites })
   vim.fn.delete(sandbox, "rf")
   telemetry.exit(result)
@@ -137,6 +141,7 @@ for index, item in ipairs(list) do
   if ci then
     io.stdout:write("::endgroup::\n")
   end
+
   if result.code ~= 0 then
     failed[#failed + 1] = item.name
     if ci then
@@ -144,6 +149,7 @@ for index, item in ipairs(list) do
     end
   end
 end
+
 vim.fn.delete(sandbox, "rf")
 
 io.stdout:write(string.format("%d of %d %s suites passed.\n", #list - #failed, #list, group))

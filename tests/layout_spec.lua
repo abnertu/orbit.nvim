@@ -45,6 +45,7 @@ check("each side captures only its editor-relative Trouble split", function()
         sides[#sides + 1] = pos
       end
     end
+
     return sides
   end
   assert(#accepted_by() == 0, "plain windows must stay unmanaged")

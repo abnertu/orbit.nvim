@@ -112,10 +112,11 @@ end)
 
 check("provider options are restart-only and invalid keys are rejected", function()
   local current = orbit.get_config()
-  local ok, err =
-    pcall(orbit.setup, { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       lsp_providers = { unsupported = true },
-    } })
+    },
+  })
   assert(not ok and tostring(err):find("unsupported", 1, true))
   assert(vim.deep_equal(orbit.get_config(), current))
   orbit.setup({ modules = { lsp_providers = { roslyn = false } } })

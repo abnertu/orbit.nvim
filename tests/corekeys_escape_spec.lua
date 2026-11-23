@@ -42,6 +42,7 @@ check("Escape returns the proper result and clears search highlights", function(
     for _, mode in ipairs({ "n", "i", "s" }) do
       assert(map(mode).callback() == "<Esc>")
     end
+
     assert(stops == 3)
   end, debug.traceback)
   vim.snippet = original_snippet
@@ -58,9 +59,11 @@ check("loaded LuaSnip session is unlinked instead of native snippet", function()
     end,
   }
   package.loaded["luasnip"] = {
-    session = { current_nodes = {
-      [vim.api.nvim_get_current_buf()] = true,
-    } },
+    session = {
+      current_nodes = {
+        [vim.api.nvim_get_current_buf()] = true,
+      },
+    },
     unlink_current = function()
       unlink = unlink + 1
     end,

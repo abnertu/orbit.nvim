@@ -25,6 +25,7 @@ local function move_visual(direction)
   else
     vim.cmd("'<,'>move '<-2")
   end
+
   vim.cmd("normal! gv-gv")
 end
 
@@ -127,6 +128,7 @@ local function mapping(mode, lhs)
   if type(current) == "table" and not vim.tbl_isempty(current) then
     return vim.deepcopy(current)
   end
+
   return false
 end
 
@@ -135,6 +137,7 @@ local function restore_mapping(mode, lhs, previous)
   if previous == false then
     return
   end
+
   vim.keymap.set(mode, lhs, previous.callback or previous.rhs, {
     remap = previous.noremap == 0,
     silent = previous.silent == 1,
@@ -149,6 +152,7 @@ local function targets(opts)
   if not opts.enabled then
     return result
   end
+
   local seen = {}
   for _, definition in ipairs(definitions) do
     local lhs = definition.lhs or opts[definition.field]
@@ -165,6 +169,7 @@ local function targets(opts)
       desc = definition.desc,
     }
   end
+
   return result
 end
 
@@ -192,6 +197,7 @@ function M.capture(opts)
       current = mapping(previous.mode, previous.lhs),
     }
   end
+
   for _, target in ipairs(targets(opts)) do
     if not affected[target.key] then
       affected[target.key] = {
@@ -201,6 +207,7 @@ function M.capture(opts)
       }
     end
   end
+
   return {
     owned = vim.deepcopy(owned),
     affected = affected,
@@ -214,6 +221,7 @@ function M.restore(snapshot)
   for _, previous in pairs(owned) do
     pcall(vim.keymap.del, previous.mode, previous.lhs)
   end
+
   -- Restore in a stable order. Insert-mode Escape is an expression map
   -- and jk expands to Escape: restoring either in random hash order can
   -- leave jk missing after a downstream setup failure.
@@ -221,15 +229,18 @@ function M.restore(snapshot)
   for _, entry in pairs(snapshot.affected) do
     entries[#entries + 1] = entry
   end
+
   table.sort(entries, function(left, right)
     if left.mode == right.mode then
       return left.lhs < right.lhs
     end
+
     return left.mode < right.mode
   end)
   for _, entry in ipairs(entries) do
     restore_mapping(entry.mode, entry.lhs, entry.current)
   end
+
   owned = vim.deepcopy(snapshot.owned)
   set_order(snapshot.order)
   require("orbit.modules.corekeys.navigation").restore(snapshot.navigation)

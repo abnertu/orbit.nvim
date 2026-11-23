@@ -62,6 +62,7 @@ check("build callback waits for the installer and records the new version", func
     else
       assert(vim.deep_equal(argv, { "bash", "./install.sh", "v1.2.3" }))
     end
+
     return {
       wait = function(_, timeout)
         assert(timeout == 120000)
@@ -116,9 +117,11 @@ end)
 
 check("settings validate and defer restart-only preview changes", function()
   local before = orbit.get_config()
-  local ok, err = pcall(orbit.setup, { modules = {
-    markdown = { build_timeout = 999 },
-  } })
+  local ok, err = pcall(orbit.setup, {
+    modules = {
+      markdown = { build_timeout = 999 },
+    },
+  })
   assert(not ok and tostring(err):find("build_timeout", 1, true))
   assert(vim.deep_equal(orbit.get_config(), before))
   orbit.setup({ modules = { markdown = { preview = false } } })

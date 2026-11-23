@@ -20,6 +20,7 @@ for _, mode in ipairs({ "n", "v" }) do
   vim.keymap.set(mode, " /", "<cmd>echo 'original comment'<cr>", { silent = true })
   vim.keymap.set(mode, ",/", "<cmd>echo 'comma comment'<cr>", { silent = true })
 end
+
 local old = {
   n_space = mapping("n", " /").rhs,
   v_space = mapping("v", " /").rhs,
@@ -66,10 +67,14 @@ end)
 
 local path = vim.fn.tempname() .. ".json"
 check("settings key follows the renamed command at invocation", function()
-  orbit.setup({ modules = { commands = {
-    name = "OrbitActionSettings",
-    path = path,
-  } } })
+  orbit.setup({
+    modules = {
+      commands = {
+        name = "OrbitActionSettings",
+        path = path,
+      },
+    },
+  })
   mapping("n", " uc").callback()
   assert(vim.fn.filereadable(path) == 1)
   assert(vim.fs.normalize(vim.api.nvim_buf_get_name(0)) == vim.fs.normalize(path))
@@ -95,9 +100,11 @@ end)
 
 check("normal comment collides with the configurable save shortcut", function()
   local accepted = orbit.get_config()
-  local ok, err = pcall(orbit.setup, { modules = {
-    keymaps = { save = "<leader>/" },
-  } })
+  local ok, err = pcall(orbit.setup, {
+    modules = {
+      keymaps = { save = "<leader>/" },
+    },
+  })
   assert(not ok and tostring(err):find("duplicate leader mapping", 1, true))
   assert(vim.deep_equal(orbit.get_config(), accepted))
   assert(mapping("n", " /").rhs == "gcc")
@@ -127,10 +134,14 @@ check("downstream failure preserves both mode maps and the leader", function()
 end)
 
 check("changing leader restores original normal and visual maps", function()
-  orbit.setup({ modules = { keymaps = {
-    leader = ",",
-    save = "<leader>w",
-  } } })
+  orbit.setup({
+    modules = {
+      keymaps = {
+        leader = ",",
+        save = "<leader>w",
+      },
+    },
+  })
   assert(mapping("n", " /").rhs == old.n_space)
   assert(mapping("v", " /").rhs == old.v_space)
   assert(mapping("n", ",/").rhs == "gcc")

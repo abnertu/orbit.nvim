@@ -42,6 +42,7 @@ function M.query()
   if type(query) ~= "string" or query == "" then
     return
   end
+
   vim.api.nvim_cmd({ cmd = "WhichKey", args = { query } }, {})
 end
 
@@ -50,6 +51,7 @@ function M.spec()
   if not accepted or not accepted.enabled then
     return {}
   end
+
   local opts = vim.deepcopy(accepted)
   return {
     {

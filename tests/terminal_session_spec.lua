@@ -57,6 +57,7 @@ if windows then
   env.PATH = private .. ";" .. vim.env.PATH
   env.ORBIT_TERMINAL_PROFILE = ""
 end
+
 local init = workspace .. "/init.lua"
 local initialize_shell = windows and "" -- Let setup select the shared Windows shell.
   or "vim.o.shell = " .. vim.inspect('"' .. vim.fn.exepath(shell) .. '" -i')
@@ -105,6 +106,7 @@ local ok, err = pcall(function()
         "the default terminal must select PowerShell with profiles enabled and no logo"
       )
     end
+
     assert(lua("return require('orbit.modules.terminal.runtime').toggle('vsp', 'acceptance')"))
     session.buffer = lua("return vim.api.nvim_get_current_buf()")
     session.job = lua("return vim.b[...].terminal_job_id", session.buffer)
@@ -114,6 +116,7 @@ local ok, err = pcall(function()
       if windows then
         return contains(session.buffer, "orbit-ready")
       end
+
       return lua(
         "return #table.concat(vim.api.nvim_buf_get_lines(..., 0, -1, false)) > 0",
         session.buffer

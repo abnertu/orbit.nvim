@@ -73,6 +73,7 @@ check("symbols use Trouble lazily and preserve escaped names and truncation", fu
           for _, name in ipairs({ "Root%%", "Hidden", "Class", "Method" }) do
             parts[#parts + 1] = "%#Function#ƒ%*%#OrbitStSymbols#" .. name .. "%*" .. boundary
           end
+
           return table.concat(parts) .. "%#OrbitStSymbols# %*"
         end,
       }
@@ -240,6 +241,7 @@ check("narrow status lines drop detail in priority order", function()
     for _, part in ipairs({ "Sym", "lua_ls", "+2", "/", "main" }) do
       assert(text:find(part, 1, true), part .. ": " .. text)
     end
+
     assert(not at(119):find("Sym", 1, true) and at(120):find("Sym", 1, true))
     assert(not at(99):find("lua_ls", 1, true) and at(100):find("lua_ls", 1, true))
     assert(not at(89):find("+2", 1, true) and at(90):find("+2", 1, true))

@@ -57,6 +57,7 @@ local ok, err = xpcall(function()
     assert(not expanded:find("EXEC (@Sql)", 1, true), trigger)
     assert(not expanded:match("%" .. string.char(36) .. "{%d"), trigger)
   end
+
   print("PASS real LuaSnip expansion for all T-SQL snippets")
   vim.api.nvim_set_current_buf(original_buffer)
   vim.api.nvim_buf_delete(buffer, { force = true })
@@ -65,9 +66,11 @@ end, debug.traceback)
 if luasnip then
   pcall(luasnip.unlink_current)
 end
+
 if vim.api.nvim_buf_is_valid(original_buffer) then
   pcall(vim.api.nvim_set_current_buf, original_buffer)
 end
+
 vim.fn.delete(directory, "rf")
 assert(ok, tostring(err))
 print("Pinned upstream LuaSnip integration tests passed.")

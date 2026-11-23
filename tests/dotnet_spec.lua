@@ -37,6 +37,7 @@ check("bundled spec import collects the dotnet owner", function()
       found = true
     end
   end
+
   assert(found, "orbit.plugins must include dotnet-cli")
 end)
 
@@ -108,6 +109,7 @@ check("manager open applies floating-window colors after Comet creates its panel
     assert(vim.wo[window].winhighlight:find("FloatBorder:FloatBorder", 1, true))
     vim.api.nvim_win_close(window, true)
   end
+
   package.loaded["dotnet-cli"], package.loaded["comet.state"] = nil, nil
 end)
 

@@ -11,6 +11,7 @@ local function check(name, run)
   if not ok then
     error("FAIL " .. name .. "\n" .. tostring(err), 0)
   end
+
   completed = completed + 1
   print("PASS " .. name)
 end
@@ -44,6 +45,7 @@ local function fixture(manifest, definitions, callback)
     vim.fn.mkdir(dir, "p")
     vim.fn.writefile(vim.split(source, "\n", { plain = true }), vim.fs.joinpath(dir, "init.lua"))
   end
+
   local ok, err = xpcall(function()
     callback(temp)
   end, debug.traceback)
@@ -73,6 +75,7 @@ check("manifest is the only module inventory", function()
       "module schema.json must not be authored"
     )
   end
+
   assert(vim.tbl_count(actual) == #manifest.order)
 end)
 
@@ -133,12 +136,11 @@ check("optional LuaDoc field markers keep generated schema keys stable", functio
     assert(properties.enabled and properties.enabled.default == true)
     assert(properties.title and properties.title.default == "default")
     assert(properties["enabled?"] == nil and properties["title?"] == nil)
-    local options = require("orbit.config").resolve_against(
-      { modules = {
+    local options = require("orbit.config").resolve_against({
+      modules = {
         sample = { title = "custom" },
-      } },
-      built
-    )
+      },
+    }, built)
     assert(options.modules.sample.enabled == true)
     assert(options.modules.sample.title == "custom")
   end)
@@ -180,9 +182,11 @@ check("minLength counts Unicode code points in defaults and overrides", function
     }, built)
     assert(configured.modules.sample.label == "界x")
     expect_error(function()
-      config.resolve_against({ modules = {
-        sample = { label = "界" },
-      } }, built)
+      config.resolve_against({
+        modules = {
+          sample = { label = "界" },
+        },
+      }, built)
     end, "at least 2 characters")
   end)
 
@@ -226,10 +230,13 @@ check("object overrides preserve false and replace arrays", function()
     assert(resolved.modules.sample.panel.count == 4)
     assert(vim.deep_equal(resolved.modules.sample.tags, { "one", "two" }))
     assert(input.modules.sample.panel.count == nil, "input must remain unchanged")
-    local replaced =
-      config.resolve_against({ modules = { sample = {
-        tags = { "only" },
-      } } }, node)
+    local replaced = config.resolve_against({
+      modules = {
+        sample = {
+          tags = { "only" },
+        },
+      },
+    }, node)
     assert(vim.deep_equal(replaced.modules.sample.tags, { "only" }))
     assert(replaced.modules.sample.panel.visible == true)
     assert(replaced.modules.sample.panel.count == 4)
@@ -257,12 +264,13 @@ check("restart-only metadata defers nested fields and array changes", function()
     assert(fields.live["x-orbit-restart"] == nil)
 
     local config = require("orbit.config")
-    local previous = config.resolve_against(
-      { modules = { sample = {
-        panels = { { size = 2, title = "first" } },
-      } } },
-      built
-    )
+    local previous = config.resolve_against({
+      modules = {
+        sample = {
+          panels = { { size = 2, title = "first" } },
+        },
+      },
+    }, built)
     local requested = config.resolve_against({
       modules = {
         sample = {
@@ -346,30 +354,27 @@ check("nested LuaDoc classes and arrays compile without JSON sources", function(
     assert(configured.modules.sample.labels[2] == "two")
 
     expect_error(function()
-      config.resolve_against(
-        { modules = {
+      config.resolve_against({
+        modules = {
           sample = { entries = { { width = 20 } } },
-        } },
-        schema_node
-      )
+        },
+      }, schema_node)
     end, "orbit.modules.sample.entries[1].width")
 
     expect_error(function()
-      config.resolve_against(
-        { modules = {
+      config.resolve_against({
+        modules = {
           sample = { panel = { unknown = "x" } },
-        } },
-        schema_node
-      )
+        },
+      }, schema_node)
     end, "unknown setting")
 
     expect_error(function()
-      config.resolve_against(
-        { modules = {
+      config.resolve_against({
+        modules = {
           sample = { labels = { "good", false } },
-        } },
-        schema_node
-      )
+        },
+      }, schema_node)
     end, "orbit.modules.sample.labels[2]")
   end)
 end)
@@ -420,6 +425,7 @@ check("module override contract rejects unknown keys and invalid types", functio
       config.resolve({ modules = { editor = { shiftwidth = invalid } } })
     end, "orbit.modules.editor.shiftwidth")
   end
+
   expect_error(function()
     config.resolve({ modules = { nonexistent = {} } })
   end, "unknown setting")

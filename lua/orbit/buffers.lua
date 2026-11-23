@@ -21,10 +21,12 @@ local function append(tab, buffer)
   if not eligible(buffer) then
     return
   end
+
   local list = order[tab] or {}
   if not vim.list_contains(list, buffer) then
     list[#list + 1] = buffer
   end
+
   order[tab] = list
 end
 
@@ -53,6 +55,7 @@ local function seed()
   for _, buffer in ipairs(vim.api.nvim_list_bufs()) do
     append(current, buffer)
   end
+
   for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
     if tab ~= current then
       for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
@@ -116,6 +119,7 @@ function M.list(tab)
   if #valid > 0 then
     return valid
   end
+
   return vim.tbl_filter(eligible, vim.api.nvim_list_bufs())
 end
 
@@ -128,9 +132,11 @@ function M.close(buffer)
   if not eligible(buffer) or vim.bo[buffer].buftype ~= "" then
     return false, "cannot close a special or unlisted buffer"
   end
+
   if vim.bo[buffer].modified then
     return false, "buffer has unsaved changes: " .. vim.api.nvim_buf_get_name(buffer)
   end
+
   local list = M.list()
   local index = 1
   for position, item in ipairs(list) do
@@ -138,10 +144,12 @@ function M.close(buffer)
       index = position
     end
   end
+
   local replacement = list[index + 1] or list[index - 1]
   if replacement == buffer then
     replacement = nil
   end
+
   for _, win in ipairs(vim.fn.win_findbuf(buffer)) do
     if replacement then
       vim.api.nvim_win_set_buf(win, replacement)
@@ -150,6 +158,7 @@ function M.close(buffer)
       vim.api.nvim_win_set_buf(win, replacement)
     end
   end
+
   vim.api.nvim_buf_delete(buffer, { force = false })
   return true
 end

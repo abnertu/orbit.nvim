@@ -44,6 +44,7 @@ function M.restore(snapshot)
     pcall(vim.api.nvim_del_user_command, "ClearShada")
     owns_command = false
   end
+
   if snapshot.owns_command then
     register()
   end

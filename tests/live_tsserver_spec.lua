@@ -34,6 +34,7 @@ local ok, err = xpcall(function()
   for _, tool in ipairs({ "git", "node", npm }) do
     assert(vim.fn.executable(tool) == 1, tool .. " is required on PATH")
   end
+
   for index, pin in ipairs(pins) do
     local directory = vim.fs.joinpath(workspace, "plugin" .. index)
     lock.checkout(pin[1], pin[2], directory)
@@ -74,6 +75,7 @@ local ok, err = xpcall(function()
       provider = item
     end
   end
+
   assert(provider, "Orbit did not declare TypeScript tools")
   require("typescript-tools").setup(provider.opts())
   print("PASS Orbit configures typescript-tools with tsserver " .. typescript_version)
@@ -89,6 +91,7 @@ local ok, err = xpcall(function()
   for _, other in ipairs(vim.lsp.get_clients({ bufnr = buffer })) do
     assert(other.name ~= "ts_ls", "a generic ts_ls client attached")
   end
+
   assert(
     client.server_capabilities.semanticTokensProvider == nil,
     "TypeScript provider kept semantic tokens"
@@ -102,6 +105,7 @@ local ok, err = xpcall(function()
         diagnostic = item
       end
     end
+
     return diagnostic ~= nil
   end, "tsserver did not report the type error: " .. vim.inspect(vim.diagnostic.get(buffer)))
   print("PASS real tsserver reports a diagnostic: " .. diagnostic.message)
@@ -123,8 +127,10 @@ local ok, err = xpcall(function()
         return part.value
       end, label))
     end
+
     labels[#labels + 1] = vim.trim(label)
   end
+
   assert(
     vim.tbl_contains(labels, "left:") and vim.tbl_contains(labels, "right:"),
     "missing parameter name hints: " .. vim.inspect(labels)
@@ -142,6 +148,7 @@ for _, client in ipairs(vim.lsp.get_clients()) do
     client:stop(true)
   end)
 end
+
 vim.wait(2000, function()
   return #vim.lsp.get_clients() == 0
 end, 50)

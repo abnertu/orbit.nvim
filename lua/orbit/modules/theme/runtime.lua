@@ -21,6 +21,7 @@ function M.palette()
   if active_palette and palette_scheme == vim.g.colors_name then
     return vim.deepcopy(active_palette)
   end
+
   return palette.resolve()
 end
 
@@ -104,6 +105,7 @@ function M.apply_highlights(refresh)
   if refresh or not active_palette or palette_scheme ~= vim.g.colors_name then
     active_palette, palette_scheme = palette.resolve(), vim.g.colors_name
   end
+
   local groups = M.groups(active_palette)
   if palette_scheme == "tokyonight-night" or palette_scheme == "tokyonight" then
     -- Preserve orbitvim's Tokyo Night Tree-sitter polish.
@@ -112,6 +114,7 @@ function M.apply_highlights(refresh)
     groups["@function.call"] = { fg = active_palette.blue }
     groups["@variable.parameter"] = { fg = active_palette.orange }
   end
+
   for name, spec in pairs(groups) do
     vim.api.nvim_set_hl(0, name, spec)
   end
@@ -129,6 +132,7 @@ local function sync_group()
   if not (started and options and options.highlights) then
     return
   end
+
   local group = vim.api.nvim_create_augroup(group_name, { clear = true })
   vim.api.nvim_create_autocmd("ColorScheme", {
     group = group,
@@ -146,6 +150,7 @@ function M.apply(name)
   if not ok then
     vim.notify("[theme] " .. tostring(err), vim.log.levels.WARN)
   end
+
   return ok
 end
 
@@ -154,6 +159,7 @@ local function activate()
   if not options then
     return
   end
+
   if vim.g.colors_name ~= options.colorscheme then
     M.apply(options.colorscheme)
   elseif options.highlights then
@@ -175,6 +181,7 @@ function M.update(next_options)
   if not started then
     return
   end
+
   activate()
   -- Reapplying the scheme removes overrides that are no longer wanted.
   if had_highlights and not options.highlights and vim.g.colors_name then
@@ -201,6 +208,7 @@ function M.restore(state)
   if not started or not state.colorscheme then
     return
   end
+
   if vim.g.colors_name ~= state.colorscheme or had_highlights ~= state.highlights then
     M.apply(state.colorscheme)
   end

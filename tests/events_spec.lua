@@ -94,6 +94,7 @@ check("directory startup event changes cwd and deletes its argument buffer", fun
     if vim.fn.has("win32") == 1 then
       actual, expected = actual:lower(), expected:lower()
     end
+
     assert(actual == expected, "directory argument did not change cwd")
     assert(
       vim.wait(1000, function()

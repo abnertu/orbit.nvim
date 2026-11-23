@@ -18,15 +18,20 @@ local function check(name, fn)
     vim.fn.delete(path)
     error("FAIL " .. name .. "\n" .. tostring(err), 0)
   end
+
   passed = passed + 1
   print("PASS " .. name)
 end
 
 check("first saved setup applies startup-only settings", function()
-  write({ modules = { events = {
-    startup_buffer = false,
-    directory_argument = false,
-  } } })
+  write({
+    modules = {
+      events = {
+        startup_buffer = false,
+        directory_argument = false,
+      },
+    },
+  })
   local ok, err = orbit.setup_from_file(path)
   assert(ok, tostring(err))
   assert(events.capture().active.startup_buffer == false)

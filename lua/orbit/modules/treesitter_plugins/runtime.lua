@@ -11,11 +11,13 @@ local function start(buffer)
     pending[buffer] = nil
     return
   end
+
   local filetype = vim.api.nvim_get_option_value("filetype", { buf = buffer })
   if filetype == "" or filetype == "bigfile" then
     pending[buffer] = nil
     return
   end
+
   local ok = pcall(vim.treesitter.start, buffer)
   pending[buffer] = not ok or nil
   local options = require("orbit.modules.treesitter_plugins").current_options()
@@ -39,10 +41,12 @@ function M.setup()
   if group then
     return
   end
+
   local options = require("orbit.modules.treesitter_plugins").current_options()
   if options then
     require("orbit.modules.treesitter_plugins.predicates").setup(options)
   end
+
   group = vim.api.nvim_create_augroup("OrbitTreesitterStart", { clear = true })
   vim.api.nvim_create_autocmd("FileType", {
     group = group,

@@ -57,10 +57,11 @@ check("failed editor activation restores its own partial changes", function()
     old_setup(opts)
     error("injected editor failure")
   end
-  local ok, err =
-    pcall(orbit.setup, { modules = {
+  local ok, err = pcall(orbit.setup, {
+    modules = {
       editor = { shiftwidth = 9, number = false },
-    } })
+    },
+  })
   editor.setup = old_setup
 
   assert(not ok and tostring(err):find("injected editor failure", 1, true))
@@ -104,10 +105,11 @@ check("failed remapping restores a pre-existing mapping", function()
     old_setup(opts)
     error("injected failure")
   end
-  local ok =
-    pcall(orbit.setup, { modules = {
+  local ok = pcall(orbit.setup, {
+    modules = {
       keymaps = { leader = ",", save = "<leader>z" },
-    } })
+    },
+  })
   keymaps.setup = old_setup
   assert(not ok)
   assert(vim.fn.maparg(",z", "n") == before, "previous mapping was not restored")

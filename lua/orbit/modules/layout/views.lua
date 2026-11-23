@@ -27,6 +27,7 @@ function M.build(size)
       },
     }
   end
+
   return opts
 end
 

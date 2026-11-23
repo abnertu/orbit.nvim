@@ -22,30 +22,36 @@ local function supported(node, source)
   if not node then
     return false
   end
+
   local function escaped(current)
     if current:type() == "escape_sequence" then
       return true
     end
+
     for child in current:iter_children() do
       if escaped(child) then
         return true
       end
     end
+
     return false
   end
   if escaped(node) then
     return false
   end
+
   local kind, value = node:type(), text(node, source)
   if kind == "verbatim_string_literal" then
     return value:sub(3, -2):find('""', 1, true) == nil
   end
+
   if
     kind == "interpolated_string_expression"
     and (value:sub(1, 3) == '$@"' or value:sub(1, 3) == '@$"')
   then
     return value:sub(4, -2):find('""', 1, true) == nil
   end
+
   return true
 end
 
@@ -59,8 +65,10 @@ local function preceding_marker(node, source)
     then
       return marker(node:prev_named_sibling(), source)
     end
+
     node = node:parent()
   end
+
   return false
 end
 
@@ -69,6 +77,7 @@ function M.setup(opts)
   if installed then
     return
   end
+
   local sql = opts.sql_injections
   local query = vim.treesitter.query
   query.add_predicate("orbit-sql-string-supported?", function(match, _, source, spec)
@@ -81,10 +90,12 @@ function M.setup(opts)
     if not sql.auto then
       return false
     end
+
     local node = captured(match, spec[2])
     if not node or not text(node, source):lower():match("^sql") then
       return false
     end
+
     return not (sql.comment and preceding_marker(node, source))
   end, { force = true })
   installed = true

@@ -21,6 +21,7 @@ local function linters_for(lint, ft)
   if exact then
     return vim.deepcopy(exact)
   end
+
   local result, seen = {}, {}
   for _, part in ipairs(vim.split(ft, ".", { plain = true })) do
     for _, name in ipairs(lint.linters_by_ft[part] or {}) do
@@ -30,6 +31,7 @@ local function linters_for(lint, ft)
       end
     end
   end
+
   return result
 end
 
@@ -41,6 +43,7 @@ local function run(lint, opts, buf, only_edit)
   then
     return
   end
+
   local ft = vim.api.nvim_get_option_value("filetype", { buf = buf })
   if ft == "bigfile" then
     return
@@ -52,9 +55,11 @@ local function run(lint, opts, buf, only_edit)
       return not vim.tbl_contains(opts.skip_while_editing, name)
     end, names)
   end
+
   if #names == 0 then
     return
   end
+
   vim.api.nvim_buf_call(buf, function()
     lint.try_lint(names)
     vim.api.nvim_exec_autocmds("User", {
@@ -71,12 +76,14 @@ function M.setup(opts)
   for buf in pairs(timers) do
     close_timer(buf)
   end
+
   editing = {}
   local lint = require("lint")
   lint.linters = lint.linters or {}
   for name, definition in pairs(opts.linters or {}) do
     lint.linters[name] = definition
   end
+
   -- Hangar filters this table in place before each lint run.
   lint.linters_by_ft = vim.deepcopy(opts.linters_by_ft)
   vim.env.ESLINT_D_PPID = tostring(vim.fn.getpid())
@@ -96,6 +103,7 @@ function M.setup(opts)
           if generation ~= current_generation or timers[buf] ~= timer then
             return
           end
+
           close_timer(buf)
           local only_edit = editing[buf]
           editing[buf] = nil

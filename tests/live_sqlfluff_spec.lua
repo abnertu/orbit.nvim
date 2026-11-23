@@ -96,6 +96,7 @@ local ok, err = xpcall(function()
         sql = vim.fs.joinpath(project, name)
       end
     end
+
     vim.cmd.edit(vim.fn.fnameescape(sql))
     vim.bo.filetype = "sql"
     local buffer = vim.api.nvim_get_current_buf()

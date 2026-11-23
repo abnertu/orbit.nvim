@@ -33,6 +33,7 @@ check("registry derives plugin specs from module manifest", function()
   for _, spec in ipairs(require("orbit.plugins")) do
     names[spec[1]] = (names[spec[1]] or 0) + 1
   end
+
   assert(names["nvim-mini/mini.icons"] == 1)
   assert(names["lewis6991/gitsigns.nvim"] == 1)
   assert(names["folke/which-key.nvim"] == 1)
