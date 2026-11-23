@@ -27,7 +27,7 @@ end
 ---@return table<string, conform.FiletypeFormatter>
 local function default_filetypes()
   return {
-    lua = { "stylua" },
+    lua = { "stylua", lsp_format = "first" },
     python = { "ruff_fix", "ruff_organize_imports", "ruff_format" },
     sh = { "shfmt" },
     css = { "prettier" },
@@ -95,7 +95,6 @@ function M.spec()
         },
         format_on_save = c.format_on_save and {
           timeout_ms = c.timeout_ms,
-          lsp_format = c.lsp_format,
         } or false,
       },
       ---@param _ LazyPlugin
