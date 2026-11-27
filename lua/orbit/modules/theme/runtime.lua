@@ -68,6 +68,11 @@ function M.groups(c)
     require("orbit.modules.theme.plugins")(c),
     require("orbit.modules.theme.bars")(c)
   )
+  local icons = require("orbit.modules.icons.colors")
+  for _, color in ipairs(icons.names()) do
+    inherited[icons.group(color)] =
+      { fg = assert(c[color], "the palette has no icon color " .. color) }
+  end
   return vim.tbl_extend("force", inherited, {
     ["@comment"] = { fg = c.grey_fg, italic = true },
     ["@comment.todo"] = { fg = c.grey, bg = c.green },
@@ -77,8 +82,6 @@ function M.groups(c)
     NvimTreeOpenedFolderName = { fg = c.green, bold = true },
     TreesitterContext = { link = "CursorLine" },
     LspInlayHint = { fg = mix(c.white, c.one_bg, 50), bg = c.one_bg, italic = true },
-    DevIconDefault = { fg = c.white },
-    MiniIconsGrey = { link = "DevIconDefault" },
     active_context = { fg = c.blue },
     CmpGhostText = { link = "Comment", default = true },
     -- Each DAP sign state has its own color: set, conditional, rejected, log and stopped.

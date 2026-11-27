@@ -16,7 +16,6 @@ return function(c)
     ["CursorLine"] = { bg = c.black2 },
     ["CursorLineNr"] = { fg = c.white },
     ["Debug"] = { fg = c.base16.base08 },
-    ["DevIconDefault"] = { fg = c.red },
     ["Directory"] = { fg = c.base16.base0D },
     ["Error"] = { bg = c.base16.base08, fg = c.base16.base00 },
     ["ErrorMsg"] = { bg = c.base16.base00, fg = c.base16.base08 },

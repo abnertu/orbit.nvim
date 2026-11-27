@@ -6,17 +6,16 @@ local M = {}
 ---@return string glyph
 ---@return string highlight
 function M.file(path, background)
-  local glyph, source = "󰈚", "DevIconDefault"
-  local icons = package.loaded["mini.icons"]
-  if icons and path ~= "" then
-    local ok, icon, group = pcall(icons.get, "file", vim.fn.fnamemodify(path, ":t"))
-    if ok and type(icon) == "string" and icon ~= "" then
-      glyph, source = icon, group or source
-    end
+  local fallback = require("orbit.modules.icons.colors")
+  fallback = fallback.group(fallback.default)
+  local glyph, source = "󰈚", fallback
+  local icon, group = require("orbit.modules.icons.provider").file(vim.fn.fnamemodify(path, ":t"))
+  if icon then
+    glyph, source = icon, group or source
   end
 
   local fg = vim.api.nvim_get_hl(0, { name = source, link = false }).fg
-    or vim.api.nvim_get_hl(0, { name = "DevIconDefault", link = false }).fg
+    or vim.api.nvim_get_hl(0, { name = fallback, link = false }).fg
     or vim.api.nvim_get_hl(0, { name = "Normal", link = false }).fg
   local bg = vim.api.nvim_get_hl(0, { name = background, link = false }).bg
   local name = "OrbitIcon_" .. background .. "_" .. source:gsub("[^%w_]", "_")

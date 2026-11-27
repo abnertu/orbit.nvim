@@ -36,7 +36,14 @@ function M.spec()
       lazy = false,
       config = function()
         local mini = require("mini.icons")
-        mini.setup({})
+        local provider = require("orbit.modules.icons.provider")
+        mini.setup(provider.options())
+        provider.link_defaults()
+        -- A colorscheme clears highlight groups, so restore the default links after each load.
+        vim.api.nvim_create_autocmd("ColorScheme", {
+          group = vim.api.nvim_create_augroup("OrbitIcons", { clear = true }),
+          callback = provider.link_defaults,
+        })
         if options.mock_devicons then
           mini.mock_nvim_web_devicons()
         end

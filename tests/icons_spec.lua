@@ -43,8 +43,7 @@ check("calling plugin config uses the module's initial accepted settings", funct
   local setup_count, mocked = 0, 0
   package.preload["mini.icons"] = function()
     return {
-      setup = function(opts)
-        assert(vim.deep_equal(opts, {}))
+      setup = function()
         setup_count = setup_count + 1
       end,
       mock_nvim_web_devicons = function()

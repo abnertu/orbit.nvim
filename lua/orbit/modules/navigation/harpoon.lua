@@ -37,11 +37,7 @@ function M.pretty_path(path, length, root)
 end
 
 function M.format_display(path)
-  local icon = ""
-  local ok, icons = pcall(require, "mini.icons")
-  if ok then
-    icon = icons.get("file", path) or ""
-  end
+  local icon = require("orbit.modules.icons.provider").file(path) or ""
 
   return "  " .. icon .. " " .. path
 end

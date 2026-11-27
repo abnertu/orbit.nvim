@@ -32,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- File icons in nvim-tree, the statusline, the tabline and Harpoon use the theme colors again. mini.icons had replaced them with its own palette.
 - nvim-tree no longer rescans every expanded directory when you write an existing file or focus the tree on Windows. It reloads after new files, focus changes, terminal and shell commands, Oil changes and tree opens.
 - The .NET Run and Watch output no longer shows terminal control characters.
 - `<leader>w` saves at once. It no longer waits for the which-key group timeout.

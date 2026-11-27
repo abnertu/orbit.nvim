@@ -45,8 +45,7 @@ return {
     -- Emulate Lazy's feature configuration boundary without fetching plugins.
     package.preload["mini.icons"] = function()
       return {
-        setup = function(options)
-          assert(vim.deep_equal(options, {}))
+        setup = function()
           vim.fn.writefile({"icons.setup"}, %q, "a")
         end,
         mock_nvim_web_devicons = function()

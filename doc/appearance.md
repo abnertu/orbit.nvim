@@ -67,6 +67,10 @@ A `separator()` draws a dim divider and follows the spacer rules.
 Narrow status lines drop symbols, LSP names, Git counts, the directory and the branch, in that order.
 Terminal, help, list and plugin buffers show a label instead of the file.
 File icons retain their source foreground and use the surrounding bar's background.
+`icons/colors.lua` maps file extensions and names to Orbit palette colors, independent of the icon provider.
+The theme colors the matching `OrbitFileIcon*` groups. Without the Orbit theme, each group links to the closest `MiniIcons*` group.
+`icons/provider.lua` applies the map to mini.icons. Other modules read icons only through this adapter.
+Files with their own provider icon, such as `init.lua`, keep the provider color.
 Menu opening reapplies owned colors after Volt installs fallback highlights.
 Dotnet Manager uses `NormalFloat` and `FloatBorder` for its panels, independent of Volt highlight availability.
 
