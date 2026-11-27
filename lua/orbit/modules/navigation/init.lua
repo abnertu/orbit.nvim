@@ -55,6 +55,19 @@ local function oil_options(c)
   }
 end
 
+-- Resize keys act on the tree only; elsewhere the keys keep their meaning.
+---@param buffer integer
+local function tree_attach(buffer)
+  local api = require("nvim-tree.api")
+  api.map.on_attach.default(buffer)
+  vim.keymap.set("n", "<C-Right>", function()
+    api.tree.resize({ relative = 5 })
+  end, { buffer = buffer, silent = true, desc = "Widen file tree" })
+  vim.keymap.set("n", "<C-Left>", function()
+    api.tree.resize({ relative = -5 })
+  end, { buffer = buffer, silent = true, desc = "Shrink file tree" })
+end
+
 ---@param c Orbit.NavigationOptions
 ---@return nvim_tree.config
 local function tree_options(c)
@@ -94,6 +107,7 @@ local function tree_options(c)
       icons = { error = " ", warning = " ", hint = " ", info = " " },
     },
     git = { enable = false, timeout = 200 },
+    on_attach = tree_attach,
   }
 end
 
@@ -154,8 +168,6 @@ function M.spec()
       keys = {
         { "<C-n>", "<cmd>NvimTreeToggle<CR>", desc = "Toggle file tree" },
         { "<leader>fe", "<cmd>NvimTreeFocus<CR>", desc = "Focus file tree" },
-        { "<C-Right>", "<cmd>NvimTreeResize +5<CR>", desc = "Widen file tree" },
-        { "<C-Left>", "<cmd>NvimTreeResize -5<CR>", desc = "Shrink file tree" },
         {
           "<leader>fn",
           function()

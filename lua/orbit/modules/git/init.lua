@@ -60,6 +60,66 @@ function M.spec()
     {
       "lewis6991/gitsigns.nvim",
       event = "User FilePost",
+      keys = {
+        {
+          "]h",
+          function()
+            require("gitsigns").nav_hunk("next")
+          end,
+          desc = "Next hunk",
+        },
+        {
+          "[h",
+          function()
+            require("gitsigns").nav_hunk("prev")
+          end,
+          desc = "Previous hunk",
+        },
+        {
+          "<leader>ghs",
+          function()
+            require("gitsigns").stage_hunk()
+          end,
+          desc = "Stage hunk",
+        },
+        {
+          "<leader>ghs",
+          function()
+            require("gitsigns").stage_hunk({ vim.fn.line("v"), vim.fn.line(".") })
+          end,
+          mode = "x",
+          desc = "Stage hunk",
+        },
+        {
+          "<leader>ghr",
+          function()
+            require("gitsigns").reset_hunk()
+          end,
+          desc = "Reset hunk",
+        },
+        {
+          "<leader>ghr",
+          function()
+            require("gitsigns").reset_hunk({ vim.fn.line("v"), vim.fn.line(".") })
+          end,
+          mode = "x",
+          desc = "Reset hunk",
+        },
+        {
+          "<leader>ghp",
+          function()
+            require("gitsigns").preview_hunk()
+          end,
+          desc = "Preview hunk",
+        },
+        {
+          "<leader>ghb",
+          function()
+            require("gitsigns").blame_line()
+          end,
+          desc = "Blame line",
+        },
+      },
       ---@type Gitsigns.Config|{}
       opts = {
         signs = translate(config.marks),

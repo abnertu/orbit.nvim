@@ -14,6 +14,7 @@ local groups = {
   { "<leader>d", group = "debug" },
   { "<leader>f", group = "file/find" },
   { "<leader>g", group = "git" },
+  { "<leader>gh", group = "hunk" },
   { "<leader>m", group = "markdown" },
   { "<leader>s", group = "search" },
   { "<leader>t", group = "terminal" },

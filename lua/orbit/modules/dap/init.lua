@@ -39,7 +39,38 @@ function M.spec()
       keys = {
         { "<leader>dt", "<cmd>DapToggleBreakpoint<CR>", desc = "Toggle breakpoint" },
         { "<leader>ds", "<cmd>DapNew<CR>", desc = "New session" },
-        { "<leader>dR", "<cmd>DapToggleRepl<CR>", desc = "Toggle REPL" },
+        {
+          "<leader>dp",
+          function()
+            require("dap").repl.toggle()
+          end,
+          desc = "Toggle REPL",
+        },
+        {
+          "<leader>dq",
+          function()
+            require("dap").terminate()
+          end,
+          desc = "Terminate session",
+        },
+        {
+          "<leader>dg",
+          function()
+            require("dap").run_to_cursor()
+          end,
+          desc = "Run to cursor",
+        },
+        {
+          "<leader>dB",
+          function()
+            -- An empty or cancelled prompt must not leave a plain breakpoint.
+            local ok, condition = pcall(vim.fn.input, "Breakpoint condition: ")
+            if ok and condition ~= "" then
+              require("dap").set_breakpoint(condition)
+            end
+          end,
+          desc = "Conditional breakpoint",
+        },
         { "<leader>dc", "<cmd>DapContinue<CR>", desc = "Continue" },
         { "<leader>dl", "<cmd>DapShowLog<CR>", desc = "Show log" },
         { "<leader>dn", "<cmd>DapStepOver<CR>", desc = "Step over" },
