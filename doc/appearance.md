@@ -19,6 +19,11 @@ Palette fields stay unchanged, so bars and plugin groups keep their colors.
 Inlay hints mix the foreground into their background in every colorscheme.
 Each DAP sign state has its own color: set, conditional, rejected, log point and stopped.
 
+`tokyonight-night` and `tokyonight` use cyan for information diagnostics.
+Their information virtual text has at least 4.5:1 contrast against its background.
+Floating windows and their titles share a background with at least 1.15:1 contrast against the editor.
+Float text and titles have at least 4.5:1 contrast against the float background.
+
 ## Reference
 
 The comparison used these local revisions:

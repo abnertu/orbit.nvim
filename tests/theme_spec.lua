@@ -168,24 +168,35 @@ end)
 
 local colors = directory .. "/colors"
 vim.fn.mkdir(colors, "p")
-for _, scheme in ipairs({ "tokyonight-night", "tokyonight" }) do
-  vim.fn.writefile(
-    { "highlight clear", "set background=dark", "let g:colors_name = '" .. scheme .. "'" },
-    colors .. "/" .. scheme .. ".vim"
-  )
+for scheme, resolved in pairs({
+  ["tokyonight-night"] = "tokyonight-night",
+  tokyonight = "tokyonight-moon",
+  ["tokyonight-moon"] = "tokyonight-moon",
+}) do
+  vim.fn.writefile({
+    "highlight clear",
+    "set background=dark",
+    "let g:colors_name = '" .. resolved .. "'",
+    "highlight Normal guifg=#d6d9fb guibg=#212034",
+    "highlight String guifg=#a9e68a",
+    "highlight Special guifg=#66bbff",
+  }, colors .. "/" .. scheme .. ".vim")
 end
 vim.opt.rtp:prepend(directory)
 
 local function with_tokyonight(assert_highlights)
-  orbit.setup({
-    modules = { theme = { colorscheme = "tokyonight-night" }, commands = { path = settings } },
-  })
+  local opts = { modules = { theme = { colorscheme = "habamax" }, commands = { path = settings } } }
+  orbit.setup(opts)
+  opts.modules.theme.colorscheme = "tokyonight-night"
+  orbit.setup(opts)
   assert(vim.g.colors_name == "tokyonight-night")
   assert_highlights()
 
   vim.cmd.colorscheme("habamax")
   vim.cmd.colorscheme("tokyonight")
-  assert(vim.g.colors_name == "tokyonight")
+  assert(vim.g.colors_name == "tokyonight-moon")
+  assert_highlights()
+  runtime.refresh()
   assert_highlights()
 end
 
@@ -210,6 +221,83 @@ check("Tokyo Night distinguishes the current line, modified tabs and completion 
       "completion matches need emphasis within their label"
     )
   end)
+end)
+
+local function luminance(color)
+  local function channel(shift)
+    local value = bit.band(bit.rshift(color, shift), 0xff) / 255
+    if value <= 0.04045 then
+      return value / 12.92
+    end
+
+    return ((value + 0.055) / 1.055) ^ 2.4
+  end
+
+  return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
+end
+
+local function contrast(first, second)
+  local a, b = luminance(first), luminance(second)
+  return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05)
+end
+
+local function assert_info_highlights(colored_underline)
+  local info = hl("DiagnosticInfo").fg
+  assert(info, "information diagnostics need a foreground")
+  for _, name in ipairs({
+    "String",
+    "@string",
+    "Added",
+    "DiagnosticError",
+    "DiagnosticWarn",
+    "DiagnosticHint",
+  }) do
+    local foreground = hl(name).fg
+    assert(foreground and foreground ~= info, "information diagnostics must differ from " .. name)
+  end
+
+  assert(hl("DiagnosticSignInfo").fg == info, "the information sign must use the same accent")
+  assert(hl("DiagnosticFloatingInfo").fg == info, "the information float must use the same accent")
+  local text = hl("DiagnosticVirtualTextInfo")
+  assert(text.fg == info, "information virtual text must use the same accent")
+  assert(text.bg and contrast(info, text.bg) >= 4.5, "information virtual text must stay readable")
+
+  local underline = hl("DiagnosticUnderlineInfo")
+  if colored_underline then
+    assert(underline.undercurl and not underline.underline and underline.sp == info)
+  else
+    assert(underline.underline and not underline.undercurl)
+  end
+end
+
+check("Tokyo Night gives information diagnostics a distinct readable accent", function()
+  local term, program = vim.env.TERM, vim.env.TERM_PROGRAM
+  vim.env.TERM_PROGRAM = ""
+  for _, terminal in ipairs({ "xterm-kitty", "xterm" }) do
+    vim.env.TERM = terminal
+    with_tokyonight(function()
+      assert_info_highlights(terminal == "xterm-kitty")
+    end)
+  end
+  vim.env.TERM, vim.env.TERM_PROGRAM = term, program
+end)
+
+local function assert_float_highlights()
+  local normal, float, title = hl("Normal"), hl("NormalFloat"), hl("FloatTitle")
+  assert(float.bg and title.bg == float.bg, "the float and its title must share a background")
+  assert(
+    normal.bg and contrast(float.bg, normal.bg) >= 1.15,
+    "the float must stand out from the editor"
+  )
+  assert(
+    float.fg == nil and normal.fg and contrast(normal.fg, float.bg) >= 4.5,
+    "the float must inherit readable editor text"
+  )
+  assert(title.fg and contrast(title.fg, float.bg) >= 4.5, "the float title must stay readable")
+end
+
+check("Tokyo Night floats stand out and keep readable text", function()
+  with_tokyonight(assert_float_highlights)
 end)
 
 vim.opt.rtp:remove(directory)

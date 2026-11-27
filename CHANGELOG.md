@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Breaking:** `<C-Left>` and `<C-Right>` resize nvim-tree only inside the tree.
 - Key descriptions start uppercase. Which-key groups stay lowercase.
 - Tokyo Night comments, line numbers, selection, separators, folds and inactive Hangar tabs have higher contrast. Inlay hints follow each colorscheme.
+- Tokyo Night uses cyan for information diagnostics and gives floating windows a distinct background.
 - The `mason` module owns hangar.nvim `^0.5` and its tool registry. Hangar loads even when Mason is disabled.
 - The Hangar registry lists the `typescript-tools` language server.
 - Hangar 0.5 separates its header rows and exposes heading, context and separator highlight groups.

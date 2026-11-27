@@ -15,6 +15,15 @@ local mix = palette.mix
 local active_palette
 ---@type string?
 local palette_scheme
+local palette_uses_tokyonight_alias = false
+
+local function current_scheme()
+  if palette_uses_tokyonight_alias and palette_scheme == vim.g.colors_name then
+    return "tokyonight"
+  end
+
+  return vim.g.colors_name
+end
 
 ---@return Orbit.ThemePalette
 function M.palette()
@@ -103,13 +112,16 @@ function M.groups(c)
 end
 
 ---@param refresh? boolean
-function M.apply_highlights(refresh)
+---@param requested_scheme? string
+function M.apply_highlights(refresh, requested_scheme)
   if refresh or not active_palette or palette_scheme ~= vim.g.colors_name then
     active_palette, palette_scheme = palette.resolve(), vim.g.colors_name
+    palette_uses_tokyonight_alias = requested_scheme == "tokyonight"
   end
 
   local groups = M.groups(active_palette)
-  if palette_scheme == "tokyonight-night" or palette_scheme == "tokyonight" then
+  local night = palette_scheme == "tokyonight-night" or palette_scheme == "tokyonight"
+  if night then
     -- Preserve orbitvim's Tokyo Night Tree-sitter polish.
     groups["@punctuation.bracket"] = { fg = active_palette.purple }
     groups["@function.method.call"] = { fg = active_palette.red }
@@ -127,6 +139,18 @@ function M.apply_highlights(refresh)
     groups.Visual = { bg = 0x2d3b62 }
     groups.Folded = { fg = comment, bg = active_palette.black2 }
     groups.HangarCategoryInactive = { fg = 0x7880ab, bg = active_palette.one_bg }
+  end
+
+  if night or palette_uses_tokyonight_alias then
+    local info = active_palette.cyan
+    groups.DiagnosticInfo = { fg = info }
+    groups.DiagnosticSignInfo = { link = "DiagnosticInfo" }
+    groups.DiagnosticFloatingInfo = { link = "DiagnosticInfo" }
+    groups.DiagnosticUnderlineInfo.sp = info
+    groups.DiagnosticVirtualTextInfo = { fg = info, bg = mix(info, active_palette.black, 85) }
+
+    groups.NormalFloat.bg = active_palette.one_bg
+    groups.FloatTitle.bg = active_palette.one_bg
   end
 
   for name, spec in pairs(groups) do
@@ -150,8 +174,8 @@ local function sync_group()
   local group = vim.api.nvim_create_augroup(group_name, { clear = true })
   vim.api.nvim_create_autocmd("ColorScheme", {
     group = group,
-    callback = function()
-      M.apply_highlights(true)
+    callback = function(event)
+      M.apply_highlights(true, event.match)
     end,
     desc = "Apply Orbit highlight overrides",
   })
@@ -163,6 +187,8 @@ function M.apply(name)
   local ok, err = pcall(vim.cmd.colorscheme, name)
   if not ok then
     vim.notify("[theme] " .. tostring(err), vim.log.levels.WARN)
+  elseif not (started and options and options.highlights) then
+    palette_uses_tokyonight_alias = false
   end
 
   return ok
@@ -174,7 +200,7 @@ local function activate()
     return
   end
 
-  if vim.g.colors_name ~= options.colorscheme then
+  if current_scheme() ~= options.colorscheme then
     M.apply(options.colorscheme)
   elseif options.highlights then
     M.apply_highlights()
@@ -198,8 +224,9 @@ function M.update(next_options)
 
   activate()
   -- Reapplying the scheme removes overrides that are no longer wanted.
-  if had_highlights and not options.highlights and vim.g.colors_name then
-    M.apply(vim.g.colors_name)
+  local scheme = current_scheme()
+  if had_highlights and not options.highlights and scheme then
+    M.apply(scheme)
   end
 end
 
@@ -207,7 +234,7 @@ end
 function M.capture()
   return {
     started = started,
-    colorscheme = vim.g.colors_name,
+    colorscheme = current_scheme(),
     highlights = options ~= nil and options.highlights == true,
   }
 end
@@ -223,7 +250,7 @@ function M.restore(state)
     return
   end
 
-  if vim.g.colors_name ~= state.colorscheme or had_highlights ~= state.highlights then
+  if current_scheme() ~= state.colorscheme or had_highlights ~= state.highlights then
     M.apply(state.colorscheme)
   end
 end
