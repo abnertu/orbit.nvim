@@ -940,6 +940,11 @@
                   "description": "Enable Markdown language server.",
                   "type": "boolean"
                 },
+                "nil_ls": {
+                  "default": true,
+                  "description": "Enable Nix language server.",
+                  "type": "boolean"
+                },
                 "powershell_es": {
                   "default": true,
                   "description": "Enable PowerShell language server.",
@@ -968,11 +973,6 @@
                 "yamlls": {
                   "default": true,
                   "description": "Enable YAML language server.",
-                  "type": "boolean"
-                },
-                "nil_ls": {
-                  "default": true,
-                  "description": "Enable Nix language server.",
                   "type": "boolean"
                 }
               },
