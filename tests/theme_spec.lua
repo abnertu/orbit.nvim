@@ -180,6 +180,8 @@ for scheme, resolved in pairs({
     "highlight Normal guifg=#d6d9fb guibg=#212034",
     "highlight String guifg=#a9e68a",
     "highlight Special guifg=#66bbff",
+    "highlight WhichKeyNormal guibg=#303044",
+    "highlight PmenuMatch guifg=#66bbff guibg=#303044",
   }, colors .. "/" .. scheme .. ".vim")
 end
 vim.opt.rtp:prepend(directory)
@@ -284,11 +286,13 @@ end)
 
 local function assert_float_highlights()
   local normal, float, title = hl("Normal"), hl("NormalFloat"), hl("FloatTitle")
-  assert(float.bg and title.bg == float.bg, "the float and its title must share a background")
+  local border = hl("FloatBorder")
   assert(
-    normal.bg and contrast(float.bg, normal.bg) >= 1.15,
-    "the float must stand out from the editor"
+    normal.bg and float.bg == normal.bg and border.bg == normal.bg and title.bg == normal.bg,
+    "the float, border and title must share the editor background"
   )
+  assert(hl("WhichKeyNormal").bg == normal.bg, "which-key must use the editor background")
+  assert(border.fg and border.fg ~= normal.bg, "the float border must remain visible")
   assert(
     float.fg == nil and normal.fg and contrast(normal.fg, float.bg) >= 4.5,
     "the float must inherit readable editor text"
@@ -296,8 +300,18 @@ local function assert_float_highlights()
   assert(title.fg and contrast(title.fg, float.bg) >= 4.5, "the float title must stay readable")
 end
 
-check("Tokyo Night floats stand out and keep readable text", function()
+check("Tokyo Night floats share the editor background and keep readable text", function()
   with_tokyonight(assert_float_highlights)
+end)
+
+check("native popup menu text uses the editor background and keeps a visible selection", function()
+  with_tokyonight(function()
+    local background = assert(hl("Normal").bg)
+    assert(hl("Pmenu").bg == background, "popup menu uses a separate background")
+    assert(hl("PmenuMatch").bg == background, "popup match text uses a separate background")
+    local selected = hl("PmenuSel")
+    assert(selected.bg and selected.bg ~= background, "the selected item must remain distinct")
+  end)
 end)
 
 check("the theme reload shortcut keeps the Tokyo Night alias overrides", function()

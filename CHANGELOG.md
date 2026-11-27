@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Breaking:** `<C-Left>` and `<C-Right>` resize nvim-tree only inside the tree.
 - Key descriptions start uppercase. Which-key groups stay lowercase.
 - Tokyo Night comments, line numbers, selection, separators, folds and inactive Hangar tabs have higher contrast. Inlay hints follow each colorscheme.
-- Tokyo Night uses cyan for information diagnostics and gives floating windows a distinct background.
+- Tokyo Night uses cyan for information diagnostics.
 - The `mason` module owns hangar.nvim `^0.5` and its tool registry. Hangar loads even when Mason is disabled.
 - The Hangar registry lists the `typescript-tools` language server.
 - Hangar 0.5 separates its header rows and exposes heading, context and separator highlight groups.
@@ -39,6 +39,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Hangar 0.5 uses `<C-l>` and `<C-h>` for details navigation, rejects conflicting mappings and reports active LuaDoc injections.
 - A multi-select picker confirm shows every selected file in the tabline. New files append in selection order.
 - nvim-tree draws a visible right border. A horizontal split next to the tree joins it on a continuous line.
+- Floating windows, terminals, and which-key share the editor background. The nvim-tree divider uses the same colors through the tabline.
+- The Snacks picker input, border, and title share the editor background.
+- Completion menus, Noice popups, context menus, and the Trouble diagnostic preview use the editor background.
 - The startup dashboard shows the real startup time on its first render instead of `0ms`.
 - The startup dashboard no longer moves down one row when Noice loads.
 - Hangar 0.4.2 opens the parser tab without an error and never runs a disabled linter.

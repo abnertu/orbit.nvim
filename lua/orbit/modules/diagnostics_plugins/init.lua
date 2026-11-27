@@ -74,6 +74,9 @@ function M.spec()
               border = c.preview_border,
               title = " Preview ",
               title_pos = "center",
+              wo = {
+                winhighlight = "Normal:NormalFloat,NormalNC:NormalFloat,EndOfBuffer:NormalFloat",
+              },
               position = { 0, -2 },
               size = {
                 width = c.preview_width_percent / 100,

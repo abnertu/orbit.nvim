@@ -5,6 +5,15 @@ local M = {}
 ---@alias Orbit.ThemeRuntimeState {started: boolean, colorscheme?: string, background: string, highlights: boolean}
 
 local group_name = "OrbitTheme"
+local window_background_highlights = {
+  "FloatFooter",
+  "PmenuMatch",
+  "SnacksPickerBoxTitle",
+  "SnacksPickerInput",
+  "SnacksPickerInputBorder",
+  "SnacksPickerInputFooter",
+  "SnacksPickerInputTitle",
+}
 local started = false
 ---@type Orbit.ThemeOptions?
 local options
@@ -70,9 +79,6 @@ function M.groups(c)
     LspInlayHint = { fg = mix(c.white, c.one_bg, 50), bg = c.one_bg, italic = true },
     DevIconDefault = { fg = c.white },
     MiniIconsGrey = { link = "DevIconDefault" },
-    NormalFloat = { bg = c.black },
-    FloatBorder = { fg = c.blue },
-    FloatTitle = { fg = c.blue, bg = c.black },
     active_context = { fg = c.blue },
     CmpGhostText = { link = "Comment", default = true },
     -- Each DAP sign state has its own color: set, conditional, rejected, log and stopped.
@@ -87,12 +93,12 @@ function M.groups(c)
     HangarCategoryActive = { fg = c.black, bg = c.green },
     HangarCategoryInactive = { fg = c.light_grey, bg = c.one_bg },
     NoiceCmdlineIcon = { fg = c.purple },
-    NoiceCmdlinePopupBorder = { fg = c.green },
+    NoiceCmdlinePopupBorder = { fg = c.green, bg = c.base16.base00 },
     NoiceCmdlinePopup = { bg = c.black },
     NoiceMini = { bg = c.black },
-    NoiceCmdlinePopupBorderSearch = { fg = c.yellow },
-    NoiceCmdlinePopupTitle = { fg = c.blue },
-    NoicePopupBorder = { fg = c.blue },
+    NoiceCmdlinePopupBorderSearch = { fg = c.yellow, bg = c.base16.base00 },
+    NoiceCmdlinePopupTitle = { fg = c.blue, bg = c.base16.base00 },
+    NoicePopupBorder = { fg = c.blue, bg = c.base16.base00 },
     SnacksLazygitActiveBorder = { fg = c.purple, bold = true },
     SnacksPickerMatch = { fg = c.green, bold = true },
     SnacksPickerDir = { fg = c.blue },
@@ -153,8 +159,7 @@ function M.apply_highlights(refresh, requested_scheme)
     groups["@comment"] = { fg = comment, italic = true }
     groups.CommentFg = { fg = comment }
     groups.LineNr = { fg = gutter }
-    groups.WinSeparator = { fg = separator }
-    groups.NvimTreeWinSeparator = { link = "WinSeparator" }
+    groups.WinSeparator.fg = separator
     groups.Visual = { bg = 0x2d3b62 }
     groups.Folded = { fg = comment, bg = active_palette.black2 }
     groups.HangarCategoryInactive = { fg = 0x7880ab, bg = active_palette.one_bg }
@@ -162,10 +167,8 @@ function M.apply_highlights(refresh, requested_scheme)
 
   if night or palette_selection then
     local info = active_palette.cyan
-    local float_background = active_palette.one_bg
     if not night and vim.o.background == "light" then
       info = palette.lighten(info, -12)
-      float_background = palette.lighten(active_palette.black, 8)
       groups.FloatTitle.fg = palette.lighten(active_palette.blue, -12)
     end
 
@@ -174,13 +177,20 @@ function M.apply_highlights(refresh, requested_scheme)
     groups.DiagnosticFloatingInfo = { link = "DiagnosticInfo" }
     groups.DiagnosticUnderlineInfo.sp = info
     groups.DiagnosticVirtualTextInfo = { fg = info, bg = mix(info, active_palette.black, 85) }
-
-    groups.NormalFloat.bg = float_background
-    groups.FloatTitle.bg = float_background
   end
 
   for name, spec in pairs(groups) do
     vim.api.nvim_set_hl(0, name, spec)
+  end
+
+  -- Resolve links after applying the base groups so matching links stay intact.
+  local editor_background = active_palette.base16.base00
+  for _, name in ipairs(window_background_highlights) do
+    local highlight = vim.api.nvim_get_hl(0, { name = name, link = false, create = false })
+    if highlight.bg and highlight.bg ~= editor_background then
+      highlight.bg = editor_background
+      vim.api.nvim_set_hl(0, name, highlight)
+    end
   end
 end
 

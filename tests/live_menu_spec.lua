@@ -302,6 +302,22 @@ end)
     local s = open()
     assert(s.loaded.menu == 1 and s.loaded.volt == 1 and not s.tree_loaded)
     assert(s.win == initial.win, "mouse menu stole source focus")
+    exec(string.format(
+      [[
+      local mapping = vim.wo[%d].winhighlight
+      local function hl(role)
+        local name = assert(mapping:match(role .. ':([^,]+)'))
+        return vim.api.nvim_get_hl(0, {name = name, link = false})
+      end
+      local background = vim.api.nvim_get_hl(0, {name = 'Normal', link = false}).bg
+      local border = hl('FloatBorder')
+      assert(hl('Normal').bg == background and (border.bg or background) == background,
+        'context menu body and border must use the editor background')
+      assert(border.fg and border.fg ~= background, 'context menu border must be visible')
+      return true
+    ]],
+      s.menus[1].win
+    ))
     exec("require('orbit.tests.live_menu').repeat_setup(); return true")
     local repeated = snapshot()
     assert(

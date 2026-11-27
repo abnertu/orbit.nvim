@@ -21,8 +21,11 @@ Each DAP sign state has its own color: set, conditional, rejected, log point and
 
 `tokyonight-night` and `tokyonight` use cyan for information diagnostics.
 Their information virtual text has at least 4.5:1 contrast against its background.
-Floating windows and their titles share a background with at least 1.15:1 contrast against the editor.
-Float text and titles have at least 4.5:1 contrast against the float background.
+Floating windows, terminals, which-key, and the Snacks picker input use the editor background.
+Their borders and titles use the same background.
+Completion menus, Noice popups, context menus, and the Trouble diagnostic preview also use the editor background.
+The selected completion item keeps a distinct background.
+Native Tokyo Night float text and titles have at least 4.5:1 contrast against that background.
 
 ## Reference
 
@@ -54,6 +57,7 @@ Runtime rendering does not import nv-base46 or nv-ui.
 The editor enables `cursorline` with `cursorlineopt=number`.
 Option reloads preserve unchanged window overrides.
 The tabline shows the explorer offset and buffers, matching orbitvim's module order.
+The separator uses the editor background from the nvim-tree split through the tabline.
 Trouble loads on `LspAttach` and owns symbol requests and refreshes.
 The statusline reuses one symbol provider and never loads plugins from its render loop.
 The statusline layout in `statusline/render.lua` uses containers and spacers.

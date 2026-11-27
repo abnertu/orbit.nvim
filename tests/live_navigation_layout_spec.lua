@@ -60,13 +60,16 @@ local function assert_junction(label)
     )
   end
 
-  -- The tabline row keeps its own background, so compare the separator foreground.
   local offset = cell(1, column)
   assert(offset == "│", label .. ": tabline offset separator shows " .. vim.inspect(offset))
   local border = hl("WinSeparator")
   local sep = hl("OrbitTbOffsetSep")
   assert(sep.fg and sep.fg == border.fg, label .. ": tabline offset separator color differs")
-  assert(sep.fg ~= hl("TabLineFill").bg, label .. ": tabline offset separator is invisible")
+  assert(
+    border.bg and sep.bg == border.bg and sep.bg == hl("Normal").bg,
+    label .. ": tabline offset separator does not share the editor separator background"
+  )
+  assert(sep.fg ~= sep.bg, label .. ": tabline offset separator is invisible")
   print("PASS " .. label)
 end
 

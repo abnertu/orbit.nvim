@@ -1,4 +1,4 @@
--- Exercise pinned Snacks dashboard sections and notifier filter.
+-- Exercise pinned Snacks dashboard, notifier, and picker behavior.
 -- This test intentionally uses network and runs outside hermetic suites.
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
@@ -20,12 +20,17 @@ end
 local ok, err = xpcall(function()
   lock.checkout("snacks.nvim", "folke/snacks.nvim", directory)
   vim.opt.rtp:prepend(directory)
+  local theme_path = directory .. "/tokyonight"
+  lock.checkout("tokyonight.nvim", "folke/tokyonight.nvim", theme_path)
+  vim.opt.rtp:prepend(theme_path)
   vim.o.columns, vim.o.lines = 200, 50
 
   -- Headless Neovim 0.12 can abort in au_cleanup when a tab line is shown
   -- while Snacks opens floating windows. The tab line has its own tests.
   require("orbit").setup({ modules = { tabline = { enabled = false } } })
   assert(package.loaded.snacks == nil, "root setup imported Snacks before Lazy activation")
+  local theme = require("orbit.modules.theme").spec()[1]
+  theme.config(theme, theme.opts)
   local spec = require("orbit.modules.snacks").spec()[1]
   spec.config(spec, spec.opts)
 
@@ -120,6 +125,44 @@ local ok, err = xpcall(function()
     end, 20),
     "files picker did not list the fixtures"
   )
+  local function hl(name)
+    return vim.api.nvim_get_hl(0, { name = name, link = false })
+  end
+
+  local function assert_background(window)
+    assert(window:valid(), "picker window closed")
+    local highlights = {}
+    for pair in vim.gsplit(vim.wo[window.win].winhighlight, ",", { plain = true }) do
+      local role, group = pair:match("^([^:]+):(.+)$")
+      if role then
+        highlights[role] = group
+      end
+    end
+
+    local normal = hl("Normal")
+    for _, role in ipairs({ "NormalFloat", "FloatBorder", "FloatTitle" }) do
+      local group = assert(highlights[role], "picker window did not map " .. role)
+      local highlight = hl(group)
+      assert(
+        normal.bg and highlight.bg == normal.bg,
+        group .. " differs from the editor background"
+      )
+      if role ~= "NormalFloat" then
+        assert(highlight.fg and highlight.fg ~= normal.bg, group .. " is not visible")
+      end
+    end
+  end
+
+  for _, window in ipairs({ picker.input.win, picker.list.win, picker.preview.win }) do
+    assert_background(window)
+  end
+  vim.cmd.colorscheme("tokyonight-night")
+  for _, window in ipairs({ picker.input.win, picker.list.win, picker.preview.win }) do
+    assert_background(window)
+  end
+  results[#results + 1] =
+    "PASS real Snacks picker windows match the editor before and after a reload"
+
   local items = {}
   for item in picker:iter() do
     items[vim.fs.basename(item.file)] = item

@@ -1,4 +1,4 @@
--- Exercise the statusline symbol path that Orbit reads from real Trouble.
+-- Exercise the statusline symbol path and floating diagnostic preview with real Trouble.
 -- This test intentionally uses network and runs outside hermetic suites.
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
@@ -94,8 +94,42 @@ local ok, err = xpcall(function()
   assert(not text:find("\31", 1, true), "symbol boundaries leaked into the statusline")
   vim.lsp.get_client_by_id(client_id):stop(true)
   print("PASS real Trouble renders the LSP symbol path through Orbit's statusline")
+
+  local theme_path = vim.fs.joinpath(directory, "tokyonight")
+  lock.checkout("tokyonight.nvim", "folke/tokyonight.nvim", theme_path)
+  vim.opt.rtp:prepend(theme_path)
+  local theme = require("orbit.modules.theme").spec()[1]
+  theme.config(theme, theme.opts)
+
+  local ns = vim.api.nvim_create_namespace("orbit.live.trouble")
+  vim.diagnostic.set(ns, buffer, { { lnum = 1, col = 0, message = "Synthetic diagnostic" } })
+  local trouble = require("trouble")
+  local view = trouble.open({ mode = "diagnostic_preview_float", new = true, focus = false })
+  assert(
+    vim.wait(5000, function()
+      return view:is_open() and view:count() == 1
+    end, 20),
+    "Trouble did not display the synthetic diagnostic"
+  )
+  view:preview(assert(view:flatten()[1]))
+  local preview = assert(view.preview_win.win, "Trouble did not open the preview")
+  local group = assert(vim.wo[preview].winhighlight:match("Normal:([^,]+)"))
+  local background = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).bg
+  assert(
+    background and vim.api.nvim_get_hl(0, { name = group, link = false }).bg == background,
+    "Trouble preview uses a separate background"
+  )
+  trouble.close("diagnostic_preview_float")
+  vim.diagnostic.reset(ns, buffer)
+  print("PASS real Trouble preview uses the editor background")
 end, debug.traceback)
 
+if package.loaded.trouble then
+  require("trouble").close("diagnostic_preview_float")
+  vim.wait(20, function()
+    return false
+  end, 5)
+end
 vim.fn.delete(directory, "rf")
 assert(ok, tostring(err))
 print("Pinned upstream Trouble integration tests passed.")
