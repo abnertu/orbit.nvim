@@ -15,11 +15,21 @@ local mix = palette.mix
 local active_palette
 ---@type string?
 local palette_scheme
-local palette_uses_tokyonight_alias = false
+---@type string?
+local palette_background
+---@type string?
+local palette_selection
 
-local function current_scheme()
-  if palette_uses_tokyonight_alias and palette_scheme == vim.g.colors_name then
-    return "tokyonight"
+---@param name? string
+local function is_tokyonight(name)
+  return name == "tokyonight-night" or name == "tokyonight"
+end
+
+---Return the active selection, which can be an alias of the loaded scheme.
+---@return string?
+function M.current_scheme()
+  if palette_selection and palette_scheme == vim.g.colors_name then
+    return palette_selection
   end
 
   return vim.g.colors_name
@@ -115,12 +125,21 @@ end
 ---@param requested_scheme? string
 function M.apply_highlights(refresh, requested_scheme)
   if refresh or not active_palette or palette_scheme ~= vim.g.colors_name then
+    local background = vim.o.background
+    -- A background change reloads the resolved name, even for a selected alias.
+    local background_reload = palette_selection
+      and requested_scheme == palette_scheme
+      and background ~= palette_background
+    if not background_reload then
+      palette_selection = is_tokyonight(requested_scheme) and requested_scheme or nil
+    end
+
     active_palette, palette_scheme = palette.resolve(), vim.g.colors_name
-    palette_uses_tokyonight_alias = requested_scheme == "tokyonight"
+    palette_background = background
   end
 
   local groups = M.groups(active_palette)
-  local night = palette_scheme == "tokyonight-night" or palette_scheme == "tokyonight"
+  local night = is_tokyonight(palette_scheme)
   if night then
     -- Preserve orbitvim's Tokyo Night Tree-sitter polish.
     groups["@punctuation.bracket"] = { fg = active_palette.purple }
@@ -141,16 +160,23 @@ function M.apply_highlights(refresh, requested_scheme)
     groups.HangarCategoryInactive = { fg = 0x7880ab, bg = active_palette.one_bg }
   end
 
-  if night or palette_uses_tokyonight_alias then
+  if night or palette_selection then
     local info = active_palette.cyan
+    local float_background = active_palette.one_bg
+    if not night and vim.o.background == "light" then
+      info = palette.lighten(info, -12)
+      float_background = palette.lighten(active_palette.black, 8)
+      groups.FloatTitle.fg = palette.lighten(active_palette.blue, -12)
+    end
+
     groups.DiagnosticInfo = { fg = info }
     groups.DiagnosticSignInfo = { link = "DiagnosticInfo" }
     groups.DiagnosticFloatingInfo = { link = "DiagnosticInfo" }
     groups.DiagnosticUnderlineInfo.sp = info
     groups.DiagnosticVirtualTextInfo = { fg = info, bg = mix(info, active_palette.black, 85) }
 
-    groups.NormalFloat.bg = active_palette.one_bg
-    groups.FloatTitle.bg = active_palette.one_bg
+    groups.NormalFloat.bg = float_background
+    groups.FloatTitle.bg = float_background
   end
 
   for name, spec in pairs(groups) do
@@ -188,7 +214,7 @@ function M.apply(name)
   if not ok then
     vim.notify("[theme] " .. tostring(err), vim.log.levels.WARN)
   elseif not (started and options and options.highlights) then
-    palette_uses_tokyonight_alias = false
+    palette_selection = nil
   end
 
   return ok
@@ -200,7 +226,7 @@ local function activate()
     return
   end
 
-  if current_scheme() ~= options.colorscheme then
+  if M.current_scheme() ~= options.colorscheme then
     M.apply(options.colorscheme)
   elseif options.highlights then
     M.apply_highlights()
@@ -224,7 +250,7 @@ function M.update(next_options)
 
   activate()
   -- Reapplying the scheme removes overrides that are no longer wanted.
-  local scheme = current_scheme()
+  local scheme = M.current_scheme()
   if had_highlights and not options.highlights and scheme then
     M.apply(scheme)
   end
@@ -234,7 +260,7 @@ end
 function M.capture()
   return {
     started = started,
-    colorscheme = current_scheme(),
+    colorscheme = M.current_scheme(),
     highlights = options ~= nil and options.highlights == true,
   }
 end
@@ -250,7 +276,7 @@ function M.restore(state)
     return
   end
 
-  if current_scheme() ~= state.colorscheme or had_highlights ~= state.highlights then
+  if M.current_scheme() ~= state.colorscheme or had_highlights ~= state.highlights then
     M.apply(state.colorscheme)
   end
 end

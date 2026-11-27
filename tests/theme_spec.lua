@@ -300,6 +300,45 @@ check("Tokyo Night floats stand out and keep readable text", function()
   with_tokyonight(assert_float_highlights)
 end)
 
+check("the theme reload shortcut keeps the Tokyo Night alias overrides", function()
+  vim.cmd.colorscheme("tokyonight")
+  local reload = vim.fn.maparg(" ur", "n", false, true).callback
+  assert(type(reload) == "function")
+  reload()
+  assert(vim.g.colors_name == "tokyonight-moon")
+  assert(hl("DiagnosticInfo").fg ~= hl("String").fg, "reload must keep the alias accent")
+  assert_float_highlights()
+end)
+
+check(
+  "Tokyo Night keeps readable highlights when the selection resolves to its light variant",
+  function()
+    local highlights = {
+      "highlight clear",
+      "set background=light",
+      "let g:colors_name = 'tokyonight-day'",
+      "highlight Normal guifg=#385bba guibg=#e3e4ec",
+      "highlight String guifg=#586e30",
+      "highlight Special guifg=#1e8293",
+      "highlight Function guifg=#317bea",
+    }
+    local term, program = vim.env.TERM, vim.env.TERM_PROGRAM
+    vim.env.TERM, vim.env.TERM_PROGRAM = "xterm", ""
+    vim.fn.writefile(highlights, colors .. "/tokyonight-moon.vim")
+    vim.o.background = "light"
+    assert(vim.g.colors_name == "tokyonight-day")
+    assert_info_highlights(false)
+    assert_float_highlights()
+
+    vim.fn.writefile(highlights, colors .. "/tokyonight.vim")
+    vim.cmd.colorscheme("tokyonight")
+    assert(vim.g.colors_name == "tokyonight-day")
+    assert_info_highlights(false)
+    assert_float_highlights()
+    vim.env.TERM, vim.env.TERM_PROGRAM = term, program
+  end
+)
+
 vim.opt.rtp:remove(directory)
 vim.fn.delete(directory, "rf")
 print(string.format("%d theme tests passed.", passed))

@@ -47,7 +47,8 @@ end
 ---Reapply the active colorscheme without importing theme-cache plugins.
 ---@return boolean
 function M.reload()
-  local current = vim.g.colors_name
+  local runtime = package.loaded["orbit.modules.theme.runtime"]
+  local current = runtime and runtime.current_scheme() or vim.g.colors_name
   if type(current) ~= "string" or current == "" then
     vim.notify("[theme] no active colorscheme", vim.log.levels.WARN)
     return false
