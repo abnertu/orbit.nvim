@@ -110,6 +110,16 @@ local function find(items, text)
 
   error("missing item " .. text)
 end
+-- Item names follow mapping descriptions, so find key items by the key they press.
+local function find_key(items, lhs)
+  for _, item in ipairs(items) do
+    if item.rtxt == lhs then
+      return item
+    end
+  end
+
+  error("missing item for " .. lhs)
+end
 
 check(
   "temporary Normal and Visual input maps restore original local and global bindings",
@@ -167,7 +177,7 @@ check("configured shortcuts and current leaders dispatch after disposal", functi
     sent[#sent + 1] = keys
   end
   open()
-  local save = find(entries, "Save File")
+  local save = find_key(entries, "<F6>")
   assert(save.rtxt == "<F6>")
   save.cmd()
   assert(vim.wait(1000, function()
@@ -175,7 +185,7 @@ check("configured shortcuts and current leaders dispatch after disposal", functi
   end, 10))
   assert(sent[1] == vim.keycode("<F6>"))
   open()
-  local format = find(entries, "Format File")
+  local format = find_key(entries, orbit.get_config().modules.formatter.key)
   assert(format.rtxt == orbit.get_config().modules.formatter.key)
   vim.g.mapleader = ","
   format.cmd()
@@ -189,7 +199,7 @@ end)
 check("queued shortcuts execute in the clicked source after another window gains focus", function()
   vim.api.nvim_set_current_win(source)
   open()
-  local save = find(entries, "Save File")
+  local save = find_key(entries, "<F6>")
   vim.cmd.vnew()
   local other = vim.api.nvim_get_current_win()
   local other_buffer = vim.api.nvim_get_current_buf()
@@ -281,7 +291,7 @@ check("invalid mouse sources and deferred disposed sources execute no action", f
   assert(#state.bufids == 0)
   mouse.winid = source
   open()
-  local save = find(entries, "Save File")
+  local save = find_key(entries, "<F6>")
   local ran = false
   vim.keymap.set("n", "<F6>", function()
     ran = true
@@ -430,6 +440,22 @@ check("opening reapplies menu colors after Volt installs fallback highlights", f
   )
   runtime.close()
   package.loaded.menu.open = upstream
+end)
+
+check("menu items take their names from the mapping descriptions", function()
+  orbit.setup()
+  vim.api.nvim_set_current_win(source)
+  vim.keymap.set(
+    "n",
+    "<leader>ca",
+    function() end,
+    { buffer = buffer, desc = "Synthetic code action" }
+  )
+  open()
+  local action = find_key(find(entries, "Code").items, "<leader>ca")
+  runtime.close()
+  vim.keymap.del("n", "<leader>ca", { buffer = buffer })
+  assert(vim.endswith(action.name, "  Synthetic code action"), action.name)
 end)
 
 check("menu items show the which-key icon of the key they press", function()
