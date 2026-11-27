@@ -167,9 +167,13 @@ Run the checks with [just](https://github.com/casey/just) on Linux or Windows:
 
 | Recipe | Checks |
 | --- | --- |
+| `just format` | Format Lua files with StyLua. |
+| `just check-format` | Check Lua formatting without writing files. |
 | `just test` | Offline Lua suites and the startup smoke test. |
 | `just live` | Real plugins and tools. These suites need network and the tools that CI installs. |
 | `just schema` | Generated schema, schema contracts and saved settings. |
+
+Install StyLua 2.6.0 for the formatting recipes.
 
 The `dev` module installs [telemetry.lua](https://github.com/Orbit-Lua/telemetry.lua) through Lazy. When its checkout exists, the recipes report through it.
 

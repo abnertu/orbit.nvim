@@ -9,6 +9,10 @@ default:
 format:
     stylua --verify . .luacheckrc
 
+# Check Lua formatting without writing files.
+check-format:
+    stylua --check . .luacheckrc
+
 # Lint Lua files with the project Luacheck configuration.
 lint:
     luacheck . .luacheckrc
