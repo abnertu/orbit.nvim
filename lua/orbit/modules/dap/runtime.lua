@@ -88,18 +88,42 @@ function M.adapter_status(dap, name)
   return label, "DiagnosticOk"
 end
 
+-- Fallback sign colors for schemes without Orbit highlights. The theme owner
+-- replaces them; `default` links never override a scheme's own definition.
+local sign_links = {
+  DapBreakpointColor = "DiagnosticError",
+  DapBreakpointCondition = "DiagnosticWarn",
+  DapBreakpointRejected = "Comment",
+  DapLogPoint = "DiagnosticInfo",
+  DapStopped = "DiagnosticOk",
+  DapStoppedLine = "Visual",
+}
+
+local function link_sign_colors()
+  for name, target in pairs(sign_links) do
+    vim.api.nvim_set_hl(0, name, { link = target, default = true })
+  end
+end
+
 function M.setup(dap, definitions)
   if initialized then
     return
   end
 
+  link_sign_colors()
+  vim.api.nvim_create_autocmd("ColorScheme", {
+    group = vim.api.nvim_create_augroup("OrbitDapSigns", { clear = true }),
+    callback = link_sign_colors,
+    desc = "Restore fallback DAP sign colors after a colorscheme change",
+  })
+
   -- The DAP owner registers signs; the theme owner supplies their colors.
   for name, spec in pairs({
-    DapStopped = { text = "󰁕 ", texthl = "DiagnosticWarn", linehl = "DiagnosticVirtualTextWarn" },
+    DapStopped = { text = "󰁕 ", texthl = "DapStopped", linehl = "DapStoppedLine" },
     DapBreakpoint = { text = "●", texthl = "DapBreakpointColor" },
-    DapBreakpointCondition = { text = " " },
-    DapBreakpointRejected = { text = " ", texthl = "DiagnosticError" },
-    DapLogPoint = { text = ".>" },
+    DapBreakpointCondition = { text = " ", texthl = "DapBreakpointCondition" },
+    DapBreakpointRejected = { text = " ", texthl = "DapBreakpointRejected" },
+    DapLogPoint = { text = ".>", texthl = "DapLogPoint" },
   }) do
     vim.fn.sign_define(name, spec)
   end

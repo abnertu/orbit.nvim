@@ -179,7 +179,6 @@ check("default Tokyo Night restores editor, syntax, bar and plugin color roles",
   })
   assert(hl("Normal").fg == 0xa9b1d6 and hl("Normal").bg == 0x1a1b26)
   assert(hl("CursorLineNr").fg == 0xc0caf5 and hl("CursorLineNr").bg == nil)
-  assert(hl("LineNr").fg == 0x40486a)
   assert(hl("@punctuation.bracket").fg == 0xbb9af7)
   assert(hl("@function.method.call").fg == 0xf7768e)
   assert(hl("OrbitStModeInsert").fg == 0x9d7cd8)

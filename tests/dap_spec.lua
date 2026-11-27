@@ -140,11 +140,11 @@ check("Hangar enables only selected adapters and Python configurations", functio
   assert(text == "registered 2 cfg" and hl == "DiagnosticOk")
 end)
 
-check("debugger signs retain Orbit icons and diagnostic highlights", function()
+check("debugger signs retain Orbit icons and their own highlights", function()
   local stopped = vim.fn.sign_getdefined("DapStopped")[1]
   local breakpoint = vim.fn.sign_getdefined("DapBreakpoint")[1]
-  assert(stopped and stopped.text == "󰁕 " and stopped.texthl == "DiagnosticWarn")
-  assert(stopped.linehl == "DiagnosticVirtualTextWarn")
+  assert(stopped and stopped.text == "󰁕 " and stopped.texthl == "DapStopped")
+  assert(stopped.linehl == "DapStoppedLine")
   assert(
     breakpoint
       and breakpoint.text:find("●", 1, true)

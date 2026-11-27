@@ -48,7 +48,7 @@ function M.groups(c)
     IblScopeChar = { fg = c.purple },
     NvimTreeOpenedFolderName = { fg = c.green, bold = true },
     TreesitterContext = { link = "CursorLine" },
-    LspInlayHint = { fg = 0x808080, bg = c.one_bg, italic = true },
+    LspInlayHint = { fg = mix(c.white, c.one_bg, 50), bg = c.one_bg, italic = true },
     DevIconDefault = { fg = c.white },
     MiniIconsGrey = { link = "DevIconDefault" },
     NormalFloat = { bg = c.black },
@@ -56,12 +56,14 @@ function M.groups(c)
     FloatTitle = { fg = c.blue, bg = c.black },
     active_context = { fg = c.blue },
     CmpGhostText = { link = "Comment", default = true },
+    -- Each DAP sign state has its own color: set, conditional, rejected, log and stopped.
     DapBreakpointColor = { fg = c.red },
     DapStopped = { fg = c.green },
-    DapBreakpoint = { fg = c.green },
-    DapBreakpointCondition = { fg = c.green },
-    DapBreakpointRejected = { fg = c.green },
-    DapLogPoint = { fg = c.green },
+    DapStoppedLine = { bg = mix(c.green, c.black, 85) },
+    DapBreakpoint = { fg = c.red },
+    DapBreakpointCondition = { fg = c.yellow },
+    DapBreakpointRejected = { fg = c.light_grey },
+    DapLogPoint = { fg = c.blue },
     Underlined = { sp = 0x565f89, underline = true, undercurl = false },
     HangarCategoryActive = { fg = c.black, bg = c.green },
     HangarCategoryInactive = { fg = c.light_grey, bg = c.one_bg },
@@ -113,6 +115,18 @@ function M.apply_highlights(refresh)
     groups["@function.method.call"] = { fg = active_palette.red }
     groups["@function.call"] = { fg = active_palette.blue }
     groups["@variable.parameter"] = { fg = active_palette.orange }
+    -- Readability tones from the Tokyo Night family. Palette fields stay
+    -- unchanged because bars and plugin groups share them.
+    local comment, gutter, separator = 0x737aa2, 0x5a6389, 0x3f4566
+    groups.Comment = { fg = comment, italic = true }
+    groups["@comment"] = { fg = comment, italic = true }
+    groups.CommentFg = { fg = comment }
+    groups.LineNr = { fg = gutter }
+    groups.WinSeparator = { fg = separator }
+    groups.NvimTreeWinSeparator = { link = "WinSeparator" }
+    groups.Visual = { bg = 0x2d3b62 }
+    groups.Folded = { fg = comment, bg = active_palette.black2 }
+    groups.HangarCategoryInactive = { fg = 0x7880ab, bg = active_palette.one_bg }
   end
 
   for name, spec in pairs(groups) do
