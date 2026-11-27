@@ -39,6 +39,7 @@ M.lsp = {
     ft = { "typescript", "typescriptreact", "javascript", "javascriptreact", "jsx" },
     note = "uses tsserver from the typescript-language-server package",
   },
+  nil_ls = { mason = "nil", ft = { "nix" } },
 }
 
 -- DAP: adapter type name (as used in dap.adapters) -> { mason?, ft, note? }

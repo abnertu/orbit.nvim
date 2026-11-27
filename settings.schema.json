@@ -969,6 +969,11 @@
                   "default": true,
                   "description": "Enable YAML language server.",
                   "type": "boolean"
+                },
+                "nil_ls": {
+                  "default": true,
+                  "description": "Enable Nix language server.",
+                  "type": "boolean"
                 }
               },
               "type": "object",

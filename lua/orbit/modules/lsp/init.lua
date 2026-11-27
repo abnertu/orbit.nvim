@@ -20,6 +20,7 @@ local accepted
 ---@field ruff? boolean @default(true) # Enable Ruff Python language server.
 ---@field tombi? boolean @default(true) # Enable TOML language server.
 ---@field yamlls? boolean @default(true) # Enable YAML language server.
+---@field nil_ls? boolean @default(true) # Enable Nix language server.
 
 ---@class Orbit.LspDiagnostics # Shared diagnostics presentation.
 ---@field underline? boolean @default(true) # Underline diagnostics.
