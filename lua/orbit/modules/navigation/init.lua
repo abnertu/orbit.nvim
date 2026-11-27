@@ -157,7 +157,7 @@ function M.spec()
         { "<C-Right>", "<cmd>NvimTreeResize +5<CR>", desc = "Widen file tree" },
         { "<C-Left>", "<cmd>NvimTreeResize -5<CR>", desc = "Shrink file tree" },
         {
-          "<leader>fC",
+          "<leader>fn",
           function()
             require("nvim-tree.api").fs.create()
           end,

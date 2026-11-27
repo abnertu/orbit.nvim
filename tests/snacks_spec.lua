@@ -35,7 +35,7 @@ check("picker and UI defaults are configured", function()
   assert(opts.statuscolumn.left[1] == "mark" and opts.statuscolumn.refresh == 50)
   assert(opts.notifier.timeout == 3000 and opts.bigfile.enabled)
   assert(#spec[1].keys >= 30)
-  for _, lhs in ipairs({ "<leader>ff", "<leader>sg", "<leader>bd", "<leader>gg" }) do
+  for _, lhs in ipairs({ "<leader>ff", "<leader>sg", "<leader>gg" }) do
     assert(type(key(spec[1].keys, lhs)[2]) == "function")
   end
 
@@ -62,9 +62,9 @@ check("picker and buffer commands resolve only at the Lazy callback boundary", f
   local keys = feature.spec()[1].keys
   key(keys, "<leader>ff")[2]()
   key(keys, "<leader>sg")[2]()
-  key(keys, "<leader>bd")[2]()
-  vim.fn.maparg(" x", "n", false, true).callback()
-  assert(vim.deep_equal(calls, { "files", "grep", "bufdelete", "bufdelete" }))
+  -- The keymaps owner's close key delegates to Snacks while Snacks is active.
+  vim.fn.maparg(" bd", "n", false, true).callback()
+  assert(vim.deep_equal(calls, { "files", "grep", "bufdelete" }))
   package.loaded.snacks, package.preload.snacks = nil, nil
 end)
 

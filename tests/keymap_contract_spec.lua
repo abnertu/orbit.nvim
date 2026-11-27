@@ -79,10 +79,32 @@ local baseline = global_maps()
 ---@field source string
 ---@field global boolean
 
+---@type string?
+local hangar_lhs
+
+-- Run Hangar's Lazy config with a stand-in plugin, so its real key mapping
+-- joins the inventory. A fresh owner models a fresh startup per inventory.
+local function start_hangar()
+  if hangar_lhs then
+    pcall(vim.keymap.del, "n", hangar_lhs)
+    hangar_lhs = nil
+  end
+  pcall(vim.api.nvim_del_user_command, "Hangar")
+  package.loaded["orbit.modules.mason.hangar"] = nil
+  package.loaded.hangar = { setup = function() end, open = function() end }
+  for _, spec in ipairs(require("orbit.modules.mason").spec()) do
+    if spec[1] == "Orbit-Lua/hangar.nvim" then
+      spec.config()
+      hangar_lhs = physical(assert(orbit.get_config()).modules.mason.hangar.key)
+    end
+  end
+end
+
 ---@param opts? table
 ---@return {keys: Orbit.ContractKey[], groups: {lhs: string, name: string}[]}
 local function inventory(opts)
   orbit.setup(opts)
+  start_hangar()
   local keys = {}
   local function add(mode, lhs, desc, source, global)
     for _, item in ipairs(expand_modes(mode)) do
@@ -126,11 +148,6 @@ local function inventory(opts)
     end
   end
 
-  local config = assert(orbit.get_config())
-  local hangar = config.modules.mason.hangar
-  if hangar.enabled then
-    add("n", hangar.key, "Open Hangar", "mason hangar", true)
-  end
   return { keys = keys, groups = groups }
 end
 
@@ -207,5 +224,46 @@ check("no global mapping is a strict prefix of another in the same mode", functi
   table.sort(failures)
   assert(#failures == 0, "prefix conflicts:\n" .. table.concat(failures, "\n"))
 end)
+
+---@param items table[]
+---@param found? string[]
+---@return string[]
+local function menu_leader_keys(items, found)
+  found = found or {}
+  for _, item in ipairs(items) do
+    if type(item.rtxt) == "string" and item.rtxt:lower():find("^<leader>") then
+      found[#found + 1] = item.rtxt
+    end
+    menu_leader_keys(item.items or {}, found)
+  end
+  return found
+end
+
+for _, case in ipairs({
+  { name = "default keys" },
+  {
+    name = "custom keys",
+    opts = {
+      modules = { formatter = { key = "<leader>cF" }, mason = { hangar = { key = "<leader>cM" } } },
+    },
+  },
+}) do
+  check("context menu leader items name declared mappings with " .. case.name, function()
+    local declared = {}
+    for _, key in ipairs(inventory(case.opts).keys) do
+      if key.global and key.mode == "n" then
+        declared[table.concat(tokens(key.lhs))] = true
+      end
+    end
+    local source = { win = vim.api.nvim_get_current_win(), buf = vim.api.nvim_get_current_buf() }
+    local failures = {}
+    for _, lhs in ipairs(menu_leader_keys(require("orbit.modules.menu.items").general(source))) do
+      if not declared[table.concat(tokens(physical(lhs)))] then
+        failures[#failures + 1] = lhs
+      end
+    end
+    assert(#failures == 0, "menu items send unmapped keys:\n" .. table.concat(failures, "\n"))
+  end)
+end
 
 print(string.format("%d key layout contract tests passed.", passed))

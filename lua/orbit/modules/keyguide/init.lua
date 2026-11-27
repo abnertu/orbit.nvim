@@ -16,8 +16,9 @@ local groups = {
   { "<leader>g", group = "git" },
   { "<leader>m", group = "markdown" },
   { "<leader>s", group = "search" },
-  { "<leader>t", group = "trouble/diagnostic" },
+  { "<leader>t", group = "terminal" },
   { "<leader>u", group = "ui" },
+  { "<leader>x", group = "diagnostics" },
 }
 
 ---@return Orbit.KeyguideOptions?

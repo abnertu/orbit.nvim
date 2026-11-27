@@ -22,7 +22,7 @@ check("formatter mapping and filetypes are configured", function()
   local item = formatter.spec()[1]
   assert(item[1] == "stevearc/conform.nvim")
   assert(vim.deep_equal(item.event, { "BufWritePost", "BufReadPost", "InsertLeave" }))
-  assert(item.keys[1][1] == "<leader>fm")
+  assert(item.keys[1][1] == "<leader>cf")
   assert(vim.deep_equal(item.keys[1].mode, { "n", "x" }))
   assert(item.opts.default_format_opts.timeout_ms == 5000)
   assert(item.opts.default_format_opts.lsp_format == "fallback")

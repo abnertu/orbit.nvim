@@ -16,14 +16,14 @@ local function mapping(lhs)
 end
 
 vim.keymap.set("n", " bD", "<cmd>echo 'original others'<cr>")
-vim.keymap.set("n", " x", "<cmd>echo 'original close'<cr>")
+vim.keymap.set("n", " bd", "<cmd>echo 'original close'<cr>")
 vim.keymap.set("n", ",bD", "<cmd>echo 'comma others'<cr>")
-vim.keymap.set("n", ",x", "<cmd>echo 'comma close'<cr>")
+vim.keymap.set("n", ",bd", "<cmd>echo 'comma close'<cr>")
 local original = {
   other = mapping(" bD").rhs,
-  close = mapping(" x").rhs,
+  close = mapping(" bd").rhs,
   comma_other = mapping(",bD").rhs,
-  comma_close = mapping(",x").rhs,
+  comma_close = mapping(",bd").rhs,
 }
 
 local previous = vim.api.nvim_get_current_buf()
@@ -41,7 +41,7 @@ check("setup does not import buffer actions or delete buffers", function()
   assert(package.loaded["orbit.modules.keymaps.buffer_actions"] == nil)
   assert(vim.api.nvim_buf_is_valid(scratch))
   assert(type(mapping(" bD").callback) == "function")
-  assert(type(mapping(" x").callback) == "function")
+  assert(type(mapping(" bd").callback) == "function")
   vim.api.nvim_buf_delete(scratch, { force = true })
 end)
 
@@ -93,12 +93,12 @@ check("current close refuses unsaved content then safely deletes it", function()
   vim.api.nvim_set_current_buf(current)
   vim.api.nvim_buf_set_lines(current, 0, -1, false, { "unsaved" })
   local ok, err = pcall(function()
-    mapping(" x").callback()
+    mapping(" bd").callback()
   end)
   assert(not ok and tostring(err):find("unsaved", 1, true))
   assert(vim.api.nvim_buf_is_valid(current))
   vim.bo[current].modified = false
-  mapping(" x").callback()
+  mapping(" bd").callback()
   assert(not vim.api.nvim_buf_is_valid(current))
 end)
 
@@ -110,7 +110,7 @@ check("closing a displayed buffer preserves every split and its replacement", fu
   local origin = vim.api.nvim_get_current_win()
   vim.cmd.vsplit()
   local split = vim.api.nvim_get_current_win()
-  mapping(" x").callback()
+  mapping(" bd").callback()
   assert(
     vim.api.nvim_win_is_valid(origin) and vim.api.nvim_win_is_valid(split),
     "close removed a split"
@@ -127,7 +127,7 @@ check("special buffers cannot be closed through the normal-file action", functio
   vim.bo[special].buftype = "nofile"
   vim.api.nvim_set_current_buf(special)
   local ok, err = pcall(function()
-    mapping(" x").callback()
+    mapping(" bd").callback()
   end)
   assert(not ok and tostring(err):find("special", 1, true))
   assert(vim.api.nvim_buf_is_valid(special))
@@ -138,16 +138,16 @@ end)
 check("leader changes restore user keys in both physical namespaces", function()
   orbit.setup({ modules = { keymaps = { leader = "," } } })
   assert(mapping(" bD").rhs == original.other)
-  assert(mapping(" x").rhs == original.close)
+  assert(mapping(" bd").rhs == original.close)
   assert(type(mapping(",bD").callback) == "function")
-  assert(type(mapping(",x").callback) == "function")
+  assert(type(mapping(",bd").callback) == "function")
 end)
 
 check("collision and downstream rollback leave mappings unchanged", function()
   local accepted = orbit.get_config()
   local ok, err = pcall(orbit.setup, {
     modules = {
-      keymaps = { leader = ",", save = "<leader>x" },
+      keymaps = { leader = ",", save = "<leader>bd" },
     },
   })
   assert(not ok and tostring(err):find("duplicate leader mapping", 1, true))
@@ -166,15 +166,15 @@ check("collision and downstream rollback leave mappings unchanged", function()
   assert(not ok and tostring(err):find("injected buffer actions failure", 1, true))
   assert(vim.g.mapleader == ",")
   assert(mapping(" bD").rhs == original.other)
-  assert(type(mapping(",x").callback) == "function")
+  assert(type(mapping(",bd").callback) == "function")
 end)
 
 check("disable restores all original buffer shortcut bindings", function()
   orbit.setup({ modules = { keymaps = { enabled = false } } })
   assert(mapping(" bD").rhs == original.other)
-  assert(mapping(" x").rhs == original.close)
+  assert(mapping(" bd").rhs == original.close)
   assert(mapping(",bD").rhs == original.comma_other)
-  assert(mapping(",x").rhs == original.comma_close)
+  assert(mapping(",bd").rhs == original.comma_close)
 end)
 
 vim.api.nvim_set_current_buf(previous)

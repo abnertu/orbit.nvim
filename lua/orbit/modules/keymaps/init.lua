@@ -38,7 +38,7 @@ local definitions = {
     desc = "Close other unmodified buffers",
   },
   {
-    lhs = "<leader>x",
+    lhs = "<leader>bd",
     mode = "n",
     rhs = function()
       require("orbit.modules.keymaps.buffer_actions").close_current()
@@ -46,7 +46,31 @@ local definitions = {
     desc = "Close buffer",
   },
   {
-    lhs = "<leader>h",
+    lhs = "<leader>ca",
+    mode = "n",
+    rhs = function()
+      vim.lsp.buf.code_action()
+    end,
+    desc = "Code action",
+  },
+  {
+    lhs = "<leader>ca",
+    mode = "x",
+    rhs = function()
+      vim.lsp.buf.code_action()
+    end,
+    desc = "Code action",
+  },
+  {
+    lhs = "<leader>cr",
+    mode = "n",
+    rhs = function()
+      vim.lsp.buf.rename()
+    end,
+    desc = "Rename symbol",
+  },
+  {
+    lhs = "<leader>th",
     mode = "n",
     rhs = function()
       require("orbit.modules.terminal").open("sp")
@@ -54,7 +78,7 @@ local definitions = {
     desc = "New horizontal terminal",
   },
   {
-    lhs = "<leader>v",
+    lhs = "<leader>tv",
     mode = "n",
     rhs = function()
       require("orbit.modules.terminal").open("vsp")
@@ -118,7 +142,7 @@ local definitions = {
     desc = "Change directory to project root",
   },
   {
-    lhs = "<leader>tf",
+    lhs = "<leader>cd",
     mode = "n",
     rhs = function()
       vim.diagnostic.open_float()

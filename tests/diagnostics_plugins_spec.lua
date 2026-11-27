@@ -22,7 +22,7 @@ check("commands, keys, preview and TODO glyph are configured", function()
   assert(#items == 2)
   assert(items[1][1] == "folke/trouble.nvim" and items[1].cmd == "Trouble")
   assert(#items[1].keys == 6)
-  assert(items[1].keys[4][1] == "<leader>cL")
+  assert(items[1].keys[4][1] == "<leader>cl")
   local p = items[1].opts.modes.diagnostic_preview_float.preview
   assert(p.border == "rounded" and p.size.width == 0.3 and p.zindex == 200)
   assert(items[2][1] == "folke/todo-comments.nvim")

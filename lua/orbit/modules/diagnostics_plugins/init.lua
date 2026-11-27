@@ -86,12 +86,12 @@ function M.spec()
       },
       keys = {
         {
-          "<leader>td",
+          "<leader>xx",
           "<cmd>Trouble diagnostic_preview_float toggle win.position=bottom<cr>",
           desc = "Diagnostics (Trouble)",
         },
         {
-          "<leader>tD",
+          "<leader>xX",
           "<cmd>Trouble diagnostic_preview_float toggle filter.buf=0 win.position=bottom<cr>",
           desc = "Buffer diagnostics (Trouble)",
         },
@@ -100,14 +100,14 @@ function M.spec()
           "<cmd>Trouble symbols toggle focus=false win.position=right<cr>",
           desc = "Symbols (Trouble)",
         },
-        { "<leader>cL", M.open_lsp_references, desc = "LSP references (Trouble)" },
+        { "<leader>cl", M.open_lsp_references, desc = "LSP references (Trouble)" },
         {
-          "<leader>tL",
+          "<leader>xl",
           "<cmd>Trouble loclist toggle win.position=bottom<cr>",
           desc = "Location list (Trouble)",
         },
         {
-          "<leader>tQ",
+          "<leader>xq",
           "<cmd>Trouble qflist toggle win.position=bottom<cr>",
           desc = "Quickfix list (Trouble)",
         },

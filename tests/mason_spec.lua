@@ -112,7 +112,7 @@ check("Hangar setup passes the registry, state path and border only", function()
   assert(config.border == "rounded")
   vim.cmd("Hangar")
   assert(opened == 1)
-  assert(vim.fn.maparg("<leader>us", "n"):lower():find("hangar", 1, true))
+  assert(vim.fn.maparg("<leader>cm", "n"):lower():find("hangar", 1, true))
 end)
 
 check("repeated Hangar setup never duplicates state or commands", function()

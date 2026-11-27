@@ -290,7 +290,7 @@
               "x-orbit-restart": true
             },
             "manager_key": {
-              "default": "<leader>ud",
+              "default": "<leader>cn",
               "description": "Open the .NET manager.",
               "minLength": 1,
               "type": "string",
@@ -558,7 +558,7 @@
               "x-orbit-restart": true
             },
             "key": {
-              "default": "<leader>fm",
+              "default": "<leader>cf",
               "description": "Manual format mapping.",
               "minLength": 1,
               "type": "string",
@@ -1116,7 +1116,7 @@
                   "x-orbit-restart": true
                 },
                 "key": {
-                  "default": "<leader>us",
+                  "default": "<leader>cm",
                   "description": "Mapping for the Hangar UI.",
                   "minLength": 1,
                   "type": "string",

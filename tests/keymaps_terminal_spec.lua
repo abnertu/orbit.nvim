@@ -17,8 +17,8 @@ local function map(mode, lhs)
 end
 
 local user_keys = {
-  { "n", " h" },
-  { "n", " v" },
+  { "n", " th" },
+  { "n", " tv" },
   { "n", "<M-h>" },
   { "n", "<M-v>" },
   { "n", "<M-i>" },
@@ -79,7 +79,7 @@ check("split terminals open below and right regardless of editor split preferenc
           assert(vim.o.splitbelow == preference and vim.o.splitright == preference)
         end
 
-        map("n", " " .. direction.key).callback()
+        map("n", " t" .. direction.key).callback()
         assert_position()
         local buffer = vim.api.nvim_get_current_buf()
         vim.api.nvim_win_close(0, true)
@@ -106,7 +106,7 @@ check("horizontal terminal creates a split with window-local options", function(
   local origin = vim.api.nvim_get_current_win()
   local before = #vim.api.nvim_tabpage_list_wins(0)
   local before_spawns, before_inserts = spawns, inserts
-  map("n", " h").callback()
+  map("n", " th").callback()
   local win = vim.api.nvim_get_current_win()
   local buffer = vim.api.nvim_get_current_buf()
   assert(win ~= origin)
@@ -132,7 +132,7 @@ check("terminal display failure restores the original window and buffer state", 
     error("injected terminal display failure")
   end
   local ok, err = pcall(function()
-    map("n", " v").callback()
+    map("n", " tv").callback()
   end)
   vim.api.nvim_win_set_buf = set_buf
   assert(not ok and tostring(err):find("injected terminal display failure", 1, true))
@@ -323,7 +323,7 @@ check("an actual Neovim subprocess starts in a terminal buffer", function()
   local original_shell = vim.o.shell
   vim.o.shell = '"' .. vim.v.progpath .. '" --version'
   local ok, err = xpcall(function()
-    map("n", " v").callback()
+    map("n", " tv").callback()
     local win = vim.api.nvim_get_current_win()
     local buffer = vim.api.nvim_get_current_buf()
     assert(vim.bo[buffer].buftype == "terminal")

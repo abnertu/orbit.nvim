@@ -4,7 +4,7 @@ local accepted
 
 ---@class Orbit.DotnetOptions # dotnet-cli and Comet .NET project commands.
 ---@field enabled? boolean @default(true) @restart(true) # Include the dotnet-cli plugin spec.
----@field manager_key? string @default("<leader>ud") @minLength(1) @restart(true) # Open the .NET manager.
+---@field manager_key? string @default("<leader>cn") @minLength(1) @restart(true) # Open the .NET manager.
 
 ---@return Orbit.DotnetOptions?
 function M.capture()

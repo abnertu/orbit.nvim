@@ -16,13 +16,6 @@ return {
 
   -- find
   {
-    "<leader>bd",
-    function()
-      require("orbit.modules.keymaps.buffer_actions").close_current()
-    end,
-    desc = "Close buffer",
-  },
-  {
     "<leader>bb",
     function()
       require("snacks").picker.buffers()
@@ -184,20 +177,6 @@ return {
     desc = "Commands",
   },
   {
-    "<leader>sd",
-    function()
-      require("snacks").picker.diagnostics()
-    end,
-    desc = "Diagnostics",
-  },
-  {
-    "<leader>sD",
-    function()
-      require("snacks").picker.diagnostics_buffer()
-    end,
-    desc = "Buffer diagnostics",
-  },
-  {
     "<leader>sh",
     function()
       require("snacks").picker.highlights()
@@ -233,13 +212,6 @@ return {
     desc = "Keymaps",
   },
   {
-    "<leader>sl",
-    function()
-      require("snacks").picker.loclist()
-    end,
-    desc = "Location list",
-  },
-  {
     "<leader>s'",
     function()
       require("snacks").picker.marks()
@@ -259,13 +231,6 @@ return {
       require("snacks").picker.lazy()
     end,
     desc = "Plugin specs",
-  },
-  {
-    "<leader>sq",
-    function()
-      require("snacks").picker.qflist()
-    end,
-    desc = "Quickfix list",
   },
   {
     "<leader>sR",

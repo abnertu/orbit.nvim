@@ -26,7 +26,7 @@ check("default spec declares every .NET entry point without loading it", functio
     "DotnetAttach",
   }))
   assert(spec.ft == "cs")
-  assert(spec.keys[1][1] == "<leader>ud" and spec.keys[1][2] == "<cmd>DotnetManager<CR>")
+  assert(spec.keys[1][1] == "<leader>cn" and spec.keys[1][2] == "<cmd>DotnetManager<CR>")
   assert(package.loaded["dotnet-cli"] == nil)
 end)
 

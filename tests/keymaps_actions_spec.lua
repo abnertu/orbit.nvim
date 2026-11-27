@@ -36,7 +36,7 @@ local prior_semicolon = mapping(";bn").rhs
 
 check("default leader actions replace fixed physical slots", function()
   orbit.setup()
-  for _, lhs in ipairs({ " bn", " fd", " tf" }) do
+  for _, lhs in ipairs({ " bn", " fd", " cd" }) do
     assert(type(mapping(lhs).callback) == "function", "missing " .. lhs)
   end
 
@@ -61,7 +61,7 @@ check("diagnostics shortcut defers the floating diagnostic callback", function()
     called = called + 1
   end
   local ok, err = xpcall(function()
-    mapping(" tf").callback()
+    mapping(" cd").callback()
   end, debug.traceback)
   vim.diagnostic.open_float = original
   assert(ok, err)
@@ -116,7 +116,7 @@ check("leader changes release physical keys and retain user mappings", function(
   assert(mapping(" bn").rhs == prior_space)
   assert(type(mapping(",bn").callback) == "function")
   assert(type(mapping(",fd").callback) == "function")
-  assert(type(mapping(",tf").callback) == "function")
+  assert(type(mapping(",cd").callback) == "function")
   assert(mapping(",w").rhs:lower():find("write", 1, true))
 end)
 
@@ -159,7 +159,7 @@ check("disable restores third-party mappings for both former leaders", function(
   assert(mapping(",bn").rhs == prior_comma)
   assert(mapping(";bn").rhs == prior_semicolon)
   assert(vim.fn.maparg(",fd", "n") == "")
-  assert(vim.fn.maparg(",tf", "n") == "")
+  assert(vim.fn.maparg(",cd", "n") == "")
 end)
 
 print(string.format("%d leader action tests passed.", passed))

@@ -183,7 +183,7 @@ check("configured shortcuts and current leaders dispatch after disposal", functi
     return #sent == 2
   end, 10))
   vim.api.nvim_feedkeys = feedkeys
-  assert(sent[2] == ",fm")
+  assert(sent[2] == ",cf")
 end)
 
 check("queued shortcuts execute in the clicked source after another window gains focus", function()
