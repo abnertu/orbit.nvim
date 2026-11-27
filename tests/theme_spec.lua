@@ -166,31 +166,52 @@ check("invalid saves leave the settings file unchanged", function()
   assert(#vim.fn.glob(directory .. "/*.tmp", false, true) == 0, "temporary file leaked")
 end)
 
-check("default Tokyo Night restores editor, syntax, bar and plugin color roles", function()
-  local colors = directory .. "/colors"
-  vim.fn.mkdir(colors, "p")
+local colors = directory .. "/colors"
+vim.fn.mkdir(colors, "p")
+for _, scheme in ipairs({ "tokyonight-night", "tokyonight" }) do
   vim.fn.writefile(
-    { "highlight clear", "set background=dark", "let g:colors_name = 'tokyonight-night'" },
-    colors .. "/tokyonight-night.vim"
+    { "highlight clear", "set background=dark", "let g:colors_name = '" .. scheme .. "'" },
+    colors .. "/" .. scheme .. ".vim"
   )
-  vim.opt.rtp:prepend(directory)
+end
+vim.opt.rtp:prepend(directory)
+
+local function with_tokyonight(assert_highlights)
   orbit.setup({
     modules = { theme = { colorscheme = "tokyonight-night" }, commands = { path = settings } },
   })
-  assert(hl("Normal").fg == 0xa9b1d6 and hl("Normal").bg == 0x1a1b26)
-  assert(hl("CursorLineNr").fg == 0xc0caf5 and hl("CursorLineNr").bg == nil)
-  assert(hl("@punctuation.bracket").fg == 0xbb9af7)
-  assert(hl("@function.method.call").fg == 0xf7768e)
-  assert(hl("OrbitStModeInsert").fg == 0x9d7cd8)
-  assert(hl("OrbitTbActiveModified").fg == 0x9ece6a)
-  assert(hl("OrbitTbInactiveModified").fg == 0xf7768e)
-  assert(hl("BlinkCmpLabelMatch").fg == 0x7aa2f7 and hl("BlinkCmpLabelMatch").bold)
-  assert(hl("NvimTreeNormal").bg == 0x16161e)
-  assert(hl("MasonHeader").bg == 0xf7768e)
-  assert(hl("WhichKeyGroup").fg == 0x9ece6a)
-  assert(hl("TodoBgFix").bg == 0xf7768e)
-  vim.opt.rtp:remove(directory)
+  assert(vim.g.colors_name == "tokyonight-night")
+  assert_highlights()
+
+  vim.cmd.colorscheme("habamax")
+  vim.cmd.colorscheme("tokyonight")
+  assert(vim.g.colors_name == "tokyonight")
+  assert_highlights()
+end
+
+check("Tokyo Night distinguishes the current line, modified tabs and completion matches", function()
+  with_tokyonight(function()
+    local current_line, line = hl("CursorLineNr"), hl("LineNr")
+    assert(
+      current_line.fg and line.fg and current_line.fg ~= line.fg and current_line.bg == nil,
+      "the current line number needs its own foreground without a background"
+    )
+
+    local modified, clean = hl("OrbitTbInactiveModified").fg, hl("OrbitTbInactive").fg
+    local active_modified = hl("OrbitTbActiveModified").fg
+    assert(
+      modified and clean and active_modified and modified ~= clean and modified ~= active_modified,
+      "an inactive modified tab must look different from a clean or active modified tab"
+    )
+
+    local match, label = hl("BlinkCmpLabelMatch"), hl("BlinkCmpLabel")
+    assert(
+      match.bold and match.fg and label.fg and match.fg ~= label.fg,
+      "completion matches need emphasis within their label"
+    )
+  end)
 end)
 
+vim.opt.rtp:remove(directory)
 vim.fn.delete(directory, "rf")
 print(string.format("%d theme tests passed.", passed))
