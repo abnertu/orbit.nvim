@@ -67,6 +67,33 @@ jobs:
         with:
           just-version: '1.51.0'
 
+      - name: Install StyLua
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = 'https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0'
+          if ($IsWindows) {
+            $asset = 'stylua-windows-x86_64.zip'
+            $expected = 'fd13b4014e3b779c244bbc03f2c282e357f15bc526de6a6fa5ecbc447538313c'
+          } else {
+            $asset = 'stylua-linux-x86_64.zip'
+            $expected = 'a485f72bbfa22e4642e77a84b5edc2611a5cab7477b34e2e709dd8f78e919895'
+          }
+          $archive = Join-Path $env:RUNNER_TEMP $asset
+          $binaryDirectory = Join-Path $env:RUNNER_TEMP 'stylua'
+          Invoke-WebRequest "$base/$asset" -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'StyLua archive checksum mismatch' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $binaryDirectory
+          if (-not $IsWindows) {
+            chmod +x (Join-Path $binaryDirectory 'stylua')
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot make StyLua executable' }
+          }
+          $binaryDirectory | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Check Lua formatting
+        run: |
+          just check-format
+          if ($LASTEXITCODE -ne 0) { throw 'Lua formatting check failed' }
+
       - name: Check the schema and saved settings
         run: |
           just schema

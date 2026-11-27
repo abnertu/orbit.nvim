@@ -192,7 +192,7 @@ Do not edit `settings.schema.json` by hand. Read [architecture](doc/architecture
 
 ## Continuous integration
 
-- `validate.yml` runs `just schema`, `just test` and `just live luadoc` on Linux and Windows.
+- `validate.yml` runs `just check-format`, `just schema`, `just test` and `just live luadoc` on Linux and Windows.
 - Validation runs on pushes, pull requests and a daily schedule on `main`.
 - Live suites check out each plugin at its `lazy-lock.json` commit.
 - `live-upstream.yml` installs pinned tools and runs `just live` on Linux.
