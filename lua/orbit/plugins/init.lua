@@ -14,7 +14,8 @@ for _, name in ipairs(manifest.order) do
     ---@type LazySpec
     local entries = module.spec()
     assert(vim.islist(entries), "invalid Lazy spec list from orbit module " .. name)
-    vim.list_extend(specs, entries)
+    -- Key icons are which-key metadata. Lazy passes unknown key fields to vim.keymap.set.
+    vim.list_extend(specs, require("orbit.modules.keyguide.icons").strip(entries))
   end
 end
 

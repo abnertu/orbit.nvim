@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 
 ---@alias Orbit.KeymapsBinding table<string, any>|false
@@ -20,7 +21,7 @@ local function expand_leader(lhs, leader)
 end
 
 local definitions = {
-  { name = "save", mode = "n", rhs = "<cmd>write<cr>", desc = "Save buffer" },
+  { name = "save", mode = "n", rhs = "<cmd>write<cr>", desc = "Save buffer", icon = glyphs.save },
   {
     lhs = "<leader>bn",
     mode = "n",
@@ -28,6 +29,7 @@ local definitions = {
       vim.cmd.enew()
     end,
     desc = "New buffer",
+    icon = glyphs.new_buffer,
   },
   {
     lhs = "<leader>bD",
@@ -36,6 +38,7 @@ local definitions = {
       require("orbit.modules.keymaps.buffer_actions").close_others()
     end,
     desc = "Close other unmodified buffers",
+    icon = glyphs.close_other_buffers,
   },
   {
     lhs = "<leader>bd",
@@ -44,6 +47,7 @@ local definitions = {
       require("orbit.modules.keymaps.buffer_actions").close_current()
     end,
     desc = "Close buffer",
+    icon = glyphs.close_buffer,
   },
   {
     lhs = "<leader>ca",
@@ -52,6 +56,7 @@ local definitions = {
       vim.lsp.buf.code_action()
     end,
     desc = "Code action",
+    icon = glyphs.code_action,
   },
   {
     lhs = "<leader>ca",
@@ -60,6 +65,7 @@ local definitions = {
       vim.lsp.buf.code_action()
     end,
     desc = "Code action",
+    icon = glyphs.code_action,
   },
   {
     lhs = "<leader>cr",
@@ -68,6 +74,7 @@ local definitions = {
       vim.lsp.buf.rename()
     end,
     desc = "Rename symbol",
+    icon = glyphs.rename,
   },
   {
     lhs = "<leader>th",
@@ -76,6 +83,7 @@ local definitions = {
       require("orbit.modules.terminal").open("sp")
     end,
     desc = "New horizontal terminal",
+    icon = glyphs.terminal_horizontal,
   },
   {
     lhs = "<leader>tv",
@@ -84,6 +92,7 @@ local definitions = {
       require("orbit.modules.terminal").open("vsp")
     end,
     desc = "New vertical terminal",
+    icon = glyphs.terminal_vertical,
   },
   {
     lhs = "<M-h>",
@@ -140,6 +149,7 @@ local definitions = {
       require("orbit.modules.keymaps.project").cd_to_root()
     end,
     desc = "Change directory to project root",
+    icon = glyphs.project_root,
   },
   {
     lhs = "<leader>cd",
@@ -148,6 +158,7 @@ local definitions = {
       vim.diagnostic.open_float()
     end,
     desc = "Line diagnostics",
+    icon = glyphs.line_diagnostics,
   },
   {
     lhs = "<leader>ut",
@@ -156,6 +167,7 @@ local definitions = {
       require("orbit.modules.keymaps.theme").select()
     end,
     desc = "Select colorscheme",
+    icon = glyphs.colorscheme,
   },
   {
     lhs = "<leader>ur",
@@ -164,6 +176,7 @@ local definitions = {
       require("orbit.modules.keymaps.theme").reload()
     end,
     desc = "Reload colorscheme",
+    icon = glyphs.reload,
   },
   {
     lhs = "<leader>fu",
@@ -172,6 +185,7 @@ local definitions = {
       require("orbit.modules.keymaps.conversion").dos_to_unix()
     end,
     desc = "Convert DOS line endings to Unix",
+    icon = glyphs.line_endings,
   },
   {
     lhs = "<leader>fi",
@@ -180,6 +194,7 @@ local definitions = {
       require("orbit.modules.keymaps.conversion").big5_to_utf8()
     end,
     desc = "Convert Big5 to UTF-8",
+    icon = glyphs.encoding,
   },
   {
     lhs = "<leader>uc",
@@ -196,14 +211,23 @@ local definitions = {
       vim.cmd[commands.name]()
     end,
     desc = "Open orbit.nvim settings",
+    icon = glyphs.settings,
   },
-  { lhs = "<leader>/", mode = "n", rhs = "gcc", remap = true, desc = "Toggle comment" },
+  {
+    lhs = "<leader>/",
+    mode = "n",
+    rhs = "gcc",
+    remap = true,
+    desc = "Toggle comment",
+    icon = glyphs.comment,
+  },
   {
     lhs = "<leader>/",
     mode = "v",
     rhs = "gc",
     remap = true,
     desc = "Toggle comment",
+    icon = glyphs.comment,
   },
 }
 
@@ -254,10 +278,22 @@ local function targets(opts)
       rhs = definition.rhs,
       desc = definition.desc,
       remap = definition.remap,
+      icon = definition.icon,
     }
   end
 
   return result
+end
+
+---Return which-key icons for the mappings of the accepted configuration.
+---@return Orbit.KeyguideIcon[]
+function M.keyguide()
+  local config = require("orbit").get_config()
+  local entries = {}
+  for _, target in ipairs(config and targets(config.modules.keymaps) or {}) do
+    entries[#entries + 1] = { target.lhs, mode = target.mode, icon = target.icon }
+  end
+  return entries
 end
 
 ---Capture the old physical mappings and the proposed targets in each mode.

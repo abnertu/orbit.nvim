@@ -31,7 +31,12 @@ check("configuration callback is the only external import boundary", function()
         calls = calls + 1
         assert(opts.preset == "helix")
         assert(opts.win.border == "rounded")
-        assert(vim.deep_equal(opts.spec, guide.spec()[1].opts.spec))
+        local declared = guide.spec()[1].opts.spec
+        for index, group in ipairs(declared) do
+          assert(vim.deep_equal(opts.spec[index], group))
+        end
+        -- Mapping icons from the owning modules follow the groups.
+        assert(#opts.spec > #declared)
       end,
     }
   end

@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 ---@type Orbit.FormatterOptions?
 local accepted
@@ -69,6 +70,7 @@ function M.spec()
             require("orbit.modules.formatter.runtime").format()
           end,
           desc = "Format",
+          icon = glyphs.format,
           mode = { "n", "x" },
         },
       },

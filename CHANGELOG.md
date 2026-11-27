@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Which-key displays leader group icons separately from key descriptions.
+- Each leader mapping has its own which-key icon. The icon is declared next to the mapping in its owning module.
 - A `dev` module that installs telemetry.lua `^0.1` through Lazy for the test runner. `:Lazy update` stays within 0.1 releases.
 - `<leader>ca` runs a code action and `<leader>cr` renames the symbol.
 - Debug keys: `<leader>dq` terminates the session, `<leader>dg` runs to the cursor and `<leader>dB` sets a conditional breakpoint. An empty condition sets no breakpoint.

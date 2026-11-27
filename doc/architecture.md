@@ -80,6 +80,9 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 - `corekeys` owns save, window navigation, buffer cycling and fixed editing keys. Escape is an expression mapping that does not load plugins.
 - Buffer-local LSP navigation follows client attachment and restores prior mappings after the last client detaches.
 - `keymaps` owns leader actions, conversions, comments and the theme picker. Terminal keys call the terminal owner.
+- A leader mapping declares its which-key icon with `icon = glyphs.<name>` next to its `desc`. `icons/glyphs.lua` names each Nerd Font glyph, and an unknown name raises an error.
+- `keyguide` collects icons from each module's Lazy `keys` and from `keyguide()`, which modules export for mappings set outside Lazy.
+- The Lazy import removes `icon` from `keys`, because `vim.keymap.set` rejects unknown fields. Call `spec()` through `orbit.plugins`, not directly from Lazy.
 - `terminal` owns shared shell options, window geometry and saved sessions. Setup and rollback preserve running sessions.
 - Buffer cleanup checks every candidate first and refuses modified buffers. It never runs `%bd|e#`.
 - Terminals open horizontal splits below and vertical splits right. They reuse live jobs and replace exited jobs.

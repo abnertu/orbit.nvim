@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 ---@type Orbit.NavigationOptions?
 local accepted
@@ -167,13 +168,19 @@ function M.spec()
       "nvim-tree/nvim-tree.lua",
       keys = {
         { "<C-n>", "<cmd>NvimTreeToggle<CR>", desc = "Toggle file tree" },
-        { "<leader>fe", "<cmd>NvimTreeFocus<CR>", desc = "Focus file tree" },
+        {
+          "<leader>fe",
+          "<cmd>NvimTreeFocus<CR>",
+          desc = "Focus file tree",
+          icon = glyphs.file_tree,
+        },
         {
           "<leader>fn",
           function()
             require("nvim-tree.api").fs.create()
           end,
           desc = "New file in tree",
+          icon = glyphs.new_file,
         },
       },
       opts = tree_options(c),
@@ -219,6 +226,7 @@ function M.spec()
             require("harpoon"):list():add()
           end,
           desc = "Add buffer to Harpoon",
+          icon = glyphs.harpoon_add,
         },
       },
       config = function()

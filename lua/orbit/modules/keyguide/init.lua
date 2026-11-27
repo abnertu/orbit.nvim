@@ -1,4 +1,5 @@
 -- Which-key owns discoverability, without importing the plugin at root setup.
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 ---@type Orbit.KeyguideOptions?
 local accepted
@@ -9,17 +10,17 @@ local accepted
 ---@field border? 'none'|'single'|'double'|'rounded'|'solid'|'shadow' @default("rounded") @restart(true) # Popup window border.
 
 local groups = {
-  { "<leader>b", group = "buffer", icon = "󰈔" },
-  { "<leader>c", group = "code", icon = "" },
-  { "<leader>d", group = "debug", icon = "󰃤" },
-  { "<leader>f", group = "file/find", icon = "󰉋" },
-  { "<leader>g", group = "git", icon = "" },
-  { "<leader>gh", group = "hunk", icon = "" },
-  { "<leader>m", group = "markdown", icon = "" },
-  { "<leader>s", group = "search", icon = "" },
-  { "<leader>t", group = "terminal", icon = "" },
-  { "<leader>u", group = "ui", icon = "󰙵" },
-  { "<leader>x", group = "diagnostics", icon = "󱖫" },
+  { "<leader>b", group = "buffer", icon = glyphs.buffer },
+  { "<leader>c", group = "code", icon = glyphs.code },
+  { "<leader>d", group = "debug", icon = glyphs.debug },
+  { "<leader>f", group = "file/find", icon = glyphs.files },
+  { "<leader>g", group = "git", icon = glyphs.git },
+  { "<leader>gh", group = "hunk", icon = glyphs.hunk },
+  { "<leader>m", group = "markdown", icon = glyphs.markdown },
+  { "<leader>s", group = "search", icon = glyphs.search },
+  { "<leader>t", group = "terminal", icon = glyphs.terminal },
+  { "<leader>u", group = "ui", icon = glyphs.ui },
+  { "<leader>x", group = "diagnostics", icon = glyphs.diagnostics },
 }
 
 ---@return Orbit.KeyguideOptions?
@@ -50,18 +51,23 @@ function M.spec()
       event = "VeryLazy",
       cmd = "WhichKey",
       keys = {
-        { "<leader>?", "<cmd>WhichKey<cr>", desc = "Show all keymaps" },
+        { "<leader>?", "<cmd>WhichKey<cr>", desc = "Show all keymaps", icon = glyphs.keymaps },
       },
       ---@type wk.Opts
       opts = {
         preset = opts.preset,
         win = { border = opts.border },
-        icons = { rules = { { pattern = "^find files$", icon = "󰈞" } } },
         spec = vim.deepcopy(groups),
       },
       ---@param _ LazyPlugin
       ---@param options wk.Opts
       config = function(_, options)
+        -- Collect at activation, after every module accepted its settings.
+        options = vim.tbl_extend("force", {}, options)
+        options.spec = vim.list_extend(
+          vim.deepcopy(options.spec),
+          require("orbit.modules.keyguide.icons").collect()
+        )
         require("which-key").setup(options)
       end,
     },

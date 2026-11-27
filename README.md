@@ -134,7 +134,7 @@ Add `"$schema": "<orbit.nvim>/settings.schema.json"` to the file for editor comp
 
 Orbit never replaces a user-defined command. Each module defines its keys in its LuaDoc settings. Disabling a module restores the mappings that it replaced. `<leader>?` lists all keys when the keyguide module is enabled.
 
-Which-key displays icons beside leader groups and key descriptions. Mapping descriptions use plain text.
+Which-key displays an icon beside each leader group and mapping, with one space before the text. Mapping descriptions use plain text.
 
 Leader keys group by purpose:
 

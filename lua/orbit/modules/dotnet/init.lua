@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 ---@type Orbit.DotnetOptions?
 local accepted
@@ -43,7 +44,7 @@ function M.spec()
         "DotnetAttach",
       },
       keys = {
-        { c.manager_key, "<cmd>DotnetManager<CR>", desc = ".NET manager" },
+        { c.manager_key, "<cmd>DotnetManager<CR>", desc = ".NET manager", icon = glyphs.dotnet },
       },
       ft = "cs",
       ---@type DotnetCliConfig|{}

@@ -34,6 +34,16 @@ function M.setup(opts)
   accepted = require("orbit.config").resolve_module("mason", opts)
 end
 
+---Return the which-key icon for the Hangar mapping, which Hangar sets when it loads.
+---@return Orbit.KeyguideIcon[]
+function M.keyguide()
+  local hangar = accepted and accepted.hangar
+  if not hangar or not hangar.enabled then
+    return {}
+  end
+  return { { hangar.key, mode = "n", icon = require("orbit.modules.icons.glyphs").tools } }
+end
+
 ---Add Mason's bin directory to PATH once, so servers resolve before Mason loads.
 ---@param mode 'skip'|'prepend'|'append'
 function M.add_bin_to_path(mode)

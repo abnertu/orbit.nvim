@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 return {
   {
     "<leader>uD",
@@ -5,6 +6,7 @@ return {
       require("snacks").dashboard()
     end,
     desc = "Dashboard",
+    icon = glyphs.dashboard,
   },
   {
     "<leader>un",
@@ -12,6 +14,7 @@ return {
       require("snacks").picker.notifications()
     end,
     desc = "Notification history",
+    icon = glyphs.notifications,
   },
 
   -- find
@@ -21,6 +24,7 @@ return {
       require("snacks").picker.buffers()
     end,
     desc = "Find buffers",
+    icon = glyphs.buffer_list,
   },
   {
     "<leader>fc",
@@ -28,6 +32,7 @@ return {
       require("snacks").picker.files({ cwd = vim.fn.stdpath("config") })
     end,
     desc = "Find config file",
+    icon = glyphs.config_file,
   },
   {
     "<leader>ff",
@@ -35,6 +40,7 @@ return {
       require("snacks").picker.files()
     end,
     desc = "Find files",
+    icon = glyphs.find_files,
   },
   {
     "<leader>fg",
@@ -42,6 +48,7 @@ return {
       require("snacks").picker.git_files()
     end,
     desc = "Find Git files",
+    icon = glyphs.git_files,
   },
   {
     "<leader>fp",
@@ -49,6 +56,7 @@ return {
       require("snacks").picker.projects()
     end,
     desc = "Projects",
+    icon = glyphs.projects,
   },
   {
     "<leader>fr",
@@ -56,6 +64,7 @@ return {
       require("snacks").picker.recent()
     end,
     desc = "Recent files",
+    icon = glyphs.history,
   },
 
   -- git
@@ -65,6 +74,7 @@ return {
       require("snacks").picker.git_branches()
     end,
     desc = "Git branches",
+    icon = glyphs.git_branch,
   },
   {
     "<leader>gl",
@@ -72,6 +82,7 @@ return {
       require("snacks").picker.git_log()
     end,
     desc = "Git log",
+    icon = glyphs.git_commit,
   },
   {
     "<leader>gL",
@@ -79,6 +90,7 @@ return {
       require("snacks").picker.git_log_line()
     end,
     desc = "Git log line",
+    icon = glyphs.git_line_log,
   },
   {
     "<leader>gs",
@@ -86,6 +98,7 @@ return {
       require("snacks").picker.git_status()
     end,
     desc = "Git status",
+    icon = glyphs.git_status,
   },
   {
     "<leader>gS",
@@ -93,6 +106,7 @@ return {
       require("snacks").picker.git_stash()
     end,
     desc = "Git stash",
+    icon = glyphs.git_stash,
   },
   {
     "<leader>gd",
@@ -100,6 +114,7 @@ return {
       require("snacks").picker.git_diff()
     end,
     desc = "Git diff (hunks)",
+    icon = glyphs.git_diff,
   },
   {
     "<leader>gf",
@@ -107,6 +122,7 @@ return {
       require("snacks").picker.git_log_file()
     end,
     desc = "Git log file",
+    icon = glyphs.git_file_log,
   },
 
   -- grep
@@ -116,6 +132,7 @@ return {
       require("snacks").picker.lines()
     end,
     desc = "Buffer lines",
+    icon = glyphs.buffer_lines,
   },
   {
     "<leader>sB",
@@ -123,6 +140,7 @@ return {
       require("snacks").picker.grep_buffers()
     end,
     desc = "Grep open buffers",
+    icon = glyphs.grep_buffers,
   },
   {
     "<leader>sg",
@@ -130,6 +148,7 @@ return {
       require("snacks").picker.grep()
     end,
     desc = "Grep files",
+    icon = glyphs.grep,
   },
   {
     "<leader>sw",
@@ -137,6 +156,7 @@ return {
       require("snacks").picker.grep_word()
     end,
     desc = "Grep selection or word",
+    icon = glyphs.grep_word,
     mode = { "n", "x" },
   },
 
@@ -147,6 +167,7 @@ return {
       require("snacks").picker.registers()
     end,
     desc = "Registers",
+    icon = glyphs.registers,
   },
   {
     "<leader>s/",
@@ -154,6 +175,7 @@ return {
       require("snacks").picker.search_history()
     end,
     desc = "Search history",
+    icon = glyphs.history,
   },
   {
     "<leader>sa",
@@ -161,6 +183,7 @@ return {
       require("snacks").picker.autocmds()
     end,
     desc = "Autocmds",
+    icon = glyphs.autocmds,
   },
   {
     "<leader>sc",
@@ -168,6 +191,7 @@ return {
       require("snacks").picker.command_history()
     end,
     desc = "Command history",
+    icon = glyphs.command_history,
   },
   {
     "<leader>sC",
@@ -175,6 +199,7 @@ return {
       require("snacks").picker.commands()
     end,
     desc = "Commands",
+    icon = glyphs.commands,
   },
   {
     "<leader>sh",
@@ -182,6 +207,7 @@ return {
       require("snacks").picker.highlights()
     end,
     desc = "Highlights",
+    icon = glyphs.highlights,
   },
   {
     "<leader>sH",
@@ -189,6 +215,7 @@ return {
       require("snacks").picker.highlights({ pattern = "hl_group:^Snacks" })
     end,
     desc = "Snacks highlights",
+    icon = glyphs.snacks_highlights,
   },
   {
     "<leader>si",
@@ -196,6 +223,7 @@ return {
       require("snacks").picker.icons()
     end,
     desc = "Icons",
+    icon = glyphs.icons,
   },
   {
     "<leader>sj",
@@ -203,6 +231,7 @@ return {
       require("snacks").picker.jumps()
     end,
     desc = "Jumps",
+    icon = glyphs.jumps,
   },
   {
     "<leader>sk",
@@ -210,6 +239,7 @@ return {
       require("snacks").picker.keymaps()
     end,
     desc = "Keymaps",
+    icon = glyphs.keymaps,
   },
   {
     "<leader>s'",
@@ -217,6 +247,7 @@ return {
       require("snacks").picker.marks()
     end,
     desc = "Marks",
+    icon = glyphs.marks,
   },
   {
     "<leader>sM",
@@ -224,6 +255,7 @@ return {
       require("snacks").picker.man()
     end,
     desc = "Man pages",
+    icon = glyphs.manual,
   },
   {
     "<leader>sp",
@@ -231,6 +263,7 @@ return {
       require("snacks").picker.lazy()
     end,
     desc = "Plugin specs",
+    icon = glyphs.plugins,
   },
   {
     "<leader>sR",
@@ -238,6 +271,7 @@ return {
       require("snacks").picker.resume()
     end,
     desc = "Resume picker",
+    icon = glyphs.resume,
   },
   {
     "<leader>su",
@@ -245,6 +279,7 @@ return {
       require("snacks").picker.undo()
     end,
     desc = "Undo history",
+    icon = glyphs.undo,
   },
 
   -- other
@@ -254,5 +289,6 @@ return {
       require("snacks").lazygit()
     end,
     desc = "Lazygit",
+    icon = glyphs.lazygit,
   },
 }

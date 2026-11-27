@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 ---@type Orbit.GitOptions?
 local accepted
@@ -81,6 +82,7 @@ function M.spec()
             require("gitsigns").stage_hunk()
           end,
           desc = "Stage hunk",
+          icon = glyphs.stage,
         },
         {
           "<leader>ghs",
@@ -89,6 +91,7 @@ function M.spec()
           end,
           mode = "x",
           desc = "Stage hunk",
+          icon = glyphs.stage,
         },
         {
           "<leader>ghr",
@@ -96,6 +99,7 @@ function M.spec()
             require("gitsigns").reset_hunk()
           end,
           desc = "Reset hunk",
+          icon = glyphs.reset,
         },
         {
           "<leader>ghr",
@@ -104,6 +108,7 @@ function M.spec()
           end,
           mode = "x",
           desc = "Reset hunk",
+          icon = glyphs.reset,
         },
         {
           "<leader>ghp",
@@ -111,6 +116,7 @@ function M.spec()
             require("gitsigns").preview_hunk()
           end,
           desc = "Preview hunk",
+          icon = glyphs.preview,
         },
         {
           "<leader>ghb",
@@ -118,6 +124,7 @@ function M.spec()
             require("gitsigns").blame_line()
           end,
           desc = "Blame line",
+          icon = glyphs.blame,
         },
       },
       ---@type Gitsigns.Config|{}

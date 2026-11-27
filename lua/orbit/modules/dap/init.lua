@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 ---@type Orbit.DapOptions?
 local accepted
@@ -37,14 +38,20 @@ function M.spec()
     {
       "Orbit-Lua/nvim-dap",
       keys = {
-        { "<leader>dt", "<cmd>DapToggleBreakpoint<CR>", desc = "Toggle breakpoint" },
-        { "<leader>ds", "<cmd>DapNew<CR>", desc = "New session" },
+        {
+          "<leader>dt",
+          "<cmd>DapToggleBreakpoint<CR>",
+          desc = "Toggle breakpoint",
+          icon = glyphs.breakpoint,
+        },
+        { "<leader>ds", "<cmd>DapNew<CR>", desc = "New session", icon = glyphs.debug_start },
         {
           "<leader>dp",
           function()
             require("dap").repl.toggle()
           end,
           desc = "Toggle REPL",
+          icon = glyphs.debug_console,
         },
         {
           "<leader>dq",
@@ -52,6 +59,7 @@ function M.spec()
             require("dap").terminate()
           end,
           desc = "Terminate session",
+          icon = glyphs.debug_stop,
         },
         {
           "<leader>dg",
@@ -59,6 +67,7 @@ function M.spec()
             require("dap").run_to_cursor()
           end,
           desc = "Run to cursor",
+          icon = glyphs.run_to_cursor,
         },
         {
           "<leader>dB",
@@ -70,12 +79,13 @@ function M.spec()
             end
           end,
           desc = "Conditional breakpoint",
+          icon = glyphs.breakpoint_condition,
         },
-        { "<leader>dc", "<cmd>DapContinue<CR>", desc = "Continue" },
-        { "<leader>dl", "<cmd>DapShowLog<CR>", desc = "Show log" },
-        { "<leader>dn", "<cmd>DapStepOver<CR>", desc = "Step over" },
-        { "<leader>di", "<cmd>DapStepInto<CR>", desc = "Step into" },
-        { "<leader>do", "<cmd>DapStepOut<CR>", desc = "Step out" },
+        { "<leader>dc", "<cmd>DapContinue<CR>", desc = "Continue", icon = glyphs.debug_continue },
+        { "<leader>dl", "<cmd>DapShowLog<CR>", desc = "Show log", icon = glyphs.log },
+        { "<leader>dn", "<cmd>DapStepOver<CR>", desc = "Step over", icon = glyphs.step_over },
+        { "<leader>di", "<cmd>DapStepInto<CR>", desc = "Step into", icon = glyphs.step_into },
+        { "<leader>do", "<cmd>DapStepOut<CR>", desc = "Step out", icon = glyphs.step_out },
       },
       config = function()
         require("orbit.modules.dap.runtime").setup(
@@ -96,6 +106,7 @@ function M.spec()
             require("dapui").toggle()
           end,
           desc = "Toggle UI",
+          icon = glyphs.debug_ui,
         },
         {
           "<leader>dr",
@@ -103,6 +114,7 @@ function M.spec()
             require("dap").restart()
           end,
           desc = "Restart",
+          icon = glyphs.debug_restart,
         },
         {
           "<leader>dw",
@@ -110,6 +122,7 @@ function M.spec()
             require("dapui").float_element("watches", { enter = true })
           end,
           desc = "Watches",
+          icon = glyphs.watch,
         },
       },
       ---@param _ LazyPlugin

@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 ---@type Orbit.LayoutOptions?
 local accepted
@@ -41,6 +42,7 @@ function M.spec()
             require("edgy").toggle()
           end,
           desc = "Toggle side panels",
+          icon = glyphs.side_panels,
         },
         {
           c.select_key,
@@ -48,6 +50,7 @@ function M.spec()
             require("edgy").select()
           end,
           desc = "Select side panel",
+          icon = glyphs.side_panel,
         },
       },
       opts = function()

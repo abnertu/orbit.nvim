@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 ---@type Orbit.DiagnosticsPluginsOptions?
 local accepted
@@ -92,27 +93,37 @@ function M.spec()
           "<leader>xx",
           "<cmd>Trouble diagnostic_preview_float toggle win.position=bottom<cr>",
           desc = "Diagnostics (Trouble)",
+          icon = glyphs.workspace_diagnostics,
         },
         {
           "<leader>xX",
           "<cmd>Trouble diagnostic_preview_float toggle filter.buf=0 win.position=bottom<cr>",
           desc = "Buffer diagnostics (Trouble)",
+          icon = glyphs.buffer_diagnostics,
         },
         {
           "<leader>cs",
           "<cmd>Trouble symbols toggle focus=false win.position=right<cr>",
           desc = "Symbols (Trouble)",
+          icon = glyphs.symbols,
         },
-        { "<leader>cl", M.open_lsp_references, desc = "LSP references (Trouble)" },
+        {
+          "<leader>cl",
+          M.open_lsp_references,
+          desc = "LSP references (Trouble)",
+          icon = glyphs.references,
+        },
         {
           "<leader>xl",
           "<cmd>Trouble loclist toggle win.position=bottom<cr>",
           desc = "Location list (Trouble)",
+          icon = glyphs.location_list,
         },
         {
           "<leader>xq",
           "<cmd>Trouble qflist toggle win.position=bottom<cr>",
           desc = "Quickfix list (Trouble)",
+          icon = glyphs.quickfix,
         },
       },
     }
@@ -130,6 +141,7 @@ function M.spec()
             todo_picker()
           end,
           desc = "Todo",
+          icon = glyphs.todo,
         },
         {
           "<leader>sT",
@@ -137,6 +149,7 @@ function M.spec()
             todo_picker({ "TODO", "FIX", "FIXME", "WORKAROUND" })
           end,
           desc = "Todo/Fix/Fixme/Workaround",
+          icon = glyphs.todo_all,
         },
       },
       ---@type TodoOptions

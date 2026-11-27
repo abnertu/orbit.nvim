@@ -1,3 +1,4 @@
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
 ---@type Orbit.MarkdownOptions?
 local accepted
@@ -43,7 +44,12 @@ function M.spec()
       cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
       ft = { "markdown" },
       keys = {
-        { c.preview_key, "<cmd>MarkdownPreviewToggle<cr>", desc = "Toggle Markdown preview" },
+        {
+          c.preview_key,
+          "<cmd>MarkdownPreviewToggle<cr>",
+          desc = "Toggle Markdown preview",
+          icon = glyphs.markdown_preview,
+        },
       },
       ---@param plugin LazyPlugin
       build = function(plugin)
