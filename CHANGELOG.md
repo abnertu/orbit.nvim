@@ -9,10 +9,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - A `dev` module that installs telemetry.lua `^0.1` through Lazy for the test runner. `:Lazy update` stays within 0.1 releases.
+- `<leader>ca` runs a code action and `<leader>cr` renames the symbol.
+- Debug keys: `<leader>dq` terminates the session, `<leader>dg` runs to the cursor and `<leader>dB` sets a conditional breakpoint. An empty condition sets no breakpoint.
+- Git hunk keys: `]h` and `[h` move between hunks. `<leader>ghs`, `ghr`, `ghp` and `ghb` stage, reset, preview and blame.
 
 ### Changed
 
 - **Breaking:** Hangar settings moved from `modules.hangar` to `modules.mason.hangar`.
+- **Breaking:** Leader keys group by purpose. `fm` → `cf`, `tf` → `cd`, `cL` → `cl`, `us` → `cm`, `ud` → `cn`, `fC` → `fn`, `td`/`tD`/`tL`/`tQ` → `xx`/`xX`/`xl`/`xq`, `h`/`v` → `th`/`tv`, `dR` → `dp`, `wK` → `?`.
+- **Breaking:** `<leader>x`, `<leader>wk` and the Snacks pickers `<leader>sd`, `sD`, `sl` and `sq` are removed. Use `<leader>bd`, `<leader>sk` and the Trouble lists under `<leader>x`.
+- **Breaking:** `<C-Left>` and `<C-Right>` resize nvim-tree only inside the tree.
+- Key descriptions start uppercase. Which-key groups stay lowercase.
+- Tokyo Night comments, line numbers, selection, separators, folds and inactive Hangar tabs have higher contrast. Inlay hints follow each colorscheme.
 - The `mason` module owns hangar.nvim `^0.5` and its tool registry. Hangar loads even when Mason is disabled.
 - The Hangar registry lists the `typescript-tools` language server.
 - Hangar 0.5 separates its header rows and exposes heading, context and separator highlight groups.
@@ -24,6 +32,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - nvim-tree no longer rescans every expanded directory when you write an existing file or focus the tree on Windows. It reloads after new files, focus changes, terminal and shell commands, Oil changes and tree opens.
 - The .NET Run and Watch output no longer shows terminal control characters.
+- `<leader>w` saves at once. It no longer waits for the which-key group timeout.
+- The context menu Code Action and Rename items work. Its Hangar item follows the configured key.
+- Conditional, rejected, log point and stopped DAP signs have distinct colors.
 - Hangar 0.5 uses `<C-l>` and `<C-h>` for details navigation, rejects conflicting mappings and reports active LuaDoc injections.
 - A multi-select picker confirm shows every selected file in the tabline. New files append in selection order.
 - nvim-tree draws a visible right border. A horizontal split next to the tree joins it on a continuous line.

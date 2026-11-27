@@ -1,7 +1,23 @@
 # Appearance
 
-Orbit preserves orbitvim's default Tokyo Night palette and its active highlight integrations.
+Orbit keeps orbitvim's default Tokyo Night palette and its active highlight integrations, with higher contrast for reading-critical groups.
 Other colorschemes supply their own foreground, background and accent colors.
+
+## Contrast
+
+The Tokyo Night branch of `theme/runtime.lua` sets these WCAG contrast floors against the background:
+
+| Group | Contrast |
+| --- | --- |
+| `Comment`, `@comment` | 4.0:1 or more |
+| `LineNr` | 2.8:1 or more |
+| `WinSeparator`, `NvimTreeWinSeparator` | 1.8:1 or more |
+| `Visual` background | 1.55:1 or more; text on it stays at 5:1 or more |
+| `Folded`, inactive Hangar tabs, on their own background | 3.5:1 or more |
+
+Palette fields stay unchanged, so bars and plugin groups keep their colors.
+Inlay hints mix the foreground into their background in every colorscheme.
+Each DAP sign state has its own color: set, conditional, rejected, log point and stopped.
 
 ## Reference
 
