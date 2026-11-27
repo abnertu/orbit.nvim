@@ -43,7 +43,7 @@ function M.spec()
       cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
       ft = { "markdown" },
       keys = {
-        { c.preview_key, "<cmd>MarkdownPreviewToggle<cr>", desc = "markdown preview toggle" },
+        { c.preview_key, "<cmd>MarkdownPreviewToggle<cr>", desc = "Toggle Markdown preview" },
       },
       ---@param plugin LazyPlugin
       build = function(plugin)

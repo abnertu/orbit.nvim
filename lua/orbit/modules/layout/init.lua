@@ -40,14 +40,14 @@ function M.spec()
           function()
             require("edgy").toggle()
           end,
-          desc = "edgy toggle",
+          desc = "Toggle side panels",
         },
         {
           c.select_key,
           function()
             require("edgy").select()
           end,
-          desc = "edgy select window",
+          desc = "Select side panel",
         },
       },
       opts = function()

@@ -39,12 +39,12 @@ local function oil_options(c)
       ["<C-l>"] = false,
       ["<C-p>"] = false,
       ["-"] = false,
-      ["s"] = { "<cmd>write<CR>", mode = "n", desc = "sync/apply changes" },
+      ["s"] = { "<cmd>write<CR>", mode = "n", desc = "Apply changes" },
       ["R"] = "actions.refresh",
       ["H"] = "actions.toggle_hidden",
       ["."] = "actions.cd",
       ["<BS>"] = "actions.parent",
-      [";"] = { ":", mode = "n", desc = "command mode" },
+      [";"] = { ":", mode = "n", desc = "Enter command mode" },
     },
     float = {
       max_width = 0.9,
@@ -141,7 +141,7 @@ function M.spec()
           function()
             require("oil").toggle_float(nil, { preview = {} })
           end,
-          desc = "oil toggle floating",
+          desc = "Toggle Oil float",
         },
       },
       opts = oil_options(c),
@@ -152,16 +152,16 @@ function M.spec()
     specs[#specs + 1] = {
       "nvim-tree/nvim-tree.lua",
       keys = {
-        { "<C-n>", "<cmd>NvimTreeToggle<CR>", desc = "nvimtree toggle window" },
-        { "<leader>fe", "<cmd>NvimTreeFocus<CR>", desc = "nvimtree focus window" },
-        { "<C-Right>", "<cmd>NvimTreeResize +5<CR>", desc = "nvimtree resize +5" },
-        { "<C-Left>", "<cmd>NvimTreeResize -5<CR>", desc = "nvimtree resize -5" },
+        { "<C-n>", "<cmd>NvimTreeToggle<CR>", desc = "Toggle file tree" },
+        { "<leader>fe", "<cmd>NvimTreeFocus<CR>", desc = "Focus file tree" },
+        { "<C-Right>", "<cmd>NvimTreeResize +5<CR>", desc = "Widen file tree" },
+        { "<C-Left>", "<cmd>NvimTreeResize -5<CR>", desc = "Shrink file tree" },
         {
           "<leader>fC",
           function()
             require("nvim-tree.api").fs.create()
           end,
-          desc = "create file",
+          desc = "New file in tree",
         },
       },
       opts = tree_options(c),
@@ -185,28 +185,28 @@ function M.spec()
             local h = require("harpoon")
             h.ui:toggle_quick_menu(h:list())
           end,
-          desc = "harpoon quick menu",
+          desc = "Harpoon menu",
         },
         {
           "<M-S-p>",
           function()
             require("harpoon"):list():prev()
           end,
-          desc = "harpoon previous item",
+          desc = "Previous Harpoon item",
         },
         {
           "<M-S-n>",
           function()
             require("harpoon"):list():next()
           end,
-          desc = "harpoon next item",
+          desc = "Next Harpoon item",
         },
         {
           "<leader>ba",
           function()
             require("harpoon"):list():add()
           end,
-          desc = "add buffer to harpoon",
+          desc = "Add buffer to Harpoon",
         },
       },
       config = function()

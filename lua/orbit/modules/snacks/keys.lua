@@ -4,14 +4,14 @@ return {
     function()
       require("snacks").dashboard()
     end,
-    desc = "open dashboard",
+    desc = "Dashboard",
   },
   {
     "<leader>un",
     function()
       require("snacks").picker.notifications()
     end,
-    desc = "notification history",
+    desc = "Notification history",
   },
 
   -- find
@@ -20,49 +20,49 @@ return {
     function()
       require("orbit.modules.keymaps.buffer_actions").close_current()
     end,
-    desc = "close current buffer",
+    desc = "Close buffer",
   },
   {
     "<leader>bb",
     function()
       require("snacks").picker.buffers()
     end,
-    desc = "find buffers",
+    desc = "Find buffers",
   },
   {
     "<leader>fc",
     function()
       require("snacks").picker.files({ cwd = vim.fn.stdpath("config") })
     end,
-    desc = "find config file",
+    desc = "Find config file",
   },
   {
     "<leader>ff",
     function()
       require("snacks").picker.files()
     end,
-    desc = "find files",
+    desc = "Find files",
   },
   {
     "<leader>fg",
     function()
       require("snacks").picker.git_files()
     end,
-    desc = "find git files",
+    desc = "Find Git files",
   },
   {
     "<leader>fp",
     function()
       require("snacks").picker.projects()
     end,
-    desc = "find projects",
+    desc = "Projects",
   },
   {
     "<leader>fr",
     function()
       require("snacks").picker.recent()
     end,
-    desc = "find recent files",
+    desc = "Recent files",
   },
 
   -- git
@@ -71,49 +71,49 @@ return {
     function()
       require("snacks").picker.git_branches()
     end,
-    desc = "git branches",
+    desc = "Git branches",
   },
   {
     "<leader>gl",
     function()
       require("snacks").picker.git_log()
     end,
-    desc = "git log",
+    desc = "Git log",
   },
   {
     "<leader>gL",
     function()
       require("snacks").picker.git_log_line()
     end,
-    desc = "git log line",
+    desc = "Git log line",
   },
   {
     "<leader>gs",
     function()
       require("snacks").picker.git_status()
     end,
-    desc = "git status",
+    desc = "Git status",
   },
   {
     "<leader>gS",
     function()
       require("snacks").picker.git_stash()
     end,
-    desc = "git stash",
+    desc = "Git stash",
   },
   {
     "<leader>gd",
     function()
       require("snacks").picker.git_diff()
     end,
-    desc = "git diff (hunks)",
+    desc = "Git diff (hunks)",
   },
   {
     "<leader>gf",
     function()
       require("snacks").picker.git_log_file()
     end,
-    desc = "git log file",
+    desc = "Git log file",
   },
 
   -- grep
@@ -122,28 +122,28 @@ return {
     function()
       require("snacks").picker.lines()
     end,
-    desc = "buffer lines",
+    desc = "Buffer lines",
   },
   {
     "<leader>sB",
     function()
       require("snacks").picker.grep_buffers()
     end,
-    desc = "grep open buffers",
+    desc = "Grep open buffers",
   },
   {
     "<leader>sg",
     function()
       require("snacks").picker.grep()
     end,
-    desc = "grep files",
+    desc = "Grep files",
   },
   {
     "<leader>sw",
     function()
       require("snacks").picker.grep_word()
     end,
-    desc = "grep selection or word",
+    desc = "Grep selection or word",
     mode = { "n", "x" },
   },
 
@@ -153,133 +153,133 @@ return {
     function()
       require("snacks").picker.registers()
     end,
-    desc = "registers",
+    desc = "Registers",
   },
   {
     "<leader>s/",
     function()
       require("snacks").picker.search_history()
     end,
-    desc = "search history",
+    desc = "Search history",
   },
   {
     "<leader>sa",
     function()
       require("snacks").picker.autocmds()
     end,
-    desc = "autocmds",
+    desc = "Autocmds",
   },
   {
     "<leader>sc",
     function()
       require("snacks").picker.command_history()
     end,
-    desc = "command history",
+    desc = "Command history",
   },
   {
     "<leader>sC",
     function()
       require("snacks").picker.commands()
     end,
-    desc = "commands",
+    desc = "Commands",
   },
   {
     "<leader>sd",
     function()
       require("snacks").picker.diagnostics()
     end,
-    desc = "diagnostics",
+    desc = "Diagnostics",
   },
   {
     "<leader>sD",
     function()
       require("snacks").picker.diagnostics_buffer()
     end,
-    desc = "buffer diagnostics",
+    desc = "Buffer diagnostics",
   },
   {
     "<leader>sh",
     function()
       require("snacks").picker.highlights()
     end,
-    desc = "highlights",
+    desc = "Highlights",
   },
   {
     "<leader>sH",
     function()
       require("snacks").picker.highlights({ pattern = "hl_group:^Snacks" })
     end,
-    desc = "snack highlights",
+    desc = "Snacks highlights",
   },
   {
     "<leader>si",
     function()
       require("snacks").picker.icons()
     end,
-    desc = "icons",
+    desc = "Icons",
   },
   {
     "<leader>sj",
     function()
       require("snacks").picker.jumps()
     end,
-    desc = "jumps",
+    desc = "Jumps",
   },
   {
     "<leader>sk",
     function()
       require("snacks").picker.keymaps()
     end,
-    desc = "keymaps",
+    desc = "Keymaps",
   },
   {
     "<leader>sl",
     function()
       require("snacks").picker.loclist()
     end,
-    desc = "location list",
+    desc = "Location list",
   },
   {
     "<leader>s'",
     function()
       require("snacks").picker.marks()
     end,
-    desc = "marks",
+    desc = "Marks",
   },
   {
     "<leader>sM",
     function()
       require("snacks").picker.man()
     end,
-    desc = "man pages",
+    desc = "Man pages",
   },
   {
     "<leader>sp",
     function()
       require("snacks").picker.lazy()
     end,
-    desc = "search for plugin spec",
+    desc = "Plugin specs",
   },
   {
     "<leader>sq",
     function()
       require("snacks").picker.qflist()
     end,
-    desc = "quickfix list",
+    desc = "Quickfix list",
   },
   {
     "<leader>sR",
     function()
       require("snacks").picker.resume()
     end,
-    desc = "resume picker",
+    desc = "Resume picker",
   },
   {
     "<leader>su",
     function()
       require("snacks").picker.undo()
     end,
-    desc = "undo history",
+    desc = "Undo history",
   },
 
   -- other
@@ -288,6 +288,6 @@ return {
     function()
       require("snacks").lazygit()
     end,
-    desc = "lazygit",
+    desc = "Lazygit",
   },
 }

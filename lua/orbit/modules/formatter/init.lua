@@ -68,7 +68,7 @@ function M.spec()
           function()
             require("orbit.modules.formatter.runtime").format()
           end,
-          desc = "format file",
+          desc = "Format",
           mode = { "n", "x" },
         },
       },

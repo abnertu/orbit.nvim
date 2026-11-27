@@ -18,7 +18,6 @@ local groups = {
   { "<leader>s", group = "search" },
   { "<leader>t", group = "trouble/diagnostic" },
   { "<leader>u", group = "ui" },
-  { "<leader>w", group = "whichkey" },
 }
 
 ---@return Orbit.KeyguideOptions?
@@ -36,16 +35,6 @@ function M.setup(opts)
   accepted = require("orbit.config").resolve_module("keyguide", opts)
 end
 
--- Use an argv-safe Ex call. User input must not be parsed as another command.
-function M.query()
-  local query = vim.fn.input("WhichKey: ")
-  if type(query) ~= "string" or query == "" then
-    return
-  end
-
-  vim.api.nvim_cmd({ cmd = "WhichKey", args = { query } }, {})
-end
-
 ---@return LazySpec
 function M.spec()
   if not accepted or not accepted.enabled then
@@ -59,8 +48,7 @@ function M.spec()
       event = "VeryLazy",
       cmd = "WhichKey",
       keys = {
-        { "<leader>wK", "<cmd>WhichKey<cr>", desc = "Show all keymaps" },
-        { "<leader>wk", M.query, desc = "Query keymaps" },
+        { "<leader>?", "<cmd>WhichKey<cr>", desc = "Show all keymaps" },
       },
       ---@type wk.Opts
       opts = {

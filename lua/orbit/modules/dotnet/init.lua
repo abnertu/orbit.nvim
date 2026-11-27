@@ -43,7 +43,7 @@ function M.spec()
         "DotnetAttach",
       },
       keys = {
-        { c.manager_key, "<cmd>DotnetManager<CR>", desc = "open dotnet manager" },
+        { c.manager_key, "<cmd>DotnetManager<CR>", desc = ".NET manager" },
       },
       ft = "cs",
       ---@type DotnetCliConfig|{}

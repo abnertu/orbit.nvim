@@ -37,14 +37,14 @@ function M.spec()
     {
       "Orbit-Lua/nvim-dap",
       keys = {
-        { "<leader>dt", "<cmd>DapToggleBreakpoint<CR>", desc = "dap toggle breakpoint" },
-        { "<leader>ds", "<cmd>DapNew<CR>", desc = "dap new session" },
-        { "<leader>dR", "<cmd>DapToggleRepl<CR>", desc = "dap toggle repl" },
-        { "<leader>dc", "<cmd>DapContinue<CR>", desc = "dap continue" },
-        { "<leader>dl", "<cmd>DapShowLog<CR>", desc = "dap show log" },
-        { "<leader>dn", "<cmd>DapStepOver<CR>", desc = "dap step over" },
-        { "<leader>di", "<cmd>DapStepInto<CR>", desc = "dap step into" },
-        { "<leader>do", "<cmd>DapStepOut<CR>", desc = "dap step out" },
+        { "<leader>dt", "<cmd>DapToggleBreakpoint<CR>", desc = "Toggle breakpoint" },
+        { "<leader>ds", "<cmd>DapNew<CR>", desc = "New session" },
+        { "<leader>dR", "<cmd>DapToggleRepl<CR>", desc = "Toggle REPL" },
+        { "<leader>dc", "<cmd>DapContinue<CR>", desc = "Continue" },
+        { "<leader>dl", "<cmd>DapShowLog<CR>", desc = "Show log" },
+        { "<leader>dn", "<cmd>DapStepOver<CR>", desc = "Step over" },
+        { "<leader>di", "<cmd>DapStepInto<CR>", desc = "Step into" },
+        { "<leader>do", "<cmd>DapStepOut<CR>", desc = "Step out" },
       },
       config = function()
         require("orbit.modules.dap.runtime").setup(
@@ -64,21 +64,21 @@ function M.spec()
           function()
             require("dapui").toggle()
           end,
-          desc = "dap toggle ui",
+          desc = "Toggle UI",
         },
         {
           "<leader>dr",
           function()
             require("dap").restart()
           end,
-          desc = "dap restart",
+          desc = "Restart",
         },
         {
           "<leader>dw",
           function()
             require("dapui").float_element("watches", { enter = true })
           end,
-          desc = "dap open watch window",
+          desc = "Watches",
         },
       },
       ---@param _ LazyPlugin

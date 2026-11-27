@@ -43,7 +43,7 @@ function M.setup(opts)
     "n",
     opts.key,
     "<cmd>" .. opts.command .. "<cr>",
-    { desc = "Hangar", silent = true }
+    { desc = "Open Hangar", silent = true }
   )
   active = true
 end

@@ -20,14 +20,14 @@ local function expand_leader(lhs, leader)
 end
 
 local definitions = {
-  { name = "save", mode = "n", rhs = "<cmd>write<cr>", desc = "Save the current buffer" },
+  { name = "save", mode = "n", rhs = "<cmd>write<cr>", desc = "Save buffer" },
   {
     lhs = "<leader>bn",
     mode = "n",
     rhs = function()
       vim.cmd.enew()
     end,
-    desc = "Open a new buffer",
+    desc = "New buffer",
   },
   {
     lhs = "<leader>bD",
@@ -35,7 +35,7 @@ local definitions = {
     rhs = function()
       require("orbit.modules.keymaps.buffer_actions").close_others()
     end,
-    desc = "Close other unmodified listed buffers",
+    desc = "Close other unmodified buffers",
   },
   {
     lhs = "<leader>x",
@@ -43,7 +43,7 @@ local definitions = {
     rhs = function()
       require("orbit.modules.keymaps.buffer_actions").close_current()
     end,
-    desc = "Close the current unmodified buffer",
+    desc = "Close buffer",
   },
   {
     lhs = "<leader>h",
@@ -115,7 +115,7 @@ local definitions = {
     rhs = function()
       require("orbit.modules.keymaps.project").cd_to_root()
     end,
-    desc = "Change directory to the current project root",
+    desc = "Change directory to project root",
   },
   {
     lhs = "<leader>tf",
@@ -123,7 +123,7 @@ local definitions = {
     rhs = function()
       vim.diagnostic.open_float()
     end,
-    desc = "Show diagnostics in a floating window",
+    desc = "Line diagnostics",
   },
   {
     lhs = "<leader>ut",
@@ -131,7 +131,7 @@ local definitions = {
     rhs = function()
       require("orbit.modules.keymaps.theme").select()
     end,
-    desc = "Select an installed colorscheme",
+    desc = "Select colorscheme",
   },
   {
     lhs = "<leader>ur",
@@ -139,7 +139,7 @@ local definitions = {
     rhs = function()
       require("orbit.modules.keymaps.theme").reload()
     end,
-    desc = "Reload the active colorscheme",
+    desc = "Reload colorscheme",
   },
   {
     lhs = "<leader>fu",
@@ -155,7 +155,7 @@ local definitions = {
     rhs = function()
       require("orbit.modules.keymaps.conversion").big5_to_utf8()
     end,
-    desc = "Convert Big5 file encoding to UTF-8",
+    desc = "Convert Big5 to UTF-8",
   },
   {
     lhs = "<leader>uc",
@@ -173,13 +173,13 @@ local definitions = {
     end,
     desc = "Open orbit.nvim settings",
   },
-  { lhs = "<leader>/", mode = "n", rhs = "gcc", remap = true, desc = "Toggle line comment" },
+  { lhs = "<leader>/", mode = "n", rhs = "gcc", remap = true, desc = "Toggle comment" },
   {
     lhs = "<leader>/",
     mode = "v",
     rhs = "gc",
     remap = true,
-    desc = "Toggle selected comments",
+    desc = "Toggle comment",
   },
 }
 

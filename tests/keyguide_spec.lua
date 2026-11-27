@@ -21,12 +21,6 @@ check("manifest setup does not import which-key", function()
   assert(spec.event == "VeryLazy" and spec.cmd == "WhichKey")
   assert(spec.opts.preset == "helix")
   assert(spec.opts.win.border == "rounded")
-  assert(#spec.opts.spec == 10)
-  assert(spec.opts.spec[1][1] == "<leader>b")
-  assert(spec.opts.spec[#spec.opts.spec].group == "whichkey")
-  assert(spec.keys[1][1] == "<leader>wK")
-  assert(spec.keys[2][1] == "<leader>wk")
-  assert(type(spec.keys[2][2]) == "function")
 end)
 
 check("configuration callback is the only external import boundary", function()
@@ -37,7 +31,7 @@ check("configuration callback is the only external import boundary", function()
         calls = calls + 1
         assert(opts.preset == "helix")
         assert(opts.win.border == "rounded")
-        assert(#opts.spec == 10)
+        assert(vim.deep_equal(opts.spec, guide.spec()[1].opts.spec))
       end,
     }
   end
@@ -46,32 +40,6 @@ check("configuration callback is the only external import boundary", function()
   assert(calls == 1)
   package.loaded["which-key"] = nil
   package.preload["which-key"] = nil
-end)
-
-check("query key sends a single safe Ex argument and ignores cancellation", function()
-  local input, command = vim.fn.input, vim.api.nvim_cmd
-  local received
-  vim.fn.input = function(prompt)
-    assert(prompt == "WhichKey: ")
-    return "n <leader>b | quit!"
-  end
-  vim.api.nvim_cmd = function(args, opts)
-    received = args
-    assert(vim.deep_equal(opts, {}))
-  end
-  local ok, err = xpcall(function()
-    guide.spec()[1].keys[2][2]()
-    assert(received and received.cmd == "WhichKey")
-    assert(vim.deep_equal(received.args, { "n <leader>b | quit!" }))
-    vim.fn.input = function()
-      return ""
-    end
-    received = nil
-    guide.query()
-    assert(received == nil)
-  end, debug.traceback)
-  vim.fn.input, vim.api.nvim_cmd = input, command
-  assert(ok, err)
 end)
 
 check("disabled owner and snapshot restore preserve specification", function()
