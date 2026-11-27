@@ -9,17 +9,17 @@ local accepted
 ---@field border? 'none'|'single'|'double'|'rounded'|'solid'|'shadow' @default("rounded") @restart(true) # Popup window border.
 
 local groups = {
-  { "<leader>b", group = "buffer" },
-  { "<leader>c", group = "code" },
-  { "<leader>d", group = "debug" },
-  { "<leader>f", group = "file/find" },
-  { "<leader>g", group = "git" },
-  { "<leader>gh", group = "hunk" },
-  { "<leader>m", group = "markdown" },
-  { "<leader>s", group = "search" },
-  { "<leader>t", group = "terminal" },
-  { "<leader>u", group = "ui" },
-  { "<leader>x", group = "diagnostics" },
+  { "<leader>b", group = "buffer", icon = "󰈔" },
+  { "<leader>c", group = "code", icon = "" },
+  { "<leader>d", group = "debug", icon = "󰃤" },
+  { "<leader>f", group = "file/find", icon = "󰉋" },
+  { "<leader>g", group = "git", icon = "" },
+  { "<leader>gh", group = "hunk", icon = "" },
+  { "<leader>m", group = "markdown", icon = "" },
+  { "<leader>s", group = "search", icon = "" },
+  { "<leader>t", group = "terminal", icon = "" },
+  { "<leader>u", group = "ui", icon = "󰙵" },
+  { "<leader>x", group = "diagnostics", icon = "󱖫" },
 }
 
 ---@return Orbit.KeyguideOptions?
@@ -56,6 +56,7 @@ function M.spec()
       opts = {
         preset = opts.preset,
         win = { border = opts.border },
+        icons = { rules = { { pattern = "^find files$", icon = "󰈞" } } },
         spec = vim.deepcopy(groups),
       },
       ---@param _ LazyPlugin
