@@ -2,7 +2,7 @@
 -- The runtime is inert until the colorscheme plugin starts it.
 local M = {}
 
----@alias Orbit.ThemeRuntimeState {started: boolean, colorscheme?: string, highlights: boolean}
+---@alias Orbit.ThemeRuntimeState {started: boolean, colorscheme?: string, background: string, highlights: boolean}
 
 local group_name = "OrbitTheme"
 local started = false
@@ -261,6 +261,7 @@ function M.capture()
   return {
     started = started,
     colorscheme = M.current_scheme(),
+    background = vim.o.background,
     highlights = options ~= nil and options.highlights == true,
   }
 end
@@ -276,7 +277,17 @@ function M.restore(state)
     return
   end
 
-  if M.current_scheme() ~= state.colorscheme or had_highlights ~= state.highlights then
+  local restore_background = is_tokyonight(state.colorscheme)
+    and vim.o.background ~= state.background
+  if restore_background then
+    vim.o.background = state.background
+  end
+
+  if
+    restore_background
+    or M.current_scheme() ~= state.colorscheme
+    or had_highlights ~= state.highlights
+  then
     M.apply(state.colorscheme)
   end
 end

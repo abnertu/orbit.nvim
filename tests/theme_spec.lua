@@ -324,13 +324,21 @@ check(
     }
     local term, program = vim.env.TERM, vim.env.TERM_PROGRAM
     vim.env.TERM, vim.env.TERM_PROGRAM = "xterm", ""
-    vim.fn.writefile(highlights, colors .. "/tokyonight-moon.vim")
+    vim.fn.writefile(highlights, colors .. "/tokyonight-day.vim")
+    vim.fn.writefile({
+      "if &background ==# 'light'",
+      "  runtime colors/tokyonight-day.vim",
+      "else",
+      "  runtime colors/tokyonight-night.vim",
+      "  let g:colors_name = 'tokyonight-moon'",
+      "endif",
+    }, colors .. "/tokyonight.vim")
+    vim.fn.writefile({ "runtime colors/tokyonight.vim" }, colors .. "/tokyonight-moon.vim")
     vim.o.background = "light"
     assert(vim.g.colors_name == "tokyonight-day")
     assert_info_highlights(false)
     assert_float_highlights()
 
-    vim.fn.writefile(highlights, colors .. "/tokyonight.vim")
     vim.cmd.colorscheme("tokyonight")
     assert(vim.g.colors_name == "tokyonight-day")
     assert_info_highlights(false)
@@ -338,6 +346,25 @@ check(
     vim.env.TERM, vim.env.TERM_PROGRAM = term, program
   end
 )
+
+check("failed setup restores the Tokyo Night alias and its previous background", function()
+  vim.o.background = "dark"
+  vim.cmd.colorscheme("tokyonight")
+  assert(vim.g.colors_name == "tokyonight-moon" and vim.o.background == "dark")
+  local setup = commands.setup
+  commands.setup = function()
+    assert(vim.g.colors_name == "tokyonight-day" and vim.o.background == "light")
+    error("injected background rollback")
+  end
+  local ok, err = pcall(orbit.setup, {
+    modules = { theme = { colorscheme = "tokyonight-day" }, commands = { name = "OrbitDayFail" } },
+  })
+  commands.setup = setup
+  assert(not ok and tostring(err):find("injected background rollback", 1, true), tostring(err))
+  assert(vim.g.colors_name == "tokyonight-moon" and vim.o.background == "dark")
+  assert(hl("DiagnosticInfo").fg ~= hl("String").fg)
+  assert_float_highlights()
+end)
 
 vim.opt.rtp:remove(directory)
 vim.fn.delete(directory, "rf")
