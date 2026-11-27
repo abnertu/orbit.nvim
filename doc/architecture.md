@@ -81,6 +81,7 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 - Buffer-local LSP navigation follows client attachment and restores prior mappings after the last client detaches.
 - `keymaps` owns leader actions, conversions, comments and the theme picker. Terminal keys call the terminal owner.
 - A leader mapping declares its which-key icon with `icon = glyphs.<name>` next to its `desc`. `icons/glyphs.lua` names each Nerd Font glyph, and an unknown name raises an error.
+- Context menu items take their glyphs from `icons/glyphs.lua`. An item that presses a leader key uses that key's glyph.
 - `keyguide` collects icons from each module's Lazy `keys` and from `keyguide()`, which modules export for mappings set outside Lazy.
 - The Lazy import removes `icon` from `keys`, because `vim.keymap.set` rejects unknown fields. Call `spec()` through `orbit.plugins`, not directly from Lazy.
 - `terminal` owns shared shell options, window geometry and saved sessions. Setup and rollback preserve running sessions.

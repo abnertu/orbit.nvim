@@ -1,5 +1,14 @@
 -- Item groups dispatch through their action owners.
+local glyphs = require("orbit.modules.icons.glyphs")
 local M = {}
+
+---Join a glyph and its text with the menu spacing.
+---@param glyph string
+---@param text string
+---@return string
+local function label(glyph, text)
+  return glyph .. "  " .. text
+end
 
 ---@class Orbit.MenuSource
 ---@field win integer
@@ -46,11 +55,11 @@ local function deferred(source, action)
 end
 
 ---@param source Orbit.MenuSource
----@return fun(name: string, lhs: string, hl?: string): Orbit.MenuItem
+---@return fun(glyph: string, text: string, lhs: string, hl?: string): Orbit.MenuItem
 local function key_items(source)
-  return function(name, lhs, hl)
+  return function(glyph, text, lhs, hl)
     return {
-      name = name,
+      name = label(glyph, text),
       rtxt = lhs,
       hl = hl,
       cmd = deferred(source, function()
@@ -73,81 +82,81 @@ function M.general(source)
   local config = assert(require("orbit").get_config())
   local item = key_items(source)
   return {
-    item("󰆓  Save File", config.modules.corekeys.save, "ExGreen"),
-    item("󰆏  Copy Whole File", "<C-c>", "ExBlue"),
-    item("󰉼  Format File", config.modules.formatter.key, "ExYellow"),
+    item(glyphs.save, "Save File", config.modules.corekeys.save, "ExGreen"),
+    item(glyphs.copy_file, "Copy Whole File", "<C-c>", "ExBlue"),
+    item(glyphs.format, "Format File", config.modules.formatter.key, "ExYellow"),
 
     { name = "separator" },
 
     {
-      name = "  Code",
+      name = label(glyphs.code, "Code"),
       keybind = "c",
       hl = "ExBlue",
       items = {
-        item("󰅩  Code Action", "<leader>ca", "ExYellow"),
-        item("󰑕  Rename Symbol", "<leader>cr", "ExBlue"),
-        item("󰈔  Go to Definition", "gd"),
-        item("󰈔  Go to Declaration", "gD"),
-        item("󰈔  Go to Implementation", "gI"),
-        item("󰊄  Go to Type Definition", "gy"),
-        item("  Find References", "gR"),
-        item("  Show Diagnostic", "<leader>cd", "ExYellow"),
-        item("󰆏  Toggle Comment", "<leader>/"),
+        item(glyphs.code_action, "Code Action", "<leader>ca", "ExYellow"),
+        item(glyphs.rename, "Rename Symbol", "<leader>cr", "ExBlue"),
+        item(glyphs.definition, "Go to Definition", "gd"),
+        item(glyphs.declaration, "Go to Declaration", "gD"),
+        item(glyphs.implementation, "Go to Implementation", "gI"),
+        item(glyphs.type_definition, "Go to Type Definition", "gy"),
+        item(glyphs.references, "Find References", "gR"),
+        item(glyphs.line_diagnostics, "Show Diagnostic", "<leader>cd", "ExYellow"),
+        item(glyphs.comment, "Toggle Comment", "<leader>/"),
       },
     },
     {
-      name = "󰍉  Find",
+      name = label(glyphs.search, "Find"),
       keybind = "f",
       hl = "ExBlue",
       items = {
-        item("󰈞  Files", "<leader>ff"),
-        item("󰊢  Git Files", "<leader>fg"),
-        item("󰋚  Recent Files", "<leader>fr"),
-        item("󰓩  Buffers", "<leader>bb"),
-        item("󰱼  Buffer Lines", "<leader>sb"),
-        item("󰊄  Grep Files", "<leader>sg"),
-        item("  Diagnostics", "<leader>xx", "ExYellow"),
-        item("  Buffer Diagnostics", "<leader>xX", "ExYellow"),
-        item("  Config Files", "<leader>fc"),
+        item(glyphs.find_files, "Files", "<leader>ff"),
+        item(glyphs.git_files, "Git Files", "<leader>fg"),
+        item(glyphs.history, "Recent Files", "<leader>fr"),
+        item(glyphs.buffer_list, "Buffers", "<leader>bb"),
+        item(glyphs.buffer_lines, "Buffer Lines", "<leader>sb"),
+        item(glyphs.grep, "Grep Files", "<leader>sg"),
+        item(glyphs.workspace_diagnostics, "Diagnostics", "<leader>xx", "ExYellow"),
+        item(glyphs.buffer_diagnostics, "Buffer Diagnostics", "<leader>xX", "ExYellow"),
+        item(glyphs.config_file, "Config Files", "<leader>fc"),
       },
     },
     {
-      name = "󰓩  Buffer",
+      name = label(glyphs.buffer, "Buffer"),
       keybind = "b",
       hl = "ExYellow",
       items = {
-        item("  New Buffer", "<leader>bn", "ExGreen"),
-        item("󰒭  Next Buffer", "<Tab>"),
-        item("󰒮  Previous Buffer", "<S-Tab>"),
-        item("󰅖  Close Buffer", "<leader>bd", "ExRed"),
-        item("󰱝  Close Other Buffers", "<leader>bD", "ExRed"),
-        item("󰉋  Set Cwd to File Root", "<leader>fd"),
+        item(glyphs.new_buffer, "New Buffer", "<leader>bn", "ExGreen"),
+        item(glyphs.next_buffer, "Next Buffer", "<Tab>"),
+        item(glyphs.previous_buffer, "Previous Buffer", "<S-Tab>"),
+        item(glyphs.close_buffer, "Close Buffer", "<leader>bd", "ExRed"),
+        item(glyphs.close_other_buffers, "Close Other Buffers", "<leader>bD", "ExRed"),
+        item(glyphs.project_root, "Set Cwd to File Root", "<leader>fd"),
       },
     },
     {
-      name = "  Terminal",
+      name = label(glyphs.terminal, "Terminal"),
       keybind = "t",
       hl = "ExGreen",
       items = {
-        item("  New Horizontal Terminal", "<leader>th"),
-        item("  New Vertical Terminal", "<leader>tv"),
-        item("  Toggle Horizontal Terminal", "<M-h>"),
-        item("  Toggle Vertical Terminal", "<M-v>"),
-        item("󰉈  Toggle Floating Terminal", "<M-i>"),
+        item(glyphs.terminal_horizontal, "New Horizontal Terminal", "<leader>th"),
+        item(glyphs.terminal_vertical, "New Vertical Terminal", "<leader>tv"),
+        item(glyphs.terminal_horizontal, "Toggle Horizontal Terminal", "<M-h>"),
+        item(glyphs.terminal_vertical, "Toggle Vertical Terminal", "<M-v>"),
+        item(glyphs.terminal_float, "Toggle Floating Terminal", "<M-i>"),
       },
     },
     {
-      name = "󰒓  Tools",
+      name = label(glyphs.ui, "Tools"),
       keybind = "u",
       hl = "ExYellow",
       items = {
-        item("󰕮  Dashboard", "<leader>uD"),
-        item("󰂚  Notification History", "<leader>un"),
-        item("󰒋  Hangar", config.modules.mason.hangar.key),
-        item("󰒓  Settings", "<leader>uc"),
-        item("󰏘  Theme Picker", "<leader>ut", "ExBlue"),
-        item("󰑓  Reload Theme", "<leader>ur"),
-        item("󰊢  LazyGit", "<leader>gg", "ExGreen"),
+        item(glyphs.dashboard, "Dashboard", "<leader>uD"),
+        item(glyphs.notifications, "Notification History", "<leader>un"),
+        item(glyphs.tools, "Hangar", config.modules.mason.hangar.key),
+        item(glyphs.settings, "Settings", "<leader>uc"),
+        item(glyphs.colorscheme, "Theme Picker", "<leader>ut", "ExBlue"),
+        item(glyphs.reload, "Reload Theme", "<leader>ur"),
+        item(glyphs.lazygit, "LazyGit", "<leader>gg", "ExGreen"),
       },
     },
   }
@@ -157,13 +166,14 @@ end
 ---@return Orbit.MenuItem[]
 function M.tree(source)
   local winid = source.win
-  ---@param name string
+  ---@param glyph string
+  ---@param text string
   ---@param lhs string
   ---@param action fun()
   ---@param hl? string
   ---@return Orbit.MenuItem
-  local function action_item(name, lhs, action, hl)
-    return { name = name, rtxt = lhs, hl = hl, cmd = deferred(source, action) }
+  local function action_item(glyph, text, lhs, action, hl)
+    return { name = label(glyph, text), rtxt = lhs, hl = hl, cmd = deferred(source, action) }
   end
   local api = require("nvim-tree.api")
   local node = vim.api.nvim_win_call(winid, api.tree.get_node_under_cursor)
@@ -178,60 +188,89 @@ function M.tree(source)
   end
 
   return {
-    action_item("  Open", "o", node_action(api.node.open.edit), "ExGreen"),
-    action_item("󰈙  Open Preview", "<Tab>", node_action(api.node.open.preview), "ExBlue"),
-    action_item("  Open in Vertical Split", "<C-v>", node_action(api.node.open.vertical)),
-    action_item("  Open in Horizontal Split", "<C-x>", node_action(api.node.open.horizontal)),
-    action_item("󰓩  Open in New Tab", "<C-t>", node_action(api.node.open.tab)),
+    action_item(glyphs.open, "Open", "o", node_action(api.node.open.edit), "ExGreen"),
+    action_item(
+      glyphs.open_preview,
+      "Open Preview",
+      "<Tab>",
+      node_action(api.node.open.preview),
+      "ExBlue"
+    ),
+    action_item(
+      glyphs.split_vertical,
+      "Open in Vertical Split",
+      "<C-v>",
+      node_action(api.node.open.vertical)
+    ),
+    action_item(
+      glyphs.split_horizontal,
+      "Open in Horizontal Split",
+      "<C-x>",
+      node_action(api.node.open.horizontal)
+    ),
+    action_item(glyphs.new_tab, "Open in New Tab", "<C-t>", node_action(api.node.open.tab)),
 
     { name = "separator" },
 
-    action_item("  Create File or Directory", "a", node_action(api.fs.create), "ExGreen"),
-    action_item("󰑕  Rename", "r", node_action(api.fs.rename), "ExYellow"),
     action_item(
-      "󰑕  Rename without Extension",
+      glyphs.create,
+      "Create File or Directory",
+      "a",
+      node_action(api.fs.create),
+      "ExGreen"
+    ),
+    action_item(glyphs.rename, "Rename", "r", node_action(api.fs.rename), "ExYellow"),
+    action_item(
+      glyphs.rename,
+      "Rename without Extension",
       "e",
       node_action(api.fs.rename_basename),
       "ExYellow"
     ),
-    action_item("󰆴  Trash", "D", node_action(api.fs.trash), "ExRed"),
-    action_item("  Delete", "d", node_action(api.fs.remove), "ExRed"),
+    action_item(glyphs.trash, "Trash", "D", node_action(api.fs.trash), "ExRed"),
+    action_item(glyphs.delete, "Delete", "d", node_action(api.fs.remove), "ExRed"),
 
     { name = "separator" },
 
     {
-      name = "  Clipboard",
+      name = label(glyphs.clipboard, "Clipboard"),
       keybind = "c",
       hl = "ExBlue",
       items = {
-        action_item("  Cut", "x", node_action(api.fs.cut), "ExYellow"),
-        action_item("󰆏  Copy", "c", node_action(api.fs.copy.node), "ExBlue"),
-        action_item("󰆒  Paste", "p", node_action(api.fs.paste), "ExGreen"),
-        action_item("󰆾  Move", "gp", node_action(api.fs.move), "ExYellow"),
+        action_item(glyphs.cut, "Cut", "x", node_action(api.fs.cut), "ExYellow"),
+        action_item(glyphs.copy, "Copy", "c", node_action(api.fs.copy.node), "ExBlue"),
+        action_item(glyphs.paste, "Paste", "p", node_action(api.fs.paste), "ExGreen"),
+        action_item(glyphs.move, "Move", "gp", node_action(api.fs.move), "ExYellow"),
       },
     },
     {
-      name = "󰅍  Copy Path",
+      name = label(glyphs.copy_path, "Copy Path"),
       keybind = "y",
       hl = "ExBlue",
       items = {
-        action_item("󰈔  Filename", "y", node_action(api.fs.copy.filename)),
-        action_item("󰈔  Basename", "ge", node_action(api.fs.copy.basename)),
-        action_item("󰝰  Relative Path", "Y", node_action(api.fs.copy.relative_path)),
-        action_item("󰝰  Absolute Path", "gy", node_action(api.fs.copy.absolute_path)),
+        action_item(glyphs.filename, "Filename", "y", node_action(api.fs.copy.filename)),
+        action_item(glyphs.filename, "Basename", "ge", node_action(api.fs.copy.basename)),
+        action_item(glyphs.path, "Relative Path", "Y", node_action(api.fs.copy.relative_path)),
+        action_item(glyphs.path, "Absolute Path", "gy", node_action(api.fs.copy.absolute_path)),
       },
     },
     {
-      name = "  Tree",
+      name = label(glyphs.tree, "Tree"),
       keybind = "t",
       hl = "ExYellow",
       items = {
-        action_item("󰑓  Refresh", "R", api.tree.reload, "ExGreen"),
-        action_item("󰘕  Collapse All", "W", api.tree.collapse_all),
-        action_item("󰘖  Expand All", "E", node_action(api.tree.expand_all)),
-        action_item("󰘓  Toggle Dotfiles", "H", api.filter.dotfiles.toggle, "ExYellow"),
-        action_item("󰋖  Help", "g?", api.tree.toggle_help, "ExBlue"),
-        action_item("󰅖  Close", "q", api.tree.close, "ExRed"),
+        action_item(glyphs.reload, "Refresh", "R", api.tree.reload, "ExGreen"),
+        action_item(glyphs.collapse, "Collapse All", "W", api.tree.collapse_all),
+        action_item(glyphs.expand, "Expand All", "E", node_action(api.tree.expand_all)),
+        action_item(
+          glyphs.dotfiles,
+          "Toggle Dotfiles",
+          "H",
+          api.filter.dotfiles.toggle,
+          "ExYellow"
+        ),
+        action_item(glyphs.help, "Help", "g?", api.tree.toggle_help, "ExBlue"),
+        action_item(glyphs.close, "Close", "q", api.tree.close, "ExRed"),
       },
     },
   }

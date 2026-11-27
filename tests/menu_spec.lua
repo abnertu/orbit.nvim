@@ -432,5 +432,45 @@ check("opening reapplies menu colors after Volt installs fallback highlights", f
   package.loaded.menu.open = upstream
 end)
 
+check("menu items show the which-key icon of the key they press", function()
+  orbit.setup()
+  -- Keymaps expands its keys with the configured leader.
+  local leader = orbit.get_config().modules.keymaps.leader
+  ---@param lhs string
+  local function physical(lhs)
+    return (lhs:gsub("<[Ll]eader>", function()
+      return leader
+    end))
+  end
+  local declared = {}
+  for _, entry in ipairs(require("orbit.modules.keyguide.icons").collect()) do
+    local modes = entry.mode or "n"
+    if vim.tbl_contains(type(modes) == "table" and modes or { modes }, "n") then
+      declared[physical(entry[1])] = entry.icon
+    end
+  end
+  local compared = 0
+  ---@param items Orbit.MenuItem[]
+  local function walk(items)
+    for _, item in ipairs(items) do
+      local icon = item.rtxt and declared[physical(item.rtxt)]
+      if icon then
+        assert(
+          vim.startswith(item.name, icon .. "  "),
+          item.name .. " does not use the icon of " .. item.rtxt
+        )
+        compared = compared + 1
+      end
+      walk(item.items or {})
+    end
+  end
+  local window = vim.api.nvim_get_current_win()
+  walk(require("orbit.modules.menu.items").general({
+    win = window,
+    buf = vim.api.nvim_win_get_buf(window),
+  }))
+  assert(compared > 0, "no menu item presses a key with a which-key icon")
+end)
+
 vim.fn.getmousepos = original_mouse
 print(string.format("%d menu owner tests passed.", passed))
