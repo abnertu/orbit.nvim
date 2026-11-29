@@ -56,7 +56,10 @@ Runtime rendering does not import nv-base46 or nv-ui.
 
 The editor enables `cursorline` with `cursorlineopt=number`.
 Option reloads preserve unchanged window overrides.
-The tabline shows the explorer offset and buffers, matching orbitvim's module order.
+The tabline shows the explorer offset and the current tab's buffers.
+A pristine unnamed buffer adds no entry.
+Editing an unnamed buffer adds a `[No Name]` entry.
+The tabline stays hidden while the current tab has no entries.
 The separator uses the editor background from the nvim-tree split through the tabline.
 Trouble loads on `LspAttach` and owns symbol requests and refreshes.
 The statusline reuses one symbol provider and never loads plugins from its render loop.

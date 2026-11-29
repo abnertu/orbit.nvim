@@ -14,6 +14,15 @@ local function options()
   return { tabline = vim.go.tabline, showtabline = vim.go.showtabline }
 end
 
+local function refresh_visibility()
+  if owned and vim.go.tabline == expression then
+    local show = require("orbit.modules.tabline.render").has_entries() and 2 or 0
+    if vim.go.showtabline ~= show then
+      vim.go.showtabline = show
+    end
+  end
+end
+
 local function sync(active)
   pcall(vim.api.nvim_del_augroup_by_name, group_name)
   local buffers = require("orbit.buffers")
@@ -24,6 +33,21 @@ local function sync(active)
 
   buffers.attach("tabline")
   local group = vim.api.nvim_create_augroup(group_name, { clear = true })
+  vim.api.nvim_create_autocmd({
+    "BufAdd",
+    "BufDelete",
+    "BufEnter",
+    "BufFilePost",
+    "BufModifiedSet",
+    "BufWipeout",
+    "TabEnter",
+  }, {
+    group = group,
+    callback = function()
+      vim.schedule(refresh_visibility)
+    end,
+    desc = "Update visibility when the tab's buffer entries change",
+  })
   vim.api.nvim_create_autocmd("ColorScheme", {
     group = group,
     callback = function()
@@ -53,7 +77,7 @@ function M.setup(opts)
       original, owned = options(), true
     end
 
-    vim.go.tabline, vim.go.showtabline = expression, 2
+    vim.go.tabline = expression
   elseif owned then
     -- Keep a tab line the user set after Orbit took ownership.
     if vim.go.tabline == expression then
@@ -64,6 +88,7 @@ function M.setup(opts)
   end
 
   sync(owned)
+  refresh_visibility()
 end
 
 return M

@@ -26,12 +26,59 @@ end
 
 vim.go.tabline, vim.go.showtabline = "user tabline", 1
 
-check("setup owns the tab line and shows this tab's buffers in order", function()
+check("a pristine unnamed buffer keeps the tab line hidden until edited", function()
+  local job = vim.fn.jobstart(
+    { vim.v.progpath, "--embed", "--headless", "-i", "NONE", "-u", "NONE" },
+    {
+      rpc = true,
+    }
+  )
+  assert(job > 0, "cannot start child Neovim")
+  local function call(method, ...)
+    return vim.rpcrequest(job, method, ...)
+  end
+  local function visibility(expected, message)
+    assert(
+      vim.wait(2000, function()
+        return call("nvim_get_option_value", "showtabline", {}) == expected
+      end),
+      message
+    )
+  end
+  local function label()
+    local expression = call("nvim_get_option_value", "tabline", {})
+    return call("nvim_eval_statusline", expression, { use_tabline = true }).str
+  end
+  local ok, err = pcall(function()
+    call("nvim_ui_attach", 100, 20, { rgb = true })
+    call("nvim_exec_lua", "vim.opt.rtp:prepend(...); require('orbit').setup()", { root })
+    visibility(0, "a new editing session has no buffer entry")
+    call("nvim_input", "iunsaved<Esc>")
+    visibility(2, "editing an unnamed buffer must show the tab line")
+    assert(label():find("[No Name]", 1, true), label())
+    call("nvim_command", "tabnew")
+    visibility(0, "a different pristine tab has no entries")
+    call("nvim_command", "tabclose")
+    visibility(2, "the tab with unsaved contents must show its entry again")
+    assert(label():find("[No Name]", 1, true), label())
+    call("nvim_command", "silent undo")
+    visibility(0, "returning to a pristine unnamed buffer hides the tab line")
+  end)
+  vim.fn.jobstop(job)
+  assert(ok, err)
+end)
+
+check("named buffers appear in order and pristine placeholders stay hidden", function()
   orbit.setup()
-  assert(vim.go.showtabline == 2 and require("orbit.buffers").attached("tabline"))
   vim.cmd.edit(vim.fn.fnameescape(file("alpha.txt")))
   vim.cmd.edit(vim.fn.fnameescape(file("beta.txt")))
+  local scratch = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_set_current_buf(scratch)
+  assert(vim.wait(1000, function()
+    return vim.go.showtabline == 2
+  end))
   local text = rendered()
+  assert(not text:find("[No Name]", 1, true), text)
   local alpha, beta = text:find("alpha.txt", 1, true), text:find("beta.txt", 1, true)
   assert(alpha and beta and alpha < beta, text)
 end)
@@ -200,6 +247,21 @@ check("real mouse clicks select and close buffers", function()
       return column("right.txt") == -1
     end, "close click left the buffer")
     assert(current() == "left.txt")
+
+    vim.rpcrequest(job, "nvim_command", "enew")
+    vim.rpcrequest(job, "nvim_input", "iunsaved<Esc>")
+    wait(function()
+      return column("[No Name]") >= 0
+    end, "the edited unnamed buffer needs an entry")
+    local unnamed = vim.rpcrequest(job, "nvim_get_current_buf")
+    click(column("left.txt") + 1)
+    wait(function()
+      return current() == "left.txt"
+    end, "click did not leave the unnamed buffer")
+    click(column("[No Name]") + 1)
+    wait(function()
+      return vim.rpcrequest(job, "nvim_get_current_buf") == unnamed
+    end, "click did not select the unnamed buffer")
   end)
   vim.fn.jobstop(job)
   assert(ok, err)

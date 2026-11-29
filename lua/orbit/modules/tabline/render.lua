@@ -110,6 +110,18 @@ local function tab(buffer, label, current, available)
     width
 end
 
+---@return integer[]
+local function visible_buffers()
+  return vim.tbl_filter(function(buffer)
+    return vim.api.nvim_buf_get_name(buffer) ~= "" or vim.bo[buffer].modified
+  end, require("orbit.buffers").list())
+end
+
+---@return boolean
+function M.has_entries()
+  return #visible_buffers() > 0
+end
+
 ---@return string
 function M.render()
   local width = offset()
@@ -117,7 +129,7 @@ function M.render()
     width > 0 and ("%#OrbitTbOffset#" .. string.rep(" ", width - 1) .. "%#OrbitTbOffsetSep#│")
       or "",
   }
-  local buffers = require("orbit.buffers").list()
+  local buffers = visible_buffers()
   local names = labels(buffers)
   local current = vim.api.nvim_get_current_buf()
   -- Keep the current buffer visible when labels exceed the free width.
