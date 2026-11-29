@@ -67,9 +67,9 @@ function M.activate(event)
   assert(state == "pending", "plugin startup is not enabled")
 
   local previous = {}
-  local replay = event and replay_events[event.event] and event.buf
+  local replay = event and replay_events[event.event] and event.buf and event
   if replay then
-    for _, item in ipairs(vim.api.nvim_get_autocmds({ event = event.event })) do
+    for _, item in ipairs(vim.api.nvim_get_autocmds({ event = replay.event })) do
       previous[item.group or ("id:" .. tostring(item.id or item.callback or item.command))] = true
     end
   end
@@ -117,18 +117,18 @@ function M.activate(event)
 
   state = "loaded"
   if replay then
-    for _, item in ipairs(vim.api.nvim_get_autocmds({ event = event.event })) do
+    for _, item in ipairs(vim.api.nvim_get_autocmds({ event = replay.event })) do
       local key = item.group or ("id:" .. tostring(item.id or item.callback or item.command))
       if not previous[key] then
         previous[key] = true
         if item.group then
-          vim.api.nvim_exec_autocmds(event.event, {
+          vim.api.nvim_exec_autocmds(replay.event, {
             group = item.group,
-            buffer = event.buf,
+            buffer = replay.buf,
             modeline = false,
           })
         elseif
-          event.event == "UIEnter"
+          replay.event == "UIEnter"
           and item.id
           and item.once
           and type(item.callback) == "function"
@@ -138,11 +138,11 @@ function M.activate(event)
           vim.api.nvim_del_autocmd(item.id)
           item.callback({
             id = item.id,
-            event = event.event,
-            buf = event.buf,
-            match = event.match or "",
-            file = event.file or "",
-            data = event.data,
+            event = replay.event,
+            buf = replay.buf,
+            match = replay.match or "",
+            file = replay.file or "",
+            data = replay.data,
           })
         end
       end

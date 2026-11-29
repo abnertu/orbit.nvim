@@ -44,8 +44,8 @@ local profiles = {
   { executable = "powershell.exe", interactive = interactive_flags, options = command_options },
 }
 
----@type table<Orbit.TerminalShellOption, Orbit.TerminalShellEntry>?
-local entries
+---@type table<Orbit.TerminalShellOption, Orbit.TerminalShellEntry>
+local entries = {}
 local active, writing = false, false
 local observing = false
 ---@type table<Orbit.TerminalShellOption, Orbit.TerminalShellValue>?
@@ -65,8 +65,7 @@ end
 
 ---Keep provenance after release: restoring values cannot clear Neovim's was_set bit.
 local function refresh()
-  if not entries then
-    entries = {}
+  if next(entries) == nil then
     for name, value in pairs(values()) do
       local info = vim.api.nvim_get_option_info2(name, {})
       entries[name] = {
@@ -227,7 +226,9 @@ function M.setup(enabled)
       end
     end
 
-    local selected = profile(split(desired.shell)[1] or "")
+    local shell = desired.shell
+    assert(type(shell) == "string")
+    local selected = profile(split(shell)[1] or "")
     if selected then
       for name, value in pairs(selected.options) do
         if not entries[name].explicit then

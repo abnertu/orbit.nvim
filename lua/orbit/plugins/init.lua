@@ -5,7 +5,7 @@ local path = assert(
   "orbit.nvim module manifest is missing"
 )
 local manifest = vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
----@type LazySpec
+---@type LazyPluginSpec[]
 local specs = {}
 
 for _, name in ipairs(manifest.order) do
@@ -15,7 +15,9 @@ for _, name in ipairs(manifest.order) do
     local entries = module.spec()
     assert(vim.islist(entries), "invalid Lazy spec list from orbit module " .. name)
     -- Key icons are which-key metadata. Lazy passes unknown key fields to vim.keymap.set.
-    vim.list_extend(specs, require("orbit.modules.keyguide.icons").strip(entries))
+    local stripped = require("orbit.modules.keyguide.icons").strip(entries)
+    ---@cast stripped LazyPluginSpec[]
+    vim.list_extend(specs, stripped)
   end
 end
 

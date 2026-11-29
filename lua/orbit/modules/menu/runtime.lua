@@ -2,16 +2,7 @@
 local M = {}
 local installed = false
 
----@class Orbit.MenuMapping
----@field lhs string
----@field rhs? string
----@field callback? function
----@field noremap integer
----@field silent integer
----@field expr integer
----@field nowait integer
----@field desc? string
----@field buffer integer
+---@alias Orbit.MenuMapping vim.api.keyset.get_keymap
 
 ---@class Orbit.MenuOwnedMap
 ---@field mode string
@@ -199,6 +190,7 @@ function M.install()
 
   local mappings = require("menu.mappings")
   local auto_close = mappings.auto_close
+  ---@diagnostic disable-next-line: duplicate-set-field
   mappings.auto_close = function()
     if active then
       own_input()

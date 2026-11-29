@@ -188,6 +188,7 @@ function M.compose(layout, win)
 
       output[#output + 1] = item.text
     else
+      ---@cast item Orbit.StatuslineChild
       local text = evaluate(item, ctx, default)
       if text ~= "" then
         if pending then

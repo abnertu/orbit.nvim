@@ -101,7 +101,7 @@ check("TypeScript diagnostics remove only exact duplicates from tsserver", funct
       { source = "typescript", message = "Repeated", range = { start = { line = 1 } } },
     },
   }
-  local ok, result = pcall(runtime.publish_typescript_diagnostics, nil, data, { client_id = 1 }, {})
+  local ok, result = pcall(runtime.publish_typescript_diagnostics, nil, data, { client_id = 1 })
   vim.lsp.diagnostic.on_publish_diagnostics = original
   assert(ok and result == "handled")
   assert(#seen == 3)

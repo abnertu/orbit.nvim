@@ -192,6 +192,8 @@ function M.apply_highlights(refresh, requested_scheme)
     local highlight = vim.api.nvim_get_hl(0, { name = name, link = false, create = false })
     if highlight.bg and highlight.bg ~= editor_background then
       highlight.bg = editor_background
+      -- Resolved get_hl attributes can be passed back to set_hl.
+      ---@diagnostic disable-next-line: param-type-mismatch
       vim.api.nvim_set_hl(0, name, highlight)
     end
   end

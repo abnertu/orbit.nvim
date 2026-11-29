@@ -12,6 +12,7 @@ function M.setup(opts)
   local dotnet = require("dotnet-cli")
   dotnet.setup(opts)
   local open = dotnet.open
+  ---@diagnostic disable-next-line: duplicate-set-field
   dotnet.open = function()
     open()
     local state = require("comet.state")

@@ -78,7 +78,7 @@ function M.setup(opts)
     return
   end
 
-  local sql = opts.sql_injections
+  local sql = assert(opts.sql_injections)
   local query = vim.treesitter.query
   query.add_predicate("orbit-sql-string-supported?", function(match, _, source, spec)
     return supported(captured(match, spec[2]), source)

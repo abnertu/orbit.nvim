@@ -86,7 +86,8 @@ function M.setup_from_file(path)
 
   -- Keep the selected file as the command target across reloads. A path
   -- explicitly declared inside that file has higher precedence.
-  local command_values = source.modules and source.modules.commands
+  local modules = source and source.modules
+  local command_values = modules and modules.commands
   if not command_values or command_values.path == nil then
     options.modules.commands.path = settings.path(path)
   end

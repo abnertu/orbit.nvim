@@ -6,8 +6,8 @@ local M = {}
 ---@return string glyph
 ---@return string highlight
 function M.file(path, background)
-  local fallback = require("orbit.modules.icons.colors")
-  fallback = fallback.group(fallback.default)
+  local colors = require("orbit.modules.icons.colors")
+  local fallback = colors.group(colors.default)
   local glyph, source = "󰈚", fallback
   local icon, group = require("orbit.modules.icons.provider").file(vim.fn.fnamemodify(path, ":t"))
   if icon then

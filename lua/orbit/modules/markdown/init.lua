@@ -3,8 +3,6 @@ local M = {}
 ---@type Orbit.MarkdownOptions?
 local accepted
 
----@alias Orbit.ObsidianFrontmatter {id?: string|number, aliases?: string[], tags?: string[], created?: string, modified?: string, [string]: unknown}
-
 ---@class Orbit.MarkdownOptions # Markdown preview integration.
 ---@field enabled? boolean @default(true) @restart(true) # Enable Markdown integration.
 ---@field preview? boolean @default(true) @restart(true) # Include Markdown preview plugin.
@@ -70,7 +68,7 @@ function M.spec()
         return require("orbit.modules.markdown.notes").options(c.vault)
       end,
       ---@param _ LazyPlugin
-      ---@param opts obsidian.config
+      ---@param opts Orbit.ObsidianOptions
       config = function(_, opts)
         require("orbit.modules.markdown.notes").setup(opts, c.note_highlights)
       end,

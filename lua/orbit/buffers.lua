@@ -145,6 +145,7 @@ function M.close(buffer)
     end
   end
 
+  ---@type integer?
   local replacement = list[index + 1] or list[index - 1]
   if replacement == buffer then
     replacement = nil

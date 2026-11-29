@@ -2,7 +2,6 @@ local M = {}
 
 ---@alias Orbit.ColorsSnapshot {options?: Orbit.ColorsOptions, lsp: boolean, lsp_original?: boolean}
 ---@type Orbit.ColorsOptions?
----@type Orbit.ColorsOptions?
 local accepted
 
 ---@class Orbit.ColorsOptions # Color previews for hex codes and LSP document colors.
@@ -24,7 +23,7 @@ end
 function M.restore(snapshot)
   accepted = snapshot.options and vim.deepcopy(snapshot.options) or nil
   local runtime = require("orbit.modules.colors.runtime")
-  runtime.set_hex(accepted ~= nil and accepted.enabled and accepted.hex, accepted)
+  runtime.set_hex(accepted ~= nil and accepted.enabled == true and accepted.hex == true, accepted)
   runtime.set_lsp_original(snapshot.lsp_original)
   vim.lsp.document_color.enable(snapshot.lsp)
 end
@@ -33,7 +32,7 @@ end
 function M.setup(opts)
   accepted = require("orbit.config").resolve_module("colors", opts)
   local runtime = require("orbit.modules.colors.runtime")
-  runtime.set_hex(accepted.enabled and accepted.hex, accepted)
+  runtime.set_hex(accepted.enabled == true and accepted.hex == true, accepted)
   runtime.set_lsp(accepted.enabled, accepted.lsp, accepted)
 end
 

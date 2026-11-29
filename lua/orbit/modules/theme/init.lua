@@ -50,7 +50,6 @@ function M.spec()
       "folke/tokyonight.nvim",
       lazy = false,
       priority = 1000,
-      ---@type tokyonight.Config
       opts = {},
       ---@param _ LazyPlugin
       ---@param opts tokyonight.Config

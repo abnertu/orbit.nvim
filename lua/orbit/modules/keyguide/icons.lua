@@ -10,9 +10,15 @@ local M = {}
 local function collect(specs, entries)
   for _, spec in ipairs(type(specs) == "table" and specs or {}) do
     if type(spec) == "table" then
-      for _, key in ipairs(type(spec.keys) == "table" and spec.keys or {}) do
-        if type(key) == "table" and key.icon then
-          entries[#entries + 1] = { key[1], mode = key.mode, icon = key.icon }
+      local keys = spec.keys
+      if type(keys) == "table" then
+        for _, key in ipairs(keys) do
+          if type(key) == "table" then
+            ---@cast key Orbit.KeyguideIcon
+            if key.icon then
+              entries[#entries + 1] = { key[1], mode = key.mode, icon = key.icon }
+            end
+          end
         end
       end
       collect(spec.dependencies, entries)

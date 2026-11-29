@@ -96,6 +96,8 @@ function M.spec()
             end,
           },
         },
+        -- Conform accepts a boolean to disable its format-on-save hooks.
+        ---@diagnostic disable-next-line: assign-type-mismatch
         format_on_save = c.format_on_save and {
           timeout_ms = c.timeout_ms,
         } or false,

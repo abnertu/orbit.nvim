@@ -64,7 +64,7 @@ function M.add_bin_to_path(mode)
 end
 
 ---@param opts Orbit.MasonHangar
----@return LazySpec
+---@return LazyPluginSpec[]
 local function hangar_spec(opts)
   return {
     { "MunifTanjim/nui.nvim", lazy = true },
@@ -83,7 +83,7 @@ local function hangar_spec(opts)
 end
 
 ---@param c Orbit.MasonOptions
----@return LazySpec
+---@return LazyPluginSpec
 local function mason_spec(c)
   return {
     "williamboman/mason.nvim",
@@ -115,7 +115,7 @@ function M.spec()
   end
 
   local c = vim.deepcopy(accepted)
-  ---@type LazySpec
+  ---@type LazyPluginSpec[]
   local result = {}
   if c.enabled then
     result[#result + 1] = mason_spec(c)

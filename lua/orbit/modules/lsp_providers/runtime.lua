@@ -40,8 +40,7 @@ end
 ---@param err? lsp.ResponseError
 ---@param result lsp.PublishDiagnosticsParams
 ---@param ctx lsp.HandlerContext
----@param config? vim.diagnostic.Opts
-function M.publish_typescript_diagnostics(err, result, ctx, config)
+function M.publish_typescript_diagnostics(err, result, ctx)
   if result and result.diagnostics then
     local seen, filtered = {}, {}
     for _, diagnostic in ipairs(result.diagnostics) do
@@ -67,7 +66,7 @@ function M.publish_typescript_diagnostics(err, result, ctx, config)
     result = vim.tbl_extend("force", result, { diagnostics = filtered })
   end
 
-  return vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx, config)
+  return vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
 end
 
 ---@param opts Orbit.LspProvidersOptions

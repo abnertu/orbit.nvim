@@ -81,7 +81,8 @@ function M.setup(opts)
   elseif owned then
     -- Keep a tab line the user set after Orbit took ownership.
     if vim.go.tabline == expression then
-      vim.go.tabline, vim.go.showtabline = original.tabline, original.showtabline
+      local saved = assert(original)
+      vim.go.tabline, vim.go.showtabline = saved.tabline, saved.showtabline
     end
 
     owned, original = false, nil

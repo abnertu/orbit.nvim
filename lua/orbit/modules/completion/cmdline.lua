@@ -86,6 +86,7 @@ function M.install(cmdline_enabled)
   events.suppress_events_for_callback = suppress
   if cmdline_enabled then
     assert(type(events.listen) == "function", "unsupported Blink commandline listener API")
+    ---@cast events Orbit.BlinkCmdlineEvents
     recover_first_input(events)
   end
 end

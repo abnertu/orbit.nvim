@@ -119,6 +119,8 @@ function M.spec()
         {
           "<leader>dw",
           function()
+            -- Without dimensions, DAP UI sizes the floating window to the buffer.
+            ---@diagnostic disable-next-line: missing-fields
             require("dapui").float_element("watches", { enter = true })
           end,
           desc = "Watches",

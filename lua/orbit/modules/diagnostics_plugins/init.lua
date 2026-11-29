@@ -31,6 +31,8 @@ end
 ---Reopen the LSP view to avoid stale syntax highlighting.
 function M.open_lsp_references()
   local trouble = require("trouble")
+  -- Trouble accepts a mode filter without a source.
+  ---@diagnostic disable-next-line: missing-fields
   trouble.close({ mode = "lsp" })
   trouble.open({
     mode = "lsp",
@@ -42,7 +44,9 @@ end
 
 local function todo_picker(keywords)
   -- Snacks owns this picker as a separate feature.
+  -- todo-comments registers this Snacks picker dynamically.
   local picker = require("snacks").picker
+  ---@cast picker {todo_comments: fun(opts?: {keywords: string[]})}
   if keywords then
     picker.todo_comments({ keywords = keywords })
   else

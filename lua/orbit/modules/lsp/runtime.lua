@@ -65,7 +65,9 @@ function M.setup(opts)
           end
         end,
       }, configs.get(name))
-      local registered, failure = pcall(vim.lsp.config, name, config)
+      local registered, failure = pcall(function()
+        vim.lsp.config(name, config)
+      end)
       if registered then
         local enabled, reason = pcall(vim.lsp.enable, name)
         if enabled then

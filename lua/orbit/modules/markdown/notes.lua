@@ -1,7 +1,11 @@
 -- Obsidian's optional vault is configured only at the Lazy callback boundary.
 local M = {}
 
----@param note obsidian.Note
+---@alias Orbit.ObsidianFrontmatter {id?: string|number, aliases?: string[], tags?: string[], created?: string, modified?: string, [string]: unknown}
+---@alias Orbit.ObsidianNote {id?: string|number, aliases?: string[], tags?: string[], metadata?: table<string, unknown>}
+---@alias Orbit.ObsidianOptions {legacy_commands: boolean, workspaces: {name: string, path: string}[], frontmatter: {func: fun(note: Orbit.ObsidianNote): Orbit.ObsidianFrontmatter}}
+
+---@param note Orbit.ObsidianNote
 ---@return Orbit.ObsidianFrontmatter
 function M.frontmatter(note)
   if note.id == "AGENTS" or note.id == "CLAUDE" or note.id == "SKILL" then
@@ -28,7 +32,7 @@ function M.frontmatter(note)
 end
 
 ---@param vault string
----@return obsidian.config
+---@return Orbit.ObsidianOptions
 function M.options(vault)
   return {
     legacy_commands = false,
@@ -80,7 +84,7 @@ local function conceal_markdown(buffer)
   end
 end
 
----@param opts obsidian.config
+---@param opts Orbit.ObsidianOptions
 ---@param highlights? boolean
 function M.setup(opts, highlights)
   require("obsidian").setup(opts)
