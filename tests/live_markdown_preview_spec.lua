@@ -1,6 +1,8 @@
 -- Build markdown-preview.nvim through Orbit and drive a real headless browser.
 -- Requires Git, network and Chrome or Edge; ORBIT_BROWSER overrides the path.
 -- A small Lua WebSocket client speaks the Chrome DevTools Protocol over vim.uv.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: missing-fields, need-check-nil, param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local bit = require("bit")

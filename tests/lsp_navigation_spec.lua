@@ -1,4 +1,6 @@
 -- Drive the original navigation keys through a real, hermetic LSP client.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field, return-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 vim.keymap.set("n", "gd", "<cmd>echo 'user definition'<cr>")

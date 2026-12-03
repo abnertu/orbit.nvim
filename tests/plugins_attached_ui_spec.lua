@@ -1,4 +1,6 @@
 -- An attached UI starts installed Lazy during setup; a missing checkout waits for demand.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 
 if arg[1] ~= "child" then

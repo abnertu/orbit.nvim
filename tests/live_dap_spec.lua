@@ -1,5 +1,7 @@
 -- Real pinned nvim-dap client against a Lua-owned DAP TCP adapter.
 -- The fixture provides the wire protocol, not a mock of the nvim-dap API.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: missing-parameter
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 

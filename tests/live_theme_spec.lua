@@ -1,5 +1,7 @@
 -- Exercise pinned tokyonight through the theme owner's Lazy config.
 -- This test intentionally uses network and runs outside hermetic suites.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: need-check-nil, param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local lock = dofile(root .. "/tests/support/live_lock.lua")

@@ -1,4 +1,6 @@
 -- Real LuaLS and LazyDev must resolve annotation-only libraries and offer typed completion.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: need-check-nil, param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local server = vim.env.ORBIT_LUA_LANGUAGE_SERVER or vim.fn.exepath("lua-language-server")

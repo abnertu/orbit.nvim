@@ -1,4 +1,6 @@
 -- Hermetic owner contracts; real mouse and upstream UI run separately.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: assign-type-mismatch, duplicate-set-field, missing-parameter, need-check-nil, param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local orbit = require("orbit")

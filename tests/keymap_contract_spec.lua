@@ -1,5 +1,7 @@
 -- Protect the key layout contract across every mapping owner: description
 -- casing, declared which-key groups and conflict-free prefixes.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: missing-parameter, param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local orbit = require("orbit")

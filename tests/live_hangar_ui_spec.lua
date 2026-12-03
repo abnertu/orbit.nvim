@@ -1,5 +1,7 @@
 -- Exercise the actual Hangar + NUI floating interface on Linux and Windows.
 -- A real upstream UI is rendered; the Neovim buffer/window APIs remain native.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: missing-parameter
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 

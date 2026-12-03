@@ -1,4 +1,6 @@
 -- Child-side observations; production Lazy specs and input handlers stay intact.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field, param-type-mismatch, undefined-field
 ---@class Orbit.LiveCompletionOptions
 ---@field site string
 ---@field installed string

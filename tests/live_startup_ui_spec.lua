@@ -1,4 +1,6 @@
 -- Explicit network integration; hermetic startup coverage stays separate.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local workspace = vim.fn.tempname() .. " live startup with spaces"
 local windows = vim.fn.has("win32") == 1

@@ -1,4 +1,6 @@
 -- Exercise Completion's real callbacks without fetching external plugins.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field, missing-fields, need-check-nil, param-type-mismatch, redundant-parameter
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local orbit = require("orbit")

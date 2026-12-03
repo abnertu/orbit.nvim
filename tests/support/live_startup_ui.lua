@@ -1,4 +1,6 @@
 -- Child observations around native startup and real upstream plugins.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field, param-type-mismatch
 ---@class Orbit.LiveStartupOptions
 ---@field site string
 ---@field installed string

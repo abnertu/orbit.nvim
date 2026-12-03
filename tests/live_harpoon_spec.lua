@@ -1,5 +1,7 @@
 -- Exercise the actual pinned Harpoon fork and Plenary without plugin mocks.
 -- This suite requires Git and network; keep it outside hermetic validation.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 

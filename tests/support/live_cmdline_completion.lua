@@ -1,4 +1,6 @@
 -- Child observations keep production providers, demand events, and mappings intact.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field, param-type-mismatch
 ---@class Orbit.LiveCmdlineOptions
 ---@field site string
 ---@field installed string

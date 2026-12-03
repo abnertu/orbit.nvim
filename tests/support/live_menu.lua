@@ -1,4 +1,6 @@
 -- Child fixture observes production menu input and real upstream window state.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field, need-check-nil, param-type-mismatch
 ---@class Orbit.LiveMenuOptions
 ---@field site string
 ---@field installed string

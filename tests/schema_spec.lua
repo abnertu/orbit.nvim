@@ -1,4 +1,6 @@
 -- Behavioral tests for LuaDoc-driven schema generation and validation.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: need-check-nil, param-type-mismatch, undefined-field
 local script = debug.getinfo(1, "S").source:sub(2)
 local root = vim.fn.fnamemodify(script, ":p:h:h")
 vim.opt.rtp:prepend(root)

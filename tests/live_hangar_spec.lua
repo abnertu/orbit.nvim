@@ -1,6 +1,8 @@
 -- Verify real pinned Hangar state persistence, and that Hangar itself gates
 -- Orbit's real LSP, conform, nvim-lint and nvim-dap owners from saved state.
 -- This uses the actual upstream plugins, with no Hangar module stubs.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field, missing-parameter, need-check-nil, param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 

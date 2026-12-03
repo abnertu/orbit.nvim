@@ -1,5 +1,7 @@
 -- Build the native completion helpers through Orbit's Lazy callbacks.
 -- Requires Git, network, make and a C compiler; missing tools fail the test.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: missing-fields, need-check-nil, param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 -- LuaSnip's jsregexp Makefile does not quote include paths, so avoid spaces here.

@@ -1,4 +1,6 @@
 -- Real embedded UI startup with isolated storage and no external plugins.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: return-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local windows = vim.fn.has("win32") == 1
 local passed = 0

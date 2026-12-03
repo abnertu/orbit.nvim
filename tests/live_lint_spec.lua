@@ -1,5 +1,7 @@
 -- Verify actual pinned nvim-lint diagnostic publication via the Orbit event owner.
 -- Uses Git --version as a portable process, not a mocked plugin.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 

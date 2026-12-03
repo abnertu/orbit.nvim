@@ -1,5 +1,7 @@
 -- Launch and attach real debugpy sessions through Orbit's DAP owner.
 -- Requires Git, network and Python; missing tools fail the test.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: missing-parameter, need-check-nil, param-type-mismatch, undefined-field
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local windows = vim.fn.has("win32") == 1

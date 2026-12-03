@@ -1,5 +1,7 @@
 -- Install and uninstall a real Mason package through Orbit's Mason owner.
 -- Requires Git and network. The Mason root and registry are isolated and pinned.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: need-check-nil, param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local windows = vim.fn.has("win32") == 1

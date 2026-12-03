@@ -1,6 +1,8 @@
 -- Run a real Roslyn language server through Orbit's specialist provider.
 -- Requires Git, network and the .NET 10 SDK; missing tools fail the test.
 -- The server is the NuGet tool roslyn-language-server, installed per test.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: missing-parameter, need-check-nil, param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local windows = vim.fn.has("win32") == 1

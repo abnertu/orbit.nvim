@@ -1,4 +1,6 @@
 -- A silent colon mapping suppresses the first native cmdline UI event.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: return-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local job = vim.fn.jobstart(
   { vim.v.progpath, "--embed", "--headless", "-i", "NONE", "-u", "NONE" },

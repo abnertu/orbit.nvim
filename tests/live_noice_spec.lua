@@ -1,5 +1,7 @@
 -- Exercise real pinned Noice and NUI through the orbit Lazy config callback.
 -- Requires Git and network; this test is separate from hermetic validation.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: missing-fields, missing-parameter, need-check-nil, param-type-mismatch, undefined-field
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 

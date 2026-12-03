@@ -1,4 +1,6 @@
 -- Child-only observations around real startup; runtime behavior stays with Orbit.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field
 ---@class Orbit.StartupTestOptions
 ---@field root string
 ---@field lazy string

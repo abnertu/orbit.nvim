@@ -1,6 +1,8 @@
 -- Check file icon colors through the real mini.icons adapter and nvim-tree.
 -- Names with their own provider icon, such as init.lua, keep the provider color.
 -- This test intentionally uses network and runs outside hermetic suites.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: param-type-mismatch
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local lock = dofile(root .. "/tests/support/live_lock.lua")

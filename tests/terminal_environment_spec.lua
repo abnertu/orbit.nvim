@@ -1,4 +1,6 @@
 -- Protect child command lookup without changing Neovim's inherited environment.
+-- LuaLS cannot type these test doubles, fake plugin shapes or values that earlier assertions check.
+---@diagnostic disable: duplicate-set-field, need-check-nil
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 require("orbit").setup({ modules = { terminal = { startinsert = false } } })
