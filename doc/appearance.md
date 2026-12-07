@@ -50,7 +50,7 @@ Runtime rendering does not import nv-base46 or nv-ui.
 | Diagnostics | Severity colors, virtual backgrounds, inlay hints and terminal-aware underlines | `theme/runtime.lua` |
 | Plugin UI | Blink, Git, nvim-tree, Mason, which-key, TODO and icon compatibility groups | `theme/plugins.lua` |
 | Custom UI | Hangar, Noice, Snacks, Harpoon and Volt menu colors | `theme/runtime.lua` |
-| Statusline | Flat text with a mode color bar and dim dividers; file and symbol paths; Git counts, diagnostics and unusual file formats | `statusline/` |
+| Statusline | Flat text with a mode color bar and dim dividers; file and symbol paths; Git counts, diagnostics, search and selection counts, and unusual file formats | `statusline/` |
 | Tabline | Explorer offset, 21-cell buffer entries, colored icons and separate modified and close colors | `tabline/` |
 | Debugger | Breakpoint, condition, rejected, logpoint and stopped signs | `dap/runtime.lua` |
 

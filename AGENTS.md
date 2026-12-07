@@ -121,3 +121,5 @@
 - Keep user installation and configuration instructions in `README.md`.
 - Read [architecture](doc/architecture.md) before changing module boundaries.
 - Read [settings](doc/settings.md) before changing saved settings or validation behavior.
+- Keep commands and keys in [keys](doc/keys.md), and recipes and CI in [development](doc/development.md).
+- Record the README media only with the [demo recorder](doc/assets/demo/README.md). Do not edit a recorded file.

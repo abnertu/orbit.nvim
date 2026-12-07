@@ -1,28 +1,34 @@
 # orbit.nvim
 
-orbit.nvim is a modular Neovim configuration. Each feature is a module with its own validated settings, and a generated JSON Schema documents every option.
+orbit.nvim is a modular Neovim configuration for Linux and Windows. Each feature is a module with its own validated settings.
 
-[![Validate](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml?query=branch%3Amain) [![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io/)
+[![Validate](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml?query=branch%3Amain) [![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Features
+![The dashboard, the file picker, a file with Git signs, the key guide, the saved settings and a terminal split](doc/assets/demo.gif)
 
-- Native editor defaults, key mappings, terminals, statusline, tabline and color previews.
-- Optional plugin integrations through Lazy: Snacks, Blink, LuaSnip, Noice, Oil, nvim-tree, Harpoon, Trouble, Edgy and more.
-- Language tools: native LSP, Roslyn, TypeScript tools, Conform, nvim-lint, SQLFluff, Tree-sitter, nvim-dap with debugpy and CoreCLR.
-- Managed tool state through Hangar and Mason.
-- Saved JSON settings with validation, reload and an optional file watcher.
-- Equal support for Linux and Windows.
+A [recorder](doc/assets/demo/README.md) made this GIF and the screenshots below in a disposable session at real speed.
 
-The statusline is flat text with a mode color bar. It shows file and symbol paths, Git counts, diagnostics, search and selection counts. Trouble supplies symbols after LSP attachment.
-The tabline retains file icon colors. The editor highlights the current line number by default.
+## What it does
 
-## Requirements
+- Native editor defaults, key mappings, terminals, a statusline, a tabline and color previews need no plugin.
+- Optional plugins load through Lazy at locked commits: Snacks, Blink, LuaSnip, Noice, Oil, nvim-tree, Harpoon, Trouble, Edgy and more.
+- Language tools cover native LSP, Roslyn, TypeScript tools, Conform, nvim-lint, SQLFluff, Tree-sitter, and nvim-dap with debugpy and CoreCLR.
+- Hangar and Mason manage the tool state.
+- Saved JSON settings have validation, reload and an optional file watcher. A generated JSON Schema documents every option.
+
+| Dashboard | Editing | Hangar |
+| --- | --- | --- |
+| ![The dashboard with its menu](doc/assets/dashboard.png) | ![A Lua file with Tree-sitter colors, the tabline, the statusline and Git signs](doc/assets/editing.png) | ![The Hangar tool view](doc/assets/hangar.png) |
+
+The Hangar screenshot shows a session with no installed tool.
+
+## Install
+
+orbit.nvim needs these tools:
 
 - Neovim 0.12 or newer.
 - Git, to install orbit.nvim and optional plugins.
 - External tools only for the features that use them, for example `dotnet` for Roslyn or `node` for TypeScript tools.
-
-## Install
 
 ### As your configuration directory
 
@@ -58,13 +64,27 @@ require("orbit").setup({
 
 `:packadd` loads Orbit's plugin and `after` files before `setup()` runs, not only its Lua modules.
 
+### A release
+
+orbit.nvim follows [Semantic Versioning](https://semver.org/). Tags are bare versions, such as `1.1.0`. [CHANGELOG](CHANGELOG.md) lists the changes for each release.
+
+To install a release, check out its tag in the package directory:
+
+```sh
+git -C <data-dir>/site/pack/orbit/start/orbit.nvim checkout 1.1.0
+```
+
+### Without an installation
+
 To try orbit.nvim without changing your configuration, run this command in the repository:
 
 ```sh
 nvim --clean --cmd "set rtp^=." -c "lua require('orbit').setup()"
 ```
 
-## Plugins
+## Configure
+
+### Plugins
 
 Most features load through Lazy. Both install methods above enable it.
 
@@ -76,7 +96,7 @@ Most features load through Lazy. Both install methods above enable it.
 - `import` selects the Lazy spec module. The default is `orbit.plugins`, which collects the specs of all enabled modules.
 - Plugin options apply only after a restart.
 
-## Configure modules
+### Modules
 
 Pass options for each module under `modules`:
 
@@ -100,7 +120,7 @@ require("orbit").setup({
 Use `---@type Orbit.Config` for Lua settings. Plugin options use upstream types, such as `snacks.Config` and `blink.cmp.Config`.
 LazyDev resolves installed plugin types from annotations without activating the plugins.
 
-## Saved settings
+### Saved settings
 
 Orbit can read options from a JSON file. The default path is `stdpath("data") .. "/settings.json"`.
 
@@ -118,95 +138,22 @@ end
 - `watch_settings(path)` reloads on change. `unwatch_settings()` stops it.
 - Fields marked restart-only apply after a restart. `get_pending_restart()` lists them.
 
+`:OrbitSettings` opens the file, and `:OrbitSettings reload` validates and applies it.
 Add `"$schema": "<orbit.nvim>/settings.schema.json"` to the file for editor completion. See [saved settings](doc/settings.md) for the merge rules.
 
-## Commands and keys
+## Documentation
 
-| Command | Owner | Action |
-| --- | --- | --- |
-| `:OrbitSettings` | commands | Open the settings file. It creates the file only when missing. |
-| `:OrbitSettings reload` | commands | Validate and apply the saved settings. |
-| `:OrbitSettings info` | commands | Show the accepted settings. |
-| `:TSInstallAll` | treesitter_plugins | Install every parser in the Hangar registry. |
-| `:ClearShada` | system | On Windows, remove stale ShaDa `*.tmp` files. |
-| `:PyrightReCreateStub` | python_tools | Regenerate a stub directory under `typings/`. |
-| `:Hangar` | mason | Enable, disable and order managed tools. |
-
-Orbit never replaces a user-defined command. Each module defines its keys in its LuaDoc settings. Disabling a module restores the mappings that it replaced. `<leader>?` lists all keys when the keyguide module is enabled.
-
-Which-key displays an icon beside each leader group and mapping, with one space before the text. Mapping descriptions use plain text.
-
-Leader keys group by purpose:
-
-| Prefix | Group | Examples |
-| --- | --- | --- |
-| `<leader>b` | buffer | `bb` find, `bd` close, `bD` close others, `bn` new, `ba` add to Harpoon |
-| `<leader>c` | code | `ca` code action, `cr` rename, `cd` line diagnostics, `cf` format, `cs` symbols, `cl` references, `cm` Hangar, `cn` .NET manager |
-| `<leader>d` | debug | `dt` breakpoint, `dB` conditional breakpoint, `dc` continue, `dg` run to cursor, `dq` terminate, `dp` REPL |
-| `<leader>f` | file/find | `ff` files, `fg` Git files, `fr` recent, `fe` focus tree, `fn` new file in tree, `fd` project root |
-| `<leader>g` | git | `gs` status, `gl` log, `gg` Lazygit; `gh` hunk: `ghs` stage, `ghr` reset, `ghp` preview, `ghb` blame line |
-| `<leader>s` | search | `sg` grep, `sk` keymaps, `st` TODO |
-| `<leader>t` | terminal | `th` horizontal, `tv` vertical |
-| `<leader>u` | ui | `ut` colorscheme, `uc` settings, `ue` side panels |
-| `<leader>x` | diagnostics | `xx` diagnostics, `xX` buffer diagnostics, `xl` location list, `xq` quickfix list (Trouble) |
-
-`]h` and `[h` go to the next and previous Git hunk. `<C-Left>` and `<C-Right>` resize nvim-tree only inside the tree.
-
-With an attached LSP, `gd`, `gD`, `gI`, `gy`, and `gR` navigate definitions, declarations, implementations, types, and references.
-Orbit restores prior buffer mappings after the last client detaches.
-
-`<leader>bd` uses Snacks buffer deletion when Snacks is active. Native buffer deletion also preserves split windows.
-Set `modules.terminal.enabled = false` to disable terminal actions without stopping saved sessions.
-
-Without an explicit `shell`, the terminal owner selects available pwsh, then Windows PowerShell, on Windows.
-Interactive PowerShell loads profiles and suppresses its startup banner. Explicit shell choices and flags take priority.
-External PowerShell commands skip profiles and use UTF-8 capture. `:make` collects diagnostics without live console output.
-Explicit command options take priority. Disabling the terminal owner restores its shell options and preserves later user changes.
-
-## Development
-
-Run the checks with [just](https://github.com/casey/just) on Linux or Windows:
-
-| Recipe | Checks |
+| Document | Content |
 | --- | --- |
-| `just format` | Format Lua files with StyLua. |
-| `just check-format` | Check Lua formatting without writing files. |
-| `just test` | Offline Lua suites and the startup smoke test. |
-| `just live` | Real plugins and tools. These suites need network and the tools that CI installs. |
-| `just schema` | Generated schema, schema contracts and saved settings. |
+| [Commands and keys](doc/keys.md) | The commands, the leader key groups, the LSP keys and the terminal shell rules. |
+| [Saved settings](doc/settings.md) | Validation, reload, the file watcher, writes and restart-only fields. |
+| [Appearance](doc/appearance.md) | Contrast floors, highlight owners, the statusline and the tabline. |
+| [Architecture](doc/architecture.md) | The module contract, ownership, plugin loading and startup events. |
+| [Development](doc/development.md) | The `just` recipes, schema generation and continuous integration. |
+| [Startup and performance](doc/performance.md) | The startup baseline and its limits. |
+| [Product acceptance](doc/product.md) | The completion target and its gates. |
+| [Demo recorder](doc/assets/demo/README.md) | How the GIF and the screenshots are recorded. |
 
-Install StyLua 2.6.0 for the formatting recipes.
+## License
 
-The `dev` module installs [telemetry.lua](https://github.com/Orbit-Lua/telemetry.lua) through Lazy. When its checkout exists, the recipes report through it.
-
-`just test terminal` runs only the suites whose path contains `terminal`. Each suite runs in its own Neovim process with private XDG directories. A missing tool fails its suite.
-
-`just live luadoc` checks Lua type resolution and completion with locked plugins.
-Install `lua-language-server` on `PATH` before running it locally.
-
-Module settings are LuaDoc annotations in each module's `init.lua`. After you change them, regenerate the schema:
-
-```sh
-nvim --headless -u NONE -l scripts/generate_schema.lua
-```
-
-Do not edit `settings.schema.json` by hand. Read [architecture](doc/architecture.md) before you change module boundaries.
-
-## Continuous integration
-
-- `validate.yml` runs `just check-format`, `just schema`, `just test` and `just live luadoc` on Linux and Windows.
-- Validation runs on pushes, pull requests and a daily schedule on `main`.
-- Live suites check out each plugin at its `lazy-lock.json` commit.
-- `live-upstream.yml` installs pinned tools and runs `just live` on Linux.
-- It runs on manual dispatch and on pushes or pull requests that change `lazy-lock.json` or live tests.
-- `release.yml` validates version tags before publishing. Releases do not run live suites.
-
-## Releases
-
-orbit.nvim follows [Semantic Versioning](https://semver.org/). Tags are bare versions, such as `1.1.0`. [CHANGELOG](CHANGELOG.md) lists the changes for each release.
-
-To install a release, check out its tag in the package directory:
-
-```sh
-git -C <data-dir>/site/pack/orbit/start/orbit.nvim checkout 1.1.0
-```
+[MIT](LICENSE)
