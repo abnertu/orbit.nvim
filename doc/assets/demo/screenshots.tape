@@ -1,6 +1,8 @@
 # Take the three README screenshots: the dashboard, a file with Git signs and the
 # Hangar tool view. Run it through record.lua, which supplies the output and the
 # session that the hidden line enters.
+# VHS writes a screenshot with its next frame. So each Screenshot has a Sleep after
+# it: the next key then cannot change the picture, and a hidden tape has no frame.
 
 Set Shell bash
 Set FontSize 15
@@ -29,6 +31,7 @@ Wait+Screen /Powered By/
 Wait+Screen /Neovim loaded/
 Sleep 1s
 Screenshot dashboard.png
+Sleep 500ms
 
 # The picker shows the count of its matches.
 Space
@@ -45,13 +48,13 @@ Sleep 5s
 Escape
 Wait+Screen /NORMAL/
 Screenshot editing.png
+Sleep 500ms
 
 Type ":Hangar"
 Enter
 Wait+Screen /mason package not found/
 Sleep 1s
 Screenshot hangar.png
-# VHS writes a screenshot with its next frame, and a hidden tape has no frame.
 Sleep 500ms
 
 Hide
