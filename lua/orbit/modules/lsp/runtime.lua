@@ -42,6 +42,59 @@ local function set_diagnostics(opts)
   })
 end
 
+-- Neovim drops an enabled config whose cmd executable is missing and writes only to lsp.log.
+-- Mirror its start conditions, so each activated server warns once in a session.
+---@param activated string[]
+local function warn_missing_executables(activated)
+  local warned = {}
+
+  ---@param buffer integer
+  local function inspect(buffer)
+    local buftype = vim.bo[buffer].buftype
+    local filetype = vim.bo[buffer].filetype
+    if (buftype ~= "" and buftype ~= "help") or filetype == "" then
+      return
+    end
+
+    for _, name in ipairs(activated) do
+      if not warned[name] and vim.lsp.is_enabled(name) then
+        -- A config that fails to resolve is Neovim's error to report, not this notice.
+        local resolved, config = pcall(function()
+          return vim.lsp.config[name]
+        end)
+        config = resolved and config or nil
+        local cmd = config and config.cmd
+        local filetypes = config and config.filetypes
+        if
+          (type(filetypes) ~= "table" or vim.tbl_contains(filetypes, filetype))
+          and type(cmd) == "table"
+          and type(cmd[1]) == "string"
+          and vim.fn.executable(cmd[1]) == 0
+        then
+          warned[name] = true
+          local reason = "executable %s is missing. Install it, or turn the server off."
+          vim.notify(("orbit.nvim LSP %s: " .. reason):format(name, cmd[1]), vim.log.levels.WARN)
+        end
+      end
+    end
+  end
+
+  vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("OrbitLspMissingExecutable", { clear = true }),
+    desc = "Warn once for an enabled language server without its executable",
+    callback = function(event)
+      inspect(event.buf)
+    end,
+  })
+
+  -- The owner activates at VeryLazy, after the startup buffers have their filetype.
+  for _, buffer in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buffer) then
+      inspect(buffer)
+    end
+  end
+end
+
 ---@param opts Orbit.LspOptions
 ---@return Orbit.LspActivation
 function M.setup(opts)
@@ -85,6 +138,7 @@ function M.setup(opts)
     end
   end
 
+  warn_missing_executables(activated)
   started = true
   return { activated = activated, failures = failures }
 end

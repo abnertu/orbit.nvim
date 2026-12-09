@@ -103,6 +103,7 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 - `mason` owns Mason, hangar.nvim and the Hangar registry. The registry is the canonical inventory of Mason packages, parsers and tool metadata.
 - hangar.nvim gates LSP, DAP, Conform, nvim-lint and Tree-sitter from saved state. No consumer calls Hangar.
 - `lsp` registers generic servers once at `VeryLazy`. It does not register Roslyn or TypeScript tools.
+- `lsp` warns once in a session for each enabled server whose `cmd` executable is missing. Neovim drops that server and writes only to `lsp.log`.
 - `lsp_providers` owns Roslyn and TypeScript tools. Roslyn selects a unique root solution. TypeScript tools removes semantic tokens and filters duplicate tsserver diagnostics.
 - `formatter` (Conform) and `linter` (nvim-lint) declare their tools; Hangar filters them. Each async operation belongs to one buffer and stops when the buffer is wiped.
 - `treesitter_plugins` owns parsers, context and autotag. `:TSInstallAll` installs the registry parsers.

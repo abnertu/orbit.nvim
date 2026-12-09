@@ -57,6 +57,7 @@ The session home holds these parts:
 
 The session has no Mason package. Luacheck and the JSON language server come from the pinned nixpkgs revision.
 Without them, the Luacheck linter and the JSON server report a missing executable on camera.
+The session has no Lua language server, so a Lua buffer shows the missing-executable warning for `lua_ls`.
 The JSON server reads `settings.schema.json`, so the settings beat shows the schema diagnostics.
 
 ## Gates

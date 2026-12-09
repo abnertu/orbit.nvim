@@ -38,6 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- An enabled language server without its executable gives one warning in a session. Neovim had dropped it with only a `lsp.log` entry.
 - A rejected settings reload shows its reason in one line. `:OrbitSettings`, the settings watcher and `orbit.setup()` no longer add a stack traceback.
 - File icons in nvim-tree, the statusline, the tabline and Harpoon use the theme colors again. mini.icons had replaced them with its own palette.
 - nvim-tree no longer rescans every expanded directory when you write an existing file or focus the tree on Windows. It reloads after new files, focus changes, terminal and shell commands, Oil changes and tree opens.
