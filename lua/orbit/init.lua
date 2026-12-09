@@ -41,17 +41,14 @@ function M.setup(opts)
   end
 
   for index, item in ipairs(prepared) do
-    local applied, apply_error = xpcall(function()
-      item.module.setup(item.options, item.previous_config)
-    end, debug.traceback)
+    -- Catch without a traceback handler: the error stays one line with its position.
+    local applied, apply_error = pcall(item.module.setup, item.options, item.previous_config)
 
     if not applied then
       local rollback_errors = {}
       for undo = index, 1, -1 do
         local previous = prepared[undo]
-        local restored, restore_error = xpcall(function()
-          previous.module.restore(previous.previous)
-        end, debug.traceback)
+        local restored, restore_error = pcall(previous.module.restore, previous.previous)
         if not restored then
           rollback_errors[#rollback_errors + 1] = previous.name .. ": " .. tostring(restore_error)
         end
@@ -92,9 +89,7 @@ function M.setup_from_file(path)
     options.modules.commands.path = settings.path(path)
   end
 
-  local ok, failure = xpcall(function()
-    M.setup(options)
-  end, debug.traceback)
+  local ok, failure = pcall(M.setup, options)
   if not ok then
     return false, tostring(failure)
   end

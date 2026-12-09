@@ -70,6 +70,31 @@ check("invalid saved JSON never replaces accepted settings", function()
   assert(table.concat(vim.fn.readfile(path), "\n") == '{"modules":')
 end)
 
+check("failed activation of a saved file shows one line", function()
+  vim.api.nvim_create_user_command("Mine", function() end, {})
+  local previous = orbit.get_config()
+  local notified = {}
+  local original_notify = vim.notify
+  vim.notify = function(message, level, opts)
+    notified[#notified + 1] = { message = message, level = level, title = opts and opts.title }
+  end
+  local ok, err = pcall(function()
+    vim.cmd.edit(vim.fn.fnameescape(path))
+    write_current('{"modules":{"commands":{"name":"Mine"}}}')
+  end)
+  vim.notify = original_notify
+  vim.api.nvim_del_user_command("Mine")
+
+  assert(ok, tostring(err))
+  assert(#notified == 1, vim.inspect(notified))
+  local item = notified[1]
+  assert(item.level == vim.log.levels.WARN and item.title == "orbit.nvim settings")
+  assert(not item.message:find("\n", 1, true), "more than one line: " .. item.message)
+  assert(item.message:match("^orbit%.setup: commands: .-:%d+: "), item.message)
+  assert(vim.endswith(item.message, "refusing to overwrite existing user command: Mine"))
+  assert(vim.deep_equal(orbit.get_config(), previous))
+end)
+
 check("unwatch removes subscriptions", function()
   orbit.unwatch_settings()
   -- Validate removal through a real buffer save.

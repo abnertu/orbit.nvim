@@ -28,6 +28,8 @@ A failed rollback reports its errors and requires a restart.
 
 `require("orbit").reload_from_file(path)` reads and validates the file again.
 It applies only the changed module options, so unrelated buffer and window overrides stay.
+A rejected reload returns its reason in one line, without a stack traceback.
+`:OrbitSettings reload` shows that line in one warning.
 
 ## Optional save observation
 
@@ -36,7 +38,7 @@ Saving that file in Neovim starts the same validated reload.
 A save of another file has no effect.
 
 Repeated calls replace the observer. Call `require("orbit").unwatch_settings()` to remove it.
-An invalid save shows a warning and keeps the accepted values.
+An invalid save shows the same one-line warning and keeps the accepted values.
 
 ## Writes
 

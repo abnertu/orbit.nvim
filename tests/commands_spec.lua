@@ -73,6 +73,63 @@ check("invalid reload warns but preserves prior configuration", function()
   assert(vim.deep_equal(orbit.get_config(), before))
 end)
 
+local function capture_warnings(callback)
+  local notified, original = {}, vim.notify
+  vim.notify = function(message, level, opts)
+    notified[#notified + 1] = { message = message, level = level, title = opts and opts.title }
+  end
+  local ok, err = pcall(callback)
+  vim.notify = original
+  assert(ok, tostring(err))
+  return notified
+end
+
+local function assert_one_line_warning(notified, suffix)
+  assert(#notified == 1, "expected one warning, got " .. vim.inspect(notified))
+  local item = notified[1]
+  assert(
+    item.level == vim.log.levels.WARN and item.title == "orbit.nvim settings",
+    vim.inspect(item)
+  )
+  assert(not item.message:find("\n", 1, true), "warning has more than one line: " .. item.message)
+  assert(vim.endswith(item.message, suffix), "unexpected warning: " .. item.message)
+end
+
+check("rejected reload shows only the validation reason", function()
+  local before = orbit.get_config()
+  vim.fn.writefile({ '{"modules":{"editor":{"relativenumber":"yes"}}}' }, path)
+  local notified = capture_warnings(function()
+    vim.cmd("OrbitSettings reload")
+  end)
+  assert_one_line_warning(notified, "orbit.modules.editor.relativenumber: expected boolean")
+  assert(
+    notified[1].message == "orbit.modules.editor.relativenumber: expected boolean",
+    "unexpected warning: " .. notified[1].message
+  )
+  assert(vim.deep_equal(orbit.get_config(), before))
+end)
+
+check("other failed settings actions show one line", function()
+  local unknown = capture_warnings(function()
+    vim.cmd("OrbitSettings bogus")
+  end)
+  assert_one_line_warning(unknown, "expected open, reload or info")
+
+  local directory = vim.fn.tempname()
+  assert(vim.fn.mkdir(directory, "p") == 1)
+  local accepted = orbit.get_config()
+  local moved = vim.deepcopy(accepted)
+  moved.modules.commands.path = directory
+  orbit.setup(moved)
+  local target = commands.path()
+  local opened = capture_warnings(function()
+    vim.cmd("OrbitSettings open")
+  end)
+  orbit.setup(accepted)
+  vim.fn.delete(directory, "d")
+  assert_one_line_warning(opened, "settings path must be a regular file: " .. target)
+end)
+
 check("info shows accepted values in an isolated buffer", function()
   vim.cmd("OrbitSettings info")
   local b = vim.api.nvim_get_current_buf()

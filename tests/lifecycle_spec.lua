@@ -132,4 +132,24 @@ check("successful setup after a failure can replace mappings", function()
   assert(orbit.get_config().modules.editor.shiftwidth == 3)
 end)
 
+-- This case leaves the editor module unrestored, so it runs last.
+check("failed setup and rollback report one line", function()
+  local old_setup, old_restore = editor.setup, editor.restore
+  editor.setup = function()
+    error("injected setup failure")
+  end
+  editor.restore = function()
+    error("injected restore failure")
+  end
+  local ok, err = pcall(orbit.setup, { modules = { editor = { shiftwidth = 2 } } })
+  editor.setup, editor.restore = old_setup, old_restore
+
+  err = tostring(err)
+  assert(not ok)
+  assert(not err:find("\n", 1, true), "error has more than one line: " .. err)
+  assert(vim.startswith(err, "orbit.setup: editor: "), err)
+  assert(err:find("injected setup failure; rollback failed (editor: ", 1, true), err)
+  assert(err:find("injected restore failure); restart required", 1, true), err)
+end)
+
 print(string.format("%d lifecycle tests passed.", count))

@@ -84,20 +84,24 @@ local function info(path)
 end
 
 local function dispatch(action)
-  local ok, err = xpcall(function()
+  -- Catch without a traceback handler, so the notice stays one line.
+  local ok, err = pcall(function()
     local path = current_path()
     if action == "" or action == "open" then
       initialize(path)
       vim.cmd.edit({ args = { path } })
     elseif action == "reload" then
       local loaded, message = require("orbit").reload_from_file(path)
-      assert(loaded, message)
+      if not loaded then
+        -- Level 0 shows the returned reason without the position of this module.
+        error(message, 0)
+      end
     elseif action == "info" then
       info(path)
     else
       error("expected open, reload or info")
     end
-  end, debug.traceback)
+  end)
   if not ok then
     vim.notify(tostring(err), vim.log.levels.WARN, { title = "orbit.nvim settings" })
   end
