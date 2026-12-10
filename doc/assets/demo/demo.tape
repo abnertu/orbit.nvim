@@ -1,5 +1,5 @@
-# Show the dashboard, the picker, a file with Git signs, the key guide, the saved
-# settings and a terminal split. Run it through record.lua, which supplies the
+# The hero GIF: the dashboard, the file picker, a module with Git signs, the leader
+# key groups and a terminal split. Run it through record.lua, which supplies the
 # output and the session that the hidden line enters.
 # Each Wait+Screen names text that only its beat shows. A beat that fails ends the
 # tape with an error, and the recorder publishes nothing.
@@ -30,76 +30,46 @@ Type "nvim"
 Enter
 Wait+Screen /Powered By/
 Wait+Screen /Neovim loaded/
-Sleep 2500ms
+Sleep 2s
 
-# Beat 2: the file picker. It shows the count of its matches.
+# Beat 2: the file picker narrows to one module.
 Space
 Type "ff"
-Wait+Screen /3\/3/
-Sleep 1s
-Type "greet"
-Wait+Screen /1\/3/
-Sleep 1200ms
+Sleep 500ms
+Type "terminal/init"
+Sleep 1500ms
 Enter
 
-# Beat 3: Tree-sitter colors, the tabline, the status line and Git signs.
+# Beat 3: Tree-sitter colors, the tabline, the statusline and Git signs.
 Wait+Screen /main ~2/
 Sleep 1500ms
 Type "]h"
 Wait+Screen /Hunk 1 of 2/
-Sleep 2s
+Sleep 1500ms
 
-# Beat 4: the key guide.
+# Beat 4: the leader key alone shows the key groups.
 Space
-Type "?"
-Wait+Screen /Start of line/
-Sleep 3s
+Wait+Screen /diagnostics/
+Sleep 2500ms
 Escape
 Sleep 300ms
 
-# Beat 5: the saved settings. The JSON language server reads the generated schema
-# and marks the invalid value. The reload rejects it, and applies the valid value.
-Type ":OrbitSettings"
-Enter
-Wait+Screen /\$schema/
-Sleep 1s
-Type "jA,"
-Escape
-Type `o"modules": { "editor": { "relativenumber": "no" } }`
-Escape
-Wait+Screen /Expected "boolean"/
-Sleep 2500ms
-Type ":w"
-Enter
-Type ":OrbitSettings reload"
-Enter
-Wait+Screen /orbit\.nvim settings/
-Sleep 3s
-Type `:s/"no"/false/`
-Enter
-Sleep 500ms
-Type ":w"
-Enter
-Type ":OrbitSettings reload"
-Enter
-# With absolute line numbers, the last line has the number 4.
-Wait+Screen / 4\s+\}/
-Sleep 3s
-
-# Beat 6: a terminal split.
+# Beat 5: a terminal split shows the one changed file.
 Space
 Type "th"
 Wait+Screen /TERMINAL/
 Sleep 500ms
 Type "git status --short"
 Enter
-Wait+Screen /M lua\/demo\/greet\.lua/
+Wait+Screen / M lua\/orbit\/modules\/terminal\/init\.lua/
 Sleep 3s
 
 Hide
 Type "exit"
 Enter
 Sleep 1s
+
+Hide
 Type ":qa!"
 Enter
 Wait

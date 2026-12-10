@@ -1,4 +1,4 @@
-# Take the three README screenshots: the dashboard, a file with Git signs and the
+# Take the three README stills: the dashboard, the leader key groups and the
 # Hangar tool view. Run it through record.lua, which supplies the output and the
 # session that the hidden line enters.
 # VHS writes a screenshot with its next frame. So each Screenshot has a Sleep after
@@ -33,26 +33,24 @@ Sleep 1s
 Screenshot dashboard.png
 Sleep 500ms
 
-# The picker shows the count of its matches.
+# The leader key alone opens the key guide with the leader groups.
 Space
-Type "ff"
-Wait+Screen /3\/3/
-Type "greet"
-Wait+Screen /1\/3/
-Enter
-Wait+Screen /main ~2/
-Type "]h"
-Wait+Screen /Hunk 1 of 2/
-# The hunk message goes away, and the status line shows the mode again.
-Sleep 5s
-Escape
-Wait+Screen /NORMAL/
-Screenshot editing.png
+Wait+Screen /diagnostics/
+Sleep 1s
+Screenshot keys.png
 Sleep 500ms
+Escape
+Sleep 300ms
 
+# Hangar lists the tools of the current filetype, so open a Lua file first.
+# The language server loads the workspace first, so its notices are gone.
+Type ":edit lua/orbit/init.lua"
+Enter
+Wait+Screen /NORMAL/
+Sleep 12s
 Type ":Hangar"
 Enter
-Wait+Screen /mason package not found/
+Wait+Screen /lua_ls/
 Sleep 1s
 Screenshot hangar.png
 Sleep 500ms
@@ -60,6 +58,8 @@ Sleep 500ms
 Hide
 Type "q"
 Sleep 500ms
+
+Hide
 Type ":qa!"
 Enter
 Wait

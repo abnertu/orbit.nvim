@@ -45,5 +45,5 @@ Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md)
 
 ## Media
 
-The README GIF and screenshots come from [the demo recorder](assets/demo/README.md).
+The README GIFs and stills come from [the demo recorder](assets/demo/README.md).
 Record them again when a change alters what they show.

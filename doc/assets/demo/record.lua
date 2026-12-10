@@ -1,4 +1,4 @@
--- Record the README media from a pushed commit, in a disposable session.
+-- Record the README GIFs and stills from a pushed commit, in a disposable session.
 -- Usage: nvim -l doc/assets/demo/record.lua [--out DIR] [--rehearse]
 -- See README.md in this directory.
 local uv = vim.uv
@@ -23,31 +23,70 @@ local GIF_FILTER = "fps=15,split[a][b];[a]palettegen=max_colors=128:stats_mode=d
 ---@field gif? {seconds: number, bytes: integer} Budget of the published GIF.
 ---@field screenshots string[] Published screenshots.
 
--- The screenshot tape runs first, so its dashboard has no recent file.
+-- Each tape starts from the same state, so the order only matters as evidence:
+-- the settings tape runs early, and the later tapes show that its file is gone.
 ---@type Orbit.DemoTape[]
 local TAPES = {
   {
     name = "screenshots",
     commands = { "nvim" },
-    screenshots = { "dashboard.png", "editing.png", "hangar.png" },
+    screenshots = { "dashboard.png", "keys.png", "hangar.png" },
+  },
+  {
+    name = "settings",
+    commands = { "nvim" },
+    gif = { seconds = 22, bytes = 1200000 },
+    screenshots = {},
   },
   {
     name = "demo",
     commands = { "git status --short", "nvim" },
-    gif = { seconds = 45, bytes = 4000000 },
+    gif = { seconds = 30, bytes = 2500000 },
+    screenshots = {},
+  },
+  {
+    name = "find",
+    commands = { "nvim" },
+    gif = { seconds = 15, bytes = 1500000 },
+    screenshots = {},
+  },
+  {
+    name = "code",
+    commands = { "nvim" },
+    gif = { seconds = 18, bytes = 1500000 },
+    screenshots = {},
+  },
+  {
+    name = "git",
+    commands = { "nvim" },
+    gif = { seconds = 15, bytes = 1200000 },
     screenshots = {},
   },
 }
 local SCREENSHOT_BYTES = 600000
+local TOTAL_BYTES = 8000000
 -- The session needs these tools on PATH, outside the home that it hides.
-local SESSION_TOOLS = { "nvim", "git", "luacheck", "vscode-json-language-server" }
+local SESSION_TOOLS =
+  { "nvim", "git", "luacheck", "vscode-json-language-server", "lua-language-server" }
 
+-- The project on camera: the tree of the recorded commit, as a new repository.
+local PROJECT = HOME .. "/orbit.nvim"
 -- After the first commit of the project, each edit replaces one line, so Git signs show.
 ---@type {file: string, from: string, to: string}[]
 local EDITS = {
-  { file = "lua/demo/greet.lua", from = 'return "Hi, " .. name', to = 'return "Hello, " .. name' },
-  { file = "lua/demo/greet.lua", from = [[M.all(names), "; ")]], to = [[M.all(names), " | ")]] },
+  {
+    file = "lua/orbit/modules/terminal/init.lua",
+    from = "if accepted and accepted.enabled then",
+    to = "if accepted ~= nil and accepted.enabled then",
+  },
+  {
+    file = "lua/orbit/modules/terminal/init.lua",
+    from = "if not accepted or not accepted.enabled then",
+    to = "if accepted == nil or not accepted.enabled then",
+  },
 }
+-- Session state that a tape can leave behind. The recorder removes it before each tape.
+local RESET = { ".local/state/nvim", ".local/share/nvim/settings.json" }
 
 -- Each session shell has this prompt and writes one status line for each command.
 -- Without HISTFILE unset, the first prompt repeats a command of an earlier shell.
@@ -67,6 +106,10 @@ local WARM = "+lua local dir = vim.fn.stdpath('data') .. '/lazy/blink.cmp/target
   .. " return ok and version[1] ~= 'v0.0.0'"
   .. " and vim.uv.fs_stat(dir .. 'libblink_cmp_fuzzy.so') ~= nil"
   .. " end, 200) then vim.cmd.cquit() end"
+
+-- Leave with an error unless the Mason registry knows the packages.
+local REGISTRY = "+lua local registry = require('mason-registry') registry.refresh()"
+  .. " if not pcall(registry.get_package, 'lua-language-server') then vim.cmd.cquit() end"
 
 ---Stop the run. The caller removes the work directory and publishes nothing.
 ---@param message string
@@ -273,10 +316,20 @@ local function require_clean_clone(root, moment)
   end
 end
 
+---The state of the project: its changed files and its diff.
+---@param root string
+---@return string
+local function project_state(root)
+  local git = { "git", "-C", PROJECT }
+  local status = session(root, vim.list_extend(vim.deepcopy(git), { "status", "--porcelain" }))
+  return status .. "\n" .. session(root, vim.list_extend(vim.deepcopy(git), { "diff" }))
+end
+
 ---Create the session home: the configuration of the recorded commit, its locked
----plugins and the project with two uncommitted edits.
+---plugins and the project with two uncommitted edits. Return the project state.
 ---@param root string
 ---@param sha string
+---@return string
 local function prepare(root, sha)
   local home = vim.fs.joinpath(root, "home")
   local clone = vim.fs.joinpath(home, ".config", "nvim")
@@ -300,7 +353,17 @@ local function prepare(root, sha)
   -- The undefined :Lazy command is a demand event: Orbit clones Lazy at its locked
   -- commit, Lazy installs the plugins, and restore checks out each locked commit.
   -- Blink downloads its matcher on its first load, so that happens here too.
-  session(root, { "nvim", "--headless", "+Lazy! restore", "+Lazy! load blink.cmp", WARM, "+qa" })
+  -- Hangar reads the state of each tool from the Mason registry, so the registry
+  -- comes here too. Without it, each tool shows the status Unknown.
+  session(root, {
+    "nvim",
+    "--headless",
+    "+Lazy! restore",
+    "+Lazy! load blink.cmp mason.nvim",
+    WARM,
+    REGISTRY,
+    "+qa",
+  })
   local plugins = HOME .. "/.local/share/nvim/lazy/"
   for name, lock in pairs(vim.json.decode(read(vim.fs.joinpath(clone, "lazy-lock.json")))) do
     local head = session(root, { "git", "-C", plugins .. name, "rev-parse", "HEAD" }, false)
@@ -311,20 +374,18 @@ local function prepare(root, sha)
 
   require_clean_clone(root, "after the plugin installation")
 
-  local project = vim.fs.joinpath(home, "project")
-  local source = vim.fs.joinpath(MEDIA, "project")
-  for name, kind in vim.fs.dir(source, { depth = 8 }) do
-    if kind == "file" then
-      local target = vim.fs.joinpath(project, name)
-      assert(vim.fn.mkdir(vim.fs.dirname(target), "p") == 1)
-      assert(uv.fs_copyfile(vim.fs.joinpath(source, name), target))
-    end
-  end
-
-  local git = { "git", "-C", HOME .. "/project" }
+  -- The project holds the tree of the recorded commit without its history, so no
+  -- author address of the history can show.
+  local project = vim.fs.joinpath(home, vim.fs.basename(PROJECT))
+  local archive = vim.fs.joinpath(root, "project.tar")
+  assert(vim.fn.mkdir(project, "p") == 1)
+  run({ "git", "-C", clone, "archive", "--format=tar", "-o", archive, "HEAD" })
+  run({ "tar", "-xf", archive, "-C", project })
+  assert(os.remove(archive))
+  local git = { "git", "-C", PROJECT }
   session(root, vim.list_extend(vim.deepcopy(git), { "init", "--quiet" }))
   session(root, vim.list_extend(vim.deepcopy(git), { "add", "--all" }))
-  session(root, vim.list_extend(vim.deepcopy(git), { "commit", "--quiet", "-m", "feat: greet" }))
+  session(root, vim.list_extend(vim.deepcopy(git), { "commit", "--quiet", "-m", "orbit.nvim" }))
   for _, edit in ipairs(EDITS) do
     local path = vim.fs.joinpath(project, edit.file)
     local text, count = read(path):gsub(vim.pesc(edit.from), (edit.to:gsub("%%", "%%%%")))
@@ -334,14 +395,17 @@ local function prepare(root, sha)
 
     write(path, text)
   end
+
+  return project_state(root)
 end
 
 ---Run one tape in VHS. Return its GIF, reduced to its published form.
 ---@param root string
 ---@param tape Orbit.DemoTape
 ---@param fontconfig string
+---@param project string The project state that each tape must keep.
 ---@return string gif
-local function render(root, tape, fontconfig)
+local function render(root, tape, fontconfig, project)
   local frames = vim.fs.joinpath(root, tape.name .. ".vhs.gif")
   local gif = vim.fs.joinpath(root, tape.name .. ".gif")
   local path = vim.fs.joinpath(root, tape.name .. ".tape")
@@ -352,7 +416,7 @@ local function render(root, tape, fontconfig)
   local command = table.concat(
     vim.tbl_map(
       vim.fn.shellescape,
-      session_argv(root, { "bash", "-c", "cd ~/project && exec bash" })
+      session_argv(root, { "bash", "-c", "cd " .. PROJECT .. " && exec bash" })
     ),
     " "
   )
@@ -366,10 +430,22 @@ local function render(root, tape, fontconfig)
     FONTCONFIG_FILE = fontconfig,
     ORBIT_DEMO_ENTER = vim.fs.joinpath(root, "enter.sh"),
   }
+  for _, name in ipairs(RESET) do
+    local stale = vim.fs.joinpath(root, "home", name)
+    assert(not uv.fs_lstat(stale) or vim.fn.delete(stale, "rf") == 0, "cannot remove " .. stale)
+  end
+
   require_clean_clone(root, "before " .. tape.name .. ".tape")
+  if project_state(root) ~= project then
+    reject("The project gate rejects the state before " .. tape.name .. ".tape")
+  end
+
   -- Screenshot paths in a tape are relative to the work directory.
   run({ "vhs", "--quiet", path }, { cwd = root, env = environment })
   require_clean_clone(root, "after " .. tape.name .. ".tape")
+  if project_state(root) ~= project then
+    reject("The project gate rejects " .. tape.name .. ".tape: it changed " .. PROJECT)
+  end
   if tape.gif then
     run({ "ffmpeg", "-v", "error", "-y", "-i", frames, "-filter_complex", GIF_FILTER, gif })
   end
@@ -475,10 +551,10 @@ end
 ---@return string[]
 local function record(root, sha)
   local fontconfig = pin_font(root)
-  prepare(root, sha)
+  local project = prepare(root, sha)
   local media = {}
   for _, tape in ipairs(TAPES) do
-    local gif = render(root, tape, fontconfig)
+    local gif = render(root, tape, fontconfig, project)
     if tape.gif then
       print(check_budget(gif, tape.gif))
       media[#media + 1] = gif
@@ -495,6 +571,16 @@ local function record(root, sha)
     end
   end
 
+  local total = 0
+  for _, path in ipairs(media) do
+    total = total + assert(uv.fs_stat(path)).size
+  end
+
+  if total > TOTAL_BYTES then
+    reject(("The media hold %d bytes, over the total budget of %d"):format(total, TOTAL_BYTES))
+  end
+
+  print(("total: %d bytes"):format(total))
   check_statuses(read(vim.fs.joinpath(root, "status")))
   local found = identifiers(
     clean(read(vim.fs.joinpath(root, "transcript"))),
@@ -537,7 +623,7 @@ local function main()
   end
 
   local tools =
-    { "git", "nix", "unshare", "script", "bash", "fc-match", "vhs", "ffmpeg", "ffprobe" }
+    { "git", "nix", "tar", "unshare", "script", "bash", "fc-match", "vhs", "ffmpeg", "ffprobe" }
   for _, tool in ipairs(vim.list_extend(tools, SESSION_TOOLS)) do
     if vim.fn.executable(tool) ~= 1 then
       usage(tool .. " is not on PATH")
@@ -556,8 +642,19 @@ local function main()
     vim.iter(TAPES):each(check_tape)
     local sha = source_commit(rehearse)
     local media = record(root, sha)
-    for _, path in ipairs(rehearse and {} or media) do
-      assert(uv.fs_copyfile(path, vim.fs.joinpath(ASSETS, vim.fs.basename(path))))
+    if not rehearse then
+      local names = vim.tbl_map(vim.fs.basename, media)
+      -- A published file that no tape lists any more goes away with the rest.
+      for name, kind in vim.fs.dir(ASSETS) do
+        local stale = kind == "file" and (name:match("%.gif$") or name:match("%.png$")) ~= nil
+        if stale and not vim.list_contains(names, name) then
+          assert(os.remove(vim.fs.joinpath(ASSETS, name)))
+        end
+      end
+
+      for _, path in ipairs(media) do
+        assert(uv.fs_copyfile(path, vim.fs.joinpath(ASSETS, vim.fs.basename(path))))
+      end
     end
 
     return rehearse and ("Rehearsed commit %s; nothing published"):format(sha)
