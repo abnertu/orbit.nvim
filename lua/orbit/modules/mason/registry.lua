@@ -157,6 +157,7 @@ M.parser = {
   go = { ft = { "go" } },
   regex = { ft = {} },
   yaml = { ft = { "yaml" } },
+  json = { ft = { "json", "jsonc" } },
 }
 for _, definition in pairs(M.parser) do
   definition.source = "treesitter"
