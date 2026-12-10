@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `<leader>ca` runs a code action and `<leader>cr` renames the symbol.
 - Debug keys: `<leader>dq` terminates the session, `<leader>dg` runs to the cursor and `<leader>dB` sets a conditional breakpoint. An empty condition sets no breakpoint.
 - Git hunk keys: `]h` and `[h` move between hunks. `<leader>ghs`, `ghr`, `ghp` and `ghb` stage, reset, preview and blame.
-- The MIT license.
+- The GPL-3.0-or-later license.
 - README GIFs and stills that show orbit.nvim at work on its own source: a hero GIF, four feature GIFs and three stills. `doc/assets/demo/record.lua` records them in a disposable session.
 - `doc/keys.md` lists the commands and keys. `doc/development.md` lists the recipes and the CI workflows. The README links both.
 

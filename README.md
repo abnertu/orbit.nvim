@@ -2,7 +2,7 @@
 
 orbit.nvim is a modular Neovim configuration for Linux and Windows. Each feature is a module with its own validated settings.
 
-[![Validate](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml?query=branch%3Amain) [![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Validate](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml?query=branch%3Amain) [![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io/) [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 ![orbit.nvim on its own source: the dashboard, the file picker, a module with Git signs, the leader key groups and a terminal split](doc/assets/demo.gif)
 
@@ -177,4 +177,8 @@ Add `"$schema": "<orbit.nvim>/settings.schema.json"` to the file for editor comp
 
 ## License
 
-[MIT](LICENSE)
+Copyright (C) 2026 abner.
+
+orbit.nvim is free software under the GNU General Public License, version 3 or (at your option) any later version (GPL-3.0-or-later). See [LICENSE](LICENSE).
+
+The bundled theme data keeps its own MIT notice in [BASE46-LICENSE](lua/orbit/modules/theme/BASE46-LICENSE).
