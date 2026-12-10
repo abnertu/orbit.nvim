@@ -38,6 +38,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `nvim <file>` opens the file with the configured line numbers, sign column, smartindent and undofile. A file opened inside Neovim had them already.
+- A file opened from the dashboard or the picker shows line 1 at the top. The tab line no longer scrolls the window down by one line when it appears.
+- A notice wider than the Snacks notifier limit wraps and shows all its text.
+- Hangar no longer marks a language server that runs from `PATH` as not installed with a warning. hangar.nvim 0.5.1 fixes the status.
 - An enabled language server without its executable gives one warning in a session. Neovim had dropped it with only a `lsp.log` entry.
 - A rejected settings reload shows its reason in one line. `:OrbitSettings`, the settings watcher and `orbit.setup()` no longer add a stack traceback.
 - File icons in nvim-tree, the statusline, the tabline and Harpoon use the theme colors again. mini.icons had replaced them with its own palette.
