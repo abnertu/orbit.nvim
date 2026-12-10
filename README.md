@@ -24,11 +24,11 @@ The Lua language server gives hover, completion with live diagnostics, and go to
 
 ![Hover, completion with a live diagnostic, and go to definition in an Orbit module](doc/assets/code.gif)
 
-Git signs mark each changed hunk. Hunk keys move between hunks and preview them, and the status picker shows the diff.
+Git signs mark each changed hunk, hunk keys move between hunks and preview them, and the status picker shows the diff.
 
 ![Git signs, hunk jumps, a hunk preview and the Git status picker](doc/assets/git.gif)
 
-The JSON language server checks saved settings against the generated schema. A reload rejects an invalid value and applies a valid one.
+The JSON language server checks saved settings against the generated schema, and a reload rejects an invalid value but applies a valid one.
 
 ![A saved settings file with a schema diagnostic, a rejected reload and an accepted reload](doc/assets/settings.gif)
 
@@ -36,7 +36,7 @@ The leader key opens the key guide with the leader groups.
 
 ![The key guide with the leader groups](doc/assets/keys.png)
 
-Hangar lists the tools of the current filetype with their state. The recording has no Mason package installed.
+Hangar lists the tools of the current filetype with their state, here in a recording with no Mason package installed.
 
 ![The Hangar tool view for a Lua file](doc/assets/hangar.png)
 
