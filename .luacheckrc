@@ -9,5 +9,8 @@ return {
     ["tests/live_snacks_spec.lua"] = {
       read_globals = { "Snacks" },
     },
+    ["tests/live_snacks_notice_spec.lua"] = {
+      read_globals = { "Snacks" },
+    },
   },
 }

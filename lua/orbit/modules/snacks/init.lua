@@ -200,7 +200,9 @@ local function options(c)
       layouts = vim.deepcopy(layouts),
     },
     styles = {
-      notification = { border = "rounded" },
+      -- Wrap a notice that is wider than the notifier width limit, so that
+      -- its window grows and shows all the text.
+      notification = { border = "rounded", wo = { wrap = true } },
       input = { border = "rounded" },
     },
   }
