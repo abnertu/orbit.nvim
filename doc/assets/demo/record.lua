@@ -66,8 +66,19 @@ local TAPES = {
 local SCREENSHOT_BYTES = 600000
 local TOTAL_BYTES = 8000000
 -- The session needs these tools on PATH, outside the home that it hides.
-local SESSION_TOOLS =
-  { "nvim", "git", "luacheck", "vscode-json-language-server", "lua-language-server" }
+-- nvim-treesitter builds the parsers with tree-sitter and cc, and fetches them with
+-- curl and tar.
+local SESSION_TOOLS = {
+  "nvim",
+  "git",
+  "luacheck",
+  "vscode-json-language-server",
+  "lua-language-server",
+  "tree-sitter",
+  "cc",
+  "curl",
+  "tar",
+}
 
 -- The project on camera: the tree of the recorded commit, as a new repository.
 local PROJECT = HOME .. "/orbit.nvim"
@@ -111,6 +122,35 @@ local WARM = "+lua local dir = vim.fn.stdpath('data') .. '/lazy/blink.cmp/target
 -- A Lua error in a +lua argument does not change the exit status, so pcall catches it.
 local REGISTRY = "+lua local ok = pcall(function() local registry = require('mason-registry')"
   .. " registry.refresh() assert(registry.get_package('lua-language-server')) end)"
+  .. " if not ok then vim.cmd.cquit() end"
+
+-- Install the parsers of :TSInstallAll. The task ends only after each parser, its
+-- revision file and its query link are in place. A poll of the installed parsers
+-- can end earlier, because nvim-treesitter writes the parser file first.
+local PARSERS = "+lua local ok, done = pcall(function()"
+  .. " local parsers = require('orbit.modules.treesitter_plugins.commands').parsers()"
+  .. " return require('nvim-treesitter').install(parsers):wait(300000) end)"
+  .. " if not (ok and done == true) then vim.cmd.cquit() end"
+
+-- Leave with an error unless each registry parser loads from the session data with
+-- its revision file and its highlight query, and each installed parser has its
+-- revision file and its query directory. A new process sees the installed files.
+local PARSER_GATE = "+lua local ok = pcall(function()"
+  .. " local data = vim.fs.normalize(vim.fn.stdpath('data'))"
+  .. " local site = data .. '/site/'"
+  .. " local function below(path) return path ~= nil"
+  .. " and vim.startswith(vim.fs.normalize(path), data) end"
+  .. " for _, name in ipairs(require('orbit.modules.treesitter_plugins.commands').parsers()) do"
+  .. " assert(below(vim.api.nvim_get_runtime_file('parser/' .. name .. '.so', false)[1]))"
+  .. " assert(vim.treesitter.language.add(name))"
+  .. " local query = 'queries/' .. name .. '/highlights.scm'"
+  .. " assert(below(vim.api.nvim_get_runtime_file(query, false)[1]))"
+  .. " assert(vim.treesitter.query.get(name, 'highlights'))"
+  .. " end"
+  .. " for _, name in ipairs(require('nvim-treesitter').get_installed('parsers')) do"
+  .. " assert(vim.uv.fs_stat(site .. 'parser-info/' .. name .. '.revision'))"
+  .. " assert(vim.uv.fs_stat(site .. 'queries/' .. name))"
+  .. " end end)"
   .. " if not ok then vim.cmd.cquit() end"
 
 ---Stop the run. The caller removes the work directory and publishes nothing.
@@ -374,7 +414,19 @@ local function prepare(root, sha)
     end
   end
 
-  require_clean_clone(root, "after the plugin installation")
+  -- The parsers that :TSInstallAll installs, so the media show the highlights that a
+  -- user gets. A new process checks them.
+  session(root, { "nvim", "--headless", "+Lazy! load nvim-treesitter", PARSERS, "+qa" })
+  local _, gate = session(
+    root,
+    { "nvim", "--headless", "+Lazy! load nvim-treesitter", PARSER_GATE, "+qa" },
+    false
+  )
+  if gate ~= 0 then
+    reject("A registry parser is missing from the session")
+  end
+
+  require_clean_clone(root, "after the plugin and parser installation")
 
   -- The project holds the tree of the recorded commit without its history, so no
   -- author address of the history can show.

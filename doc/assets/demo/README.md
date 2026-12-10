@@ -16,20 +16,20 @@ Each picture shows orbit.nvim at work on its own source tree.
 ## Record
 
 The host needs Linux with user namespaces, Nix and Neovim 0.12 or newer.
-It also needs Git, Bash and `tar`, `script` and `unshare` from util-linux, and `fc-match` from fontconfig.
-One nixpkgs revision pins [VHS](https://github.com/charmbracelet/vhs), ffmpeg, the font, Luacheck, the JSON language server and the Lua language server.
+It also needs Git, Bash, `curl`, `tar`, `script` and `unshare` from util-linux, and `fc-match` from fontconfig.
+One nixpkgs revision pins [VHS](https://github.com/charmbracelet/vhs), ffmpeg, the font, Luacheck, the JSON language server, the Lua language server, `tree-sitter` and `gcc`.
 
 1. Commit the recorder and the tapes. Push the commit to `main`.
 2. Run the recorder from the repository root:
 
    ```sh
-   nix shell github:NixOS/nixpkgs/9166c1c574e359658c018c4a8a852ded7e553a18#{vhs,ffmpeg,luajitPackages.luacheck,vscode-langservers-extracted,lua-language-server} -c nvim -l doc/assets/demo/record.lua
+   nix shell github:NixOS/nixpkgs/9166c1c574e359658c018c4a8a852ded7e553a18#{vhs,ffmpeg,luajitPackages.luacheck,vscode-langservers-extracted,lua-language-server,tree-sitter,gcc} -c nvim -l doc/assets/demo/record.lua
    ```
 
 3. Inspect the stills, and the first, the middle and the last frame of each GIF.
 4. Commit the media. Write `Recorded from commit <sha>.` in the commit body, with the commit that the recorder printed.
 
-Never run the recorder automatically. A run needs the network: it clones the plugins and downloads the Mason registry.
+Never run the recorder automatically. A run needs the network: it clones the plugins, downloads the Mason registry and fetches the parser sources.
 
 | Option | Effect |
 | --- | --- |
@@ -57,6 +57,7 @@ The session home holds these parts:
 - `~/.config/nvim` is a clone of the recorded commit, so the repository `init.lua` enables Lazy and all modules.
 - The plugins are at their `lazy-lock.json` commits. `:Lazy restore` installs them before the tapes run.
 - The Blink matcher and the Mason registry are in place. Both download before the tapes run.
+- The parsers of `:TSInstallAll` are in `~/.local/share/nvim/site`. nvim-treesitter builds them with `tree-sitter` and `gcc` before the tapes run.
 - `~/orbit.nvim` is the project on camera. It is a new Git repository with one commit by `demo` of the tree of the recorded commit. It has no history, so no author address of the history can show.
 - Two lines of `~/orbit.nvim/lua/orbit/modules/terminal/init.lua` have changes without a commit, so Git signs show.
 
@@ -76,6 +77,7 @@ A gate that fails publishes nothing.
 - **Beats.** Each `Wait+Screen` in a tape names text that only its beat shows. A beat that fails stops VHS.
 - **Font.** `fc-match` resolves the regular, bold and italic font to the pinned package.
 - **Plugins.** Each plugin checkout is at its locked commit.
+- **Parsers.** A new Neovim process loads each registry parser and its highlight query from the session data. Each installed parser has its revision file and its queries.
 - **Clean trees.** The configuration clone has no change before and after each tape.
 - **Project.** Before and after each tape, the project holds exactly the two prepared changes.
 - **Statuses.** Each shell command of a tape ended with status 0.
