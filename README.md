@@ -6,8 +6,6 @@ orbit.nvim is a modular Neovim configuration for Linux and Windows. Each feature
 
 ![The dashboard, the file picker, a file with Git signs, the key guide, the saved settings and a terminal split](doc/assets/demo.gif)
 
-A [recorder](doc/assets/demo/README.md) made this GIF and the screenshots below in a disposable session at real speed.
-
 ## What it does
 
 - Native editor defaults, key mappings, terminals, a statusline, a tabline and color previews need no plugin.
@@ -152,7 +150,6 @@ Add `"$schema": "<orbit.nvim>/settings.schema.json"` to the file for editor comp
 | [Development](doc/development.md) | The `just` recipes, schema generation and continuous integration. |
 | [Startup and performance](doc/performance.md) | The startup baseline and its limits. |
 | [Product acceptance](doc/product.md) | The completion target and its gates. |
-| [Demo recorder](doc/assets/demo/README.md) | How the GIF and the screenshots are recorded. |
 
 ## License
 
