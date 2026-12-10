@@ -29,6 +29,8 @@ Type "nvim"
 Enter
 Wait+Screen /Powered By/
 Wait+Screen /Neovim loaded/
+# The project has the key 6, so the five recent files are above it.
+Wait+Screen /~\/orbit\.nvim\s+6/
 Sleep 1s
 Screenshot dashboard.png
 Sleep 500ms

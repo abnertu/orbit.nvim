@@ -96,8 +96,21 @@ local EDITS = {
     to = "if accepted == nil or not accepted.enabled then",
   },
 }
--- Session state that a tape can leave behind. The recorder removes it before each tape.
+-- Session state that a tape can leave behind. The recorder removes it before each tape,
+-- and then restores the seeded history.
 local RESET = { ".local/state/nvim", ".local/share/nvim/settings.json", ".local/share/nvim/snacks" }
+-- The files that a session Neovim opens before the tapes, oldest first. The dashboard
+-- lists them newest first, with their project below. Keep each name out of the
+-- Wait+Screen texts of the tapes. Keep each file that a tape opens out of the list.
+local HISTORY = {
+  "README.md",
+  "settings.schema.json",
+  "doc/keys.md",
+  "lua/orbit/modules/theme/palette.lua",
+  "lua/orbit/modules/editor/init.lua",
+}
+-- ShaDa stores whole seconds, and the dashboard orders files of one second at random.
+local SEED_PAUSE = "1100m"
 
 -- Each session shell has this prompt and writes one status line for each command.
 -- Without HISTFILE unset, the first prompt repeats a command of an earlier shell.
@@ -367,6 +380,63 @@ local function project_state(root)
   return status .. "\n" .. session(root, vim.list_extend(vim.deepcopy(git), { "diff" }))
 end
 
+---The seeded history file, outside the session home.
+---@param root string
+---@return string
+local function seed_path(root)
+  return vim.fs.joinpath(root, "seed", "main.shada")
+end
+
+---Remove the state that a tape can leave behind, then restore the seeded history.
+---So each tape starts with the same recent files.
+---@param root string
+local function reset_state(root)
+  for _, name in ipairs(RESET) do
+    local stale = vim.fs.joinpath(root, "home", name)
+    assert(not uv.fs_lstat(stale) or vim.fn.delete(stale, "rf") == 0, "cannot remove " .. stale)
+  end
+  local shada = vim.fs.joinpath(root, "home", ".local/state/nvim/shada")
+  assert(vim.fn.mkdir(shada, "p") == 1)
+  assert(uv.fs_copyfile(seed_path(root), vim.fs.joinpath(shada, "main.shada")))
+end
+
+---Open the files of HISTORY in a Neovim without configuration, one each second, and
+---keep its ShaDa file as the seed. Check that Orbit reads the same history.
+---@param root string
+local function seed_history(root)
+  local paths = {}
+  for _, file in ipairs(HISTORY) do
+    if not uv.fs_stat(vim.fs.joinpath(root, "home", vim.fs.basename(PROJECT), file)) then
+      reject(file .. " is not in the project")
+    end
+    paths[#paths + 1] = PROJECT .. "/" .. file
+  end
+  local list = vim.inspect(paths, { newline = " ", indent = "" })
+  session(root, {
+    "nvim",
+    "--headless",
+    "-u",
+    "NONE",
+    "-i",
+    seed_path(root),
+    ("+lua for _, path in ipairs(%s) do vim.cmd.edit(path) vim.cmd.sleep(%q) end"):format(
+      list,
+      SEED_PAUSE
+    ),
+    "+qa",
+  })
+
+  reset_state(root)
+  local newest = vim.inspect(vim.fn.reverse(paths), { newline = " ", indent = "" })
+  local check = ("+lua if not vim.deep_equal(vim.v.oldfiles, %s) then vim.cmd.cquit() end"):format(
+    newest
+  )
+  local _, code = session(root, { "nvim", "--headless", check, "+qa" }, false)
+  if code ~= 0 then
+    reject("The session history differs from HISTORY")
+  end
+end
+
 ---Create the session home: the configuration of the recorded commit, its locked
 ---plugins and the project with two uncommitted edits. Return the project state.
 ---@param root string
@@ -450,6 +520,7 @@ local function prepare(root, sha)
     write(path, text)
   end
 
+  seed_history(root)
   return project_state(root)
 end
 
@@ -484,10 +555,7 @@ local function render(root, tape, fontconfig, project)
     FONTCONFIG_FILE = fontconfig,
     ORBIT_DEMO_ENTER = vim.fs.joinpath(root, "enter.sh"),
   }
-  for _, name in ipairs(RESET) do
-    local stale = vim.fs.joinpath(root, "home", name)
-    assert(not uv.fs_lstat(stale) or vim.fn.delete(stale, "rf") == 0, "cannot remove " .. stale)
-  end
+  reset_state(root)
 
   require_clean_clone(root, "before " .. tape.name .. ".tape")
   if project_state(root) ~= project then

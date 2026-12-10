@@ -60,8 +60,9 @@ The session home holds these parts:
 - The parsers of `:TSInstallAll` are in `~/.local/share/nvim/site`. nvim-treesitter builds them with `tree-sitter` and `gcc` before the tapes run.
 - `~/orbit.nvim` is the project on camera. It is a new Git repository with one commit by `demo` of the tree of the recorded commit. It has no history, so no author address of the history can show.
 - Two lines of `~/orbit.nvim/lua/orbit/modules/terminal/init.lua` have changes without a commit, so Git signs show.
+- A Neovim without configuration opens five project files, one each second, before the tapes. The ShaDa file of that run is the history, so the dashboard lists five recent files and the project.
 
-Before each tape, the recorder removes `~/.local/state/nvim`, the saved settings file and the Snacks picker history. So each tape starts with no recent file, no saved settings and no picker history.
+Before each tape, the recorder removes `~/.local/state/nvim`, the saved settings file and the Snacks picker history. Then it restores the history. So each tape starts with the same five recent files, no saved settings and no picker history.
 The settings tape runs early, so the relative line numbers of each later tape show that the reset works.
 
 The session has no Mason package. Hangar shows the Lua language server as running, because it comes from `PATH`.
@@ -80,6 +81,7 @@ A gate that fails publishes nothing.
 - **Parsers.** A new Neovim process loads each registry parser and its highlight query from the session data. Each installed parser has its revision file and its queries.
 - **Clean trees.** The configuration clone has no change before and after each tape.
 - **Project.** Before and after each tape, the project holds exactly the two prepared changes.
+- **History.** Orbit reads the five files of `HISTORY` as its recent files, newest first.
 - **Statuses.** Each shell command of a tape ended with status 0.
 - **Identifiers.** The transcript, without terminal controls, holds none of the patterns below.
 - **Budgets.** Each file is 1280x720. Each GIF keeps the duration and byte budget of its `TAPES` entry. A still is at most 600 KB. All media together are at most 8 MB.

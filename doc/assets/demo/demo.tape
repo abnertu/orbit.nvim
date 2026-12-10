@@ -30,6 +30,8 @@ Type "nvim"
 Enter
 Wait+Screen /Powered By/
 Wait+Screen /Neovim loaded/
+# The project has the key 6, so the five recent files are above it.
+Wait+Screen /~\/orbit\.nvim\s+6/
 Sleep 2s
 
 # Beat 2: the file picker narrows to one module.
