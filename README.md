@@ -42,7 +42,7 @@ Hangar lists the tools of the current filetype with their state, here the Lua la
 
 The dashboard opens when Neovim starts without a file.
 
-![The dashboard with its menu](doc/assets/dashboard.png)
+![The dashboard with its menu, the recent files and the project](doc/assets/dashboard.png)
 
 ## Install
 
