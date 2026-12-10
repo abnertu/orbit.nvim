@@ -4,7 +4,7 @@ orbit.nvim is a modular Neovim configuration for Linux and Windows. Each feature
 
 [![Validate](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml?query=branch%3Amain) [![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![The dashboard, the file picker, a file with Git signs, the key guide, the saved settings and a terminal split](doc/assets/demo.gif)
+![orbit.nvim on its own source: the dashboard, the file picker, a module with Git signs, the leader key groups and a terminal split](doc/assets/demo.gif)
 
 ## What it does
 
@@ -14,11 +14,35 @@ orbit.nvim is a modular Neovim configuration for Linux and Windows. Each feature
 - Hangar and Mason manage the tool state.
 - Saved JSON settings have validation, reload and an optional file watcher. A generated JSON Schema documents every option.
 
-| Dashboard | Editing | Hangar |
-| --- | --- | --- |
-| ![The dashboard with its menu](doc/assets/dashboard.png) | ![A Lua file with Tree-sitter colors, the tabline, the statusline and Git signs](doc/assets/editing.png) | ![The Hangar tool view](doc/assets/hangar.png) |
+## Tour
 
-The Hangar screenshot shows a session with no installed tool.
+The file picker narrows by path, and the grep picker previews each match.
+
+![The file picker and the grep picker on the orbit.nvim source, each with a preview](doc/assets/find.gif)
+
+The Lua language server gives hover, completion with live diagnostics, and go to definition.
+
+![Hover, completion with a live diagnostic, and go to definition in an Orbit module](doc/assets/code.gif)
+
+Git signs mark each changed hunk. Hunk keys move between hunks and preview them, and the status picker shows the diff.
+
+![Git signs, hunk jumps, a hunk preview and the Git status picker](doc/assets/git.gif)
+
+The JSON language server checks saved settings against the generated schema. A reload rejects an invalid value and applies a valid one.
+
+![A saved settings file with a schema diagnostic, a rejected reload and an accepted reload](doc/assets/settings.gif)
+
+The leader key opens the key guide with the leader groups.
+
+![The key guide with the leader groups](doc/assets/keys.png)
+
+Hangar lists the tools of the current filetype with their state. The recording has no Mason package installed.
+
+![The Hangar tool view for a Lua file](doc/assets/hangar.png)
+
+The dashboard opens when Neovim starts without a file.
+
+![The dashboard with its menu](doc/assets/dashboard.png)
 
 ## Install
 
