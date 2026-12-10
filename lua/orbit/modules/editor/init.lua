@@ -48,10 +48,10 @@ local options = {
   "undofile",
 }
 
+-- Include unloaded buffers: Neovim gives the startup file to buffer 1 before
+-- init runs and loads it later, without copying the global values again.
 local function normal_buffer(buffer)
-  return vim.api.nvim_buf_is_valid(buffer)
-    and vim.api.nvim_buf_is_loaded(buffer)
-    and vim.bo[buffer].buftype == ""
+  return vim.api.nvim_buf_is_valid(buffer) and vim.bo[buffer].buftype == ""
 end
 
 local function normal_window(window)
