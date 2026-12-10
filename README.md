@@ -36,7 +36,7 @@ The leader key opens the key guide with the leader groups.
 
 ![The key guide with the leader groups](doc/assets/keys.png)
 
-Hangar lists the tools of the current filetype with their state, here in a recording with no Mason package installed.
+Hangar lists the tools of the current filetype with their state, here the Lua language server from `PATH` without a Mason package.
 
 ![The Hangar tool view for a Lua file](doc/assets/hangar.png)
 
