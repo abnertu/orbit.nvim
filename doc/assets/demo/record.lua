@@ -86,7 +86,7 @@ local EDITS = {
   },
 }
 -- Session state that a tape can leave behind. The recorder removes it before each tape.
-local RESET = { ".local/state/nvim", ".local/share/nvim/settings.json" }
+local RESET = { ".local/state/nvim", ".local/share/nvim/settings.json", ".local/share/nvim/snacks" }
 
 -- Each session shell has this prompt and writes one status line for each command.
 -- Without HISTFILE unset, the first prompt repeats a command of an earlier shell.
@@ -108,8 +108,10 @@ local WARM = "+lua local dir = vim.fn.stdpath('data') .. '/lazy/blink.cmp/target
   .. " end, 200) then vim.cmd.cquit() end"
 
 -- Leave with an error unless the Mason registry knows the packages.
-local REGISTRY = "+lua local registry = require('mason-registry') registry.refresh()"
-  .. " if not pcall(registry.get_package, 'lua-language-server') then vim.cmd.cquit() end"
+-- A Lua error in a +lua argument does not change the exit status, so pcall catches it.
+local REGISTRY = "+lua local ok = pcall(function() local registry = require('mason-registry')"
+  .. " registry.refresh() assert(registry.get_package('lua-language-server')) end)"
+  .. " if not ok then vim.cmd.cquit() end"
 
 ---Stop the run. The caller removes the work directory and publishes nothing.
 ---@param message string

@@ -30,7 +30,8 @@ Wait+Screen /Neovim loaded/
 Type ":edit lua/orbit/modules/terminal/init.lua"
 Enter
 Wait+Screen /main ~2/
-# The statusline names the server once it attached. The workspace load follows.
+# The statusline names the server once it attached. The workspace load follows;
+# it takes about 7 s on the recording host, so the tape waits twice that.
 Wait+Screen /lua_ls/
 Sleep 15s
 Type "/deepcopy"
@@ -46,7 +47,7 @@ Sleep 1s
 
 # Beat 2: hover shows the signature.
 Type "K"
-Wait+Screen /orig/
+Wait+Screen /Returns a deep copy/
 Sleep 2500ms
 Escape
 Sleep 300ms
@@ -57,6 +58,7 @@ Type "vim.tbl_"
 Wait+Screen /tbl_extend/
 Sleep 1500ms
 Escape
+Wait+Screen /Miss symbol/
 Sleep 2s
 
 # Beat 4: undo removes the line and its diagnostic.

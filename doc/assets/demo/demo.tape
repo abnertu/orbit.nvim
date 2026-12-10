@@ -43,18 +43,21 @@ Enter
 # Beat 3: Tree-sitter colors, the tabline, the statusline and Git signs.
 Wait+Screen /main ~2/
 Sleep 1500ms
-Type "]h"
-Wait+Screen /Hunk 1 of 2/
-Sleep 1500ms
 
-# Beat 4: the leader key alone shows the key groups.
+# Beat 4: the leader key alone shows the key groups. Meanwhile the language
+# server loads the workspace, so its notices are gone before the hunk beat.
 Space
 Wait+Screen /diagnostics/
 Sleep 2500ms
 Escape
-Sleep 300ms
+Sleep 2500ms
 
-# Beat 5: a terminal split shows the one changed file.
+# Beat 5: the hunk jump names the hunk.
+Type "]h"
+Wait+Screen /Hunk 1 of 2/
+Sleep 1500ms
+
+# Beat 6: a terminal split shows the one changed file.
 Space
 Type "th"
 Wait+Screen /TERMINAL/

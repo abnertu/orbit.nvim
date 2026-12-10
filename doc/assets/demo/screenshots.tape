@@ -47,10 +47,10 @@ Sleep 300ms
 Type ":edit lua/orbit/init.lua"
 Enter
 Wait+Screen /NORMAL/
-Sleep 12s
+Sleep 15s
 Type ":Hangar"
 Enter
-Wait+Screen /lua_ls/
+Wait+Screen /Installation:/
 Sleep 1s
 Screenshot hangar.png
 Sleep 500ms

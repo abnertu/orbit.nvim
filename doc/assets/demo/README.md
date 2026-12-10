@@ -16,7 +16,7 @@ Each picture shows orbit.nvim at work on its own source tree.
 ## Record
 
 The host needs Linux with user namespaces, Nix and Neovim 0.12 or newer.
-It also needs Git, Bash, `tar`, `script` and `unshare` from util-linux, and `fc-match` from fontconfig.
+It also needs Git, Bash and `tar`, `script` and `unshare` from util-linux, and `fc-match` from fontconfig.
 One nixpkgs revision pins [VHS](https://github.com/charmbracelet/vhs), ffmpeg, the font, Luacheck, the JSON language server and the Lua language server.
 
 1. Commit the recorder and the tapes. Push the commit to `main`.
@@ -41,7 +41,7 @@ Never run the recorder automatically. A run needs the network: it clones the plu
 1. It stops unless the worktree is clean and `HEAD` is an ancestor of `origin/main`.
 2. It builds the pinned font and writes a fontconfig file that knows no other font.
 3. It creates the session home in a new temporary directory.
-4. It runs each tape in VHS, in the order of the table above, with the stills first. ffmpeg reduces each GIF to 15 frames each second and 128 colors.
+4. It runs each tape in VHS, in this order: `screenshots`, `settings`, `demo`, `find`, `code`, `git`. ffmpeg reduces each GIF to 15 frames each second and 128 colors.
 5. It runs the gates. Then it replaces all media in `doc/assets/`, or none. It removes each GIF or PNG there that no tape lists.
 6. It removes the temporary directory.
 
@@ -60,12 +60,13 @@ The session home holds these parts:
 - `~/orbit.nvim` is the project on camera. It is a new Git repository with one commit by `demo` of the tree of the recorded commit. It has no history, so no author address of the history can show.
 - Two lines of `~/orbit.nvim/lua/orbit/modules/terminal/init.lua` have changes without a commit, so Git signs show.
 
-Before each tape, the recorder removes `~/.local/state/nvim` and the saved settings file. So each tape starts with no recent file and no saved settings.
+Before each tape, the recorder removes `~/.local/state/nvim`, the saved settings file and the Snacks picker history. So each tape starts with no recent file, no saved settings and no picker history.
+The settings tape runs early, so the relative line numbers of each later tape show that the reset works.
 
 The session has no Mason package, so Hangar reports each tool as not installed.
 Luacheck, the JSON language server and the Lua language server come from the pinned nixpkgs revision.
 The JSON server reads `settings.schema.json`, so the settings tape shows the schema diagnostics.
-`code.tape` starts Neovim in its hidden part and waits until the Lua language server attached and loaded the workspace. The GIF starts after that wait.
+`code.tape` and `git.tape` start Neovim in their hidden part. They wait until the Lua language server attached, then 15 s for its workspace load, about twice the load time on the recording host. Each GIF starts after that wait.
 
 ## Gates
 

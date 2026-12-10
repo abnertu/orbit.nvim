@@ -28,7 +28,8 @@ Wait+Screen /Neovim loaded/
 Type ":edit lua/orbit/modules/terminal/init.lua"
 Enter
 Wait+Screen /main ~2/
-Sleep 500ms
+# The language server loads the workspace, so its notices go away first.
+Sleep 15s
 Show
 
 # Beat 1: the file shows two Git signs.
