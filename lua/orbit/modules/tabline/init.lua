@@ -18,7 +18,13 @@ local function refresh_visibility()
   if owned and vim.go.tabline == expression then
     local show = require("orbit.modules.tabline.render").has_entries() and 2 or 0
     if vim.go.showtabline ~= show then
+      -- With 'splitkeep' "screen", the row that the tab line takes scrolls the
+      -- windows down by one line. Keep the cursor rows for this change only,
+      -- and fire no OptionSet event for an option that the user did not set.
+      local splitkeep = vim.go.splitkeep
+      vim.cmd("noautocmd set splitkeep=cursor")
       vim.go.showtabline = show
+      vim.cmd("noautocmd set splitkeep=" .. splitkeep)
     end
   end
 end

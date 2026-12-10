@@ -70,6 +70,65 @@ check("a pristine unnamed buffer keeps the tab line hidden until edited", functi
   assert(ok, err)
 end)
 
+check("the first file keeps line 1 in view when the tab line appears", function()
+  local path = vim.fn.tempname() .. ".txt"
+  local lines = {}
+  for index = 1, 30 do
+    lines[index] = "line " .. index
+  end
+  vim.fn.writefile(lines, path)
+  local job = vim.fn.jobstart(
+    { vim.v.progpath, "--embed", "--headless", "-i", "NONE", "-u", "NONE" },
+    { rpc = true }
+  )
+  assert(job > 0, "cannot start child Neovim")
+  local function call(method, ...)
+    return vim.rpcrequest(job, method, ...)
+  end
+  local ok, err = pcall(function()
+    call("nvim_ui_attach", 100, 20, { rgb = true })
+    call("nvim_exec_lua", "vim.opt.rtp:prepend(...); require('orbit').setup()", { root })
+    -- A user autocommand on 'splitkeep' must not run for a tab line change.
+    call(
+      "nvim_exec_lua",
+      [[
+        _G.splitkeep_events = 0
+        vim.api.nvim_create_autocmd("OptionSet", {
+          pattern = "splitkeep",
+          callback = function()
+            _G.splitkeep_events = _G.splitkeep_events + 1
+          end,
+        })
+      ]],
+      {}
+    )
+    call("nvim_command", "edit " .. vim.fn.fnameescape(path))
+    assert(
+      vim.wait(2000, function()
+        return call("nvim_get_option_value", "showtabline", {}) == 2
+      end),
+      "the first file must show the tab line"
+    )
+    local state = call(
+      "nvim_exec_lua",
+      [[return {
+        top = vim.fn.line("w0"),
+        cursor = vim.api.nvim_win_get_cursor(0)[1],
+        splitkeep = vim.o.splitkeep,
+        events = _G.splitkeep_events,
+      }]],
+      {}
+    )
+    assert(state.top == 1, "top line: " .. state.top)
+    assert(state.cursor == 1, "cursor line: " .. state.cursor)
+    assert(state.splitkeep == "screen", "splitkeep: " .. state.splitkeep)
+    assert(state.events == 0, "OptionSet splitkeep events: " .. state.events)
+  end)
+  vim.fn.jobstop(job)
+  vim.fn.delete(path)
+  assert(ok, err)
+end)
+
 check("named buffers appear in order and pristine placeholders stay hidden", function()
   orbit.setup()
   vim.cmd.edit(vim.fn.fnameescape(file("alpha.txt")))
