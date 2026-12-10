@@ -52,13 +52,13 @@ local TAPES = {
   },
   {
     name = "code",
-    commands = { "nvim" },
+    commands = { "nvim lua/orbit/modules/terminal/init.lua" },
     gif = { seconds = 18, bytes = 1500000 },
     screenshots = {},
   },
   {
     name = "git",
-    commands = { "nvim" },
+    commands = { "nvim lua/orbit/modules/terminal/init.lua" },
     gif = { seconds = 15, bytes = 1200000 },
     screenshots = {},
   },

@@ -63,7 +63,7 @@ The session home holds these parts:
 Before each tape, the recorder removes `~/.local/state/nvim`, the saved settings file and the Snacks picker history. So each tape starts with no recent file, no saved settings and no picker history.
 The settings tape runs early, so the relative line numbers of each later tape show that the reset works.
 
-The session has no Mason package, so Hangar reports each tool as not installed.
+The session has no Mason package. Hangar shows the Lua language server as running, because it comes from `PATH`.
 Luacheck, the JSON language server and the Lua language server come from the pinned nixpkgs revision.
 The JSON server reads `settings.schema.json`, so the settings tape shows the schema diagnostics.
 `code.tape` and `git.tape` start Neovim in their hidden part. They wait until the Lua language server attached, then 15 s for its workspace load, about twice the load time on the recording host. Each GIF starts after that wait.

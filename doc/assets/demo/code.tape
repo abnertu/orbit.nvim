@@ -23,11 +23,7 @@ Wait
 Type "clear"
 Enter
 Wait
-# A file argument starts without line numbers, so the file opens from the dashboard.
-Type "nvim"
-Enter
-Wait+Screen /Neovim loaded/
-Type ":edit lua/orbit/modules/terminal/init.lua"
+Type "nvim lua/orbit/modules/terminal/init.lua"
 Enter
 Wait+Screen /main ~2/
 # The statusline names the server once it attached. The workspace load follows;
