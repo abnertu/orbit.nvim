@@ -366,8 +366,10 @@ end
 ---@param moment string
 local function require_clean_clone(root, moment)
   local clone = HOME .. "/.config/nvim"
-  if session(root, { "git", "-C", clone, "status", "--porcelain" }) ~= "" then
-    reject("The configuration checkout is dirty " .. moment)
+  local status = session(root, { "git", "-C", clone, "status", "--porcelain" })
+  if status ~= "" then
+    local diff = session(root, { "git", "-C", clone, "diff" })
+    reject(("The configuration checkout is dirty %s:\n%s\n%s"):format(moment, status, diff))
   end
 end
 
