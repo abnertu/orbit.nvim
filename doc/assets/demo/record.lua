@@ -8,7 +8,7 @@ local REPO = vim.fs.dirname(vim.fs.dirname(ASSETS))
 
 -- The font comes from this nixpkgs revision. README.md takes the tools from it too.
 local NIXPKGS = "github:NixOS/nixpkgs/9166c1c574e359658c018c4a8a852ded7e553a18"
-local FONT = { family = "JetBrainsMono Nerd Font", package = "nerd-fonts.jetbrains-mono" }
+local FONT = { family = "FiraCode Nerd Font", package = "nerd-fonts.fira-code" }
 local ACCOUNT = "demo"
 local HOME = "/home/" .. ACCOUNT
 local HOST = "demo"

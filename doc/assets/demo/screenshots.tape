@@ -7,7 +7,7 @@
 Set Shell bash
 Set FontSize 15
 Set LetterSpacing 0
-Set FontFamily "JetBrainsMono Nerd Font"
+Set FontFamily "FiraCode Nerd Font"
 Set Width 1280
 Set Height 720
 Set Padding 24
