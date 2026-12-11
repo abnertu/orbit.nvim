@@ -39,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A finished LSP progress notification shows the Nerd Font check. Noice's `✔` showed as a box in a terminal without an emoji fallback font.
 - `nvim <file>` opens the file with the configured line numbers, sign column, smartindent and undofile. A file opened inside Neovim had them already.
 - A file opened from the dashboard or the picker shows line 1 at the top. The tab line no longer scrolls the window down by one line when it appears.
 - A notice wider than the Snacks notifier limit wraps and shows all its text.

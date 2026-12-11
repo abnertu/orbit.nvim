@@ -91,7 +91,15 @@ function M.options(c)
           focusable = false,
         }),
       },
-      progress = { enabled = c.progress },
+      progress = {
+        enabled = c.progress,
+        -- Noice marks a finished task with U+2714, which Nerd Fonts lack. Use their check.
+        format_done = {
+          { "\u{f00c} ", hl_group = "NoiceLspProgressSpinner" },
+          { "{data.progress.title} ", hl_group = "NoiceLspProgressTitle" },
+          { "{data.progress.client} ", hl_group = "NoiceLspProgressClient" },
+        },
+      },
       message = { enabled = c.lsp_message },
     },
     presets = {
