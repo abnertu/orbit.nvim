@@ -57,6 +57,8 @@ function M.spec()
       opts = {
         preset = opts.preset,
         win = { border = opts.border },
+        -- Which-key separates a key from its label with U+279C, which FiraCode lacks.
+        icons = { separator = "→" },
         spec = vim.deepcopy(groups),
       },
       ---@param _ LazyPlugin
