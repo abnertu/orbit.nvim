@@ -90,6 +90,8 @@ function M.activate(event)
     require("lazy").setup({ { import = options.import } }, {
       defaults = { lazy = true },
       rocks = { enabled = false, herorocks = false },
+      -- Lazy's task mark and list bullets include U+2714, U+279C and U+2605. FiraCode lacks them.
+      ui = { icons = { task = "\u{f00c} ", list = { "●", "→", "\u{f005}", "‒" } } },
       performance = {
         rtp = {
           paths = { runtime, vim.fs.joinpath(runtime, "after") },

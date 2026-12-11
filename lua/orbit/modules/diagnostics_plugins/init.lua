@@ -160,6 +160,8 @@ function M.spec()
       opts = {
         keywords = {
           WORKAROUND = { icon = c.todo_icon, color = "warning" },
+          -- The default TEST icon is U+23F2, which Nerd Fonts lack.
+          TEST = { icon = "\u{f0c3} " },
         },
       },
       ---@param _ LazyPlugin

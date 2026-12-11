@@ -39,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The Lazy window and the `TEST` todo comment use Nerd Font icons. Their default `✔`, `➜`, `★` and `⏲` showed as boxes in a Nerd Font without a fallback font.
 - The key guide separates a key from its label with `→`. Which-key's `➜` showed as a box in FiraCode Nerd Font.
 - A finished LSP progress notification shows the Nerd Font check. Noice's `✔` showed as a box in a terminal without an emoji fallback font.
 - `nvim <file>` opens the file with the configured line numbers, sign column, smartindent and undofile. A file opened inside Neovim had them already.
