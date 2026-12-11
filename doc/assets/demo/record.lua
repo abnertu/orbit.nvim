@@ -210,11 +210,46 @@ end
 ---@param argv string[]
 ---@return string[]
 local function session_argv(root, argv)
-  local enter = { "unshare", "--map-root-user", "--mount", "--uts", "--" }
+  -- The PID namespace ends each language server with the session.
+  local enter = {
+    "unshare",
+    "--map-root-user",
+    "--mount",
+    "--uts",
+    "--pid",
+    "--fork",
+    "--kill-child",
+    "--mount-proc",
+    "--",
+  }
   -- A copy in the work directory: the transcript then names no path of the maintainer.
   local script = vim.fs.joinpath(root, "record.lua")
   vim.list_extend(enter, { uv.fs_realpath(vim.v.progpath), "-l", script, "--enter", root, "--" })
   return vim.list_extend(enter, argv)
+end
+
+---The argv that runs VHS with an empty home directory. Its browser finds the home
+---through the account database, not HOME, and writes a certificate store there.
+---A tmpfs hides the home, and an inner user namespace maps back the caller's IDs.
+---@param tape string
+---@return string[]
+local function vhs_argv(tape)
+  local home = assert(uv.os_get_passwd()).homedir
+  local ids = ("--map-user=%d --map-group=%d"):format(uv.getuid(), uv.getgid())
+  return {
+    "unshare",
+    "--map-root-user",
+    "--mount",
+    "--",
+    "sh",
+    "-c",
+    'mount -t tmpfs tmpfs "$1" && shift && exec unshare --user ' .. ids .. ' -- "$@"',
+    "sh",
+    home,
+    "vhs",
+    "--quiet",
+    tape,
+  }
 end
 
 ---Run one command inside the session.
@@ -565,7 +600,7 @@ local function render(root, tape, fontconfig, project)
   end
 
   -- Screenshot paths in a tape are relative to the work directory.
-  run({ "vhs", "--quiet", path }, { cwd = root, env = environment })
+  run(vhs_argv(path), { cwd = root, env = environment })
   require_clean_clone(root, "after " .. tape.name .. ".tape")
   if project_state(root) ~= project then
     reject("The project gate rejects " .. tape.name .. ".tape: it changed " .. PROJECT)

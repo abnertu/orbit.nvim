@@ -47,7 +47,9 @@ Never run the recorder automatically. A run needs the network: it clones the plu
 
 ## The session
 
-Each command of a tape runs in new user, mount and UTS namespaces, as the mapped root.
+Each command of a tape runs in new user, mount, UTS and PID namespaces, as the mapped root.
+The end of the session ends each process that it started, such as a language server.
+VHS runs with a tmpfs over your home directory, so its browser writes no file there.
 There, `/home` holds only the account `demo`, and the host name is `demo`.
 The environment holds only `HOME`, `USER`, `LOGNAME`, `SHELL`, `PATH`, `TERM`, `COLORTERM`, `LANG` and the status file path.
 `PATH` keeps your entries that resolve outside `/home`. Neovim, Git and the pinned tools must be among them.
