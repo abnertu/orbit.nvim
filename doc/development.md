@@ -36,9 +36,14 @@ Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md)
 
 - `validate.yml` runs `just check-format`, `just schema`, `just test` and `just live luadoc` on Linux and Windows.
 - Validation runs on pushes, pull requests and a daily schedule on `main`.
+- Each run tests Neovim v0.12.5, the oldest supported release, and v0.13.0, the newest stable release.
+- The daily schedule and manual dispatch also test Neovim nightly. A nightly failure fails that run.
+- `.github/actions/install-neovim/action.yml` holds all Neovim pins and checksums. It checks nightly against the digest that the release publishes.
+- When Neovim releases a new stable version, change the newest stable pin in that action and in `validate.yml`.
+- Read the digests with `gh api repos/neovim/neovim/releases/tags/<tag> --jq '.assets[]|select(.name=="nvim-linux-x86_64.tar.gz" or .name=="nvim-win64.zip")|"\(.name) \(.digest)"'`.
 - Live suites check out each plugin at its `lazy-lock.json` commit.
 - `live-upstream.yml` installs pinned tools and runs `just live` on Linux.
-- It runs on manual dispatch and on pushes or pull requests that change `lazy-lock.json` or live tests.
+- It runs on manual dispatch and on pushes or pull requests that change `lazy-lock.json`, live tests or the Neovim install action.
 - `schema-preview.yml` prints the generated schema on pull requests that change module settings. It writes no file.
 - `release.yml` validates version tags before publishing. Releases do not run live suites.
 - `delete-merged-branch.yml` deletes the source branch of a merged pull request of this repository.
