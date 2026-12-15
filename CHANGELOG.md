@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - README GIFs and stills that show orbit.nvim at work on its own source: a hero GIF, four feature GIFs and three stills. `doc/assets/demo/record.lua` records them in a disposable session.
 - The Hangar registry lists the `json` parser for `json` and `jsonc`. `:TSInstallAll` installs it.
 - `doc/keys.md` lists the commands and keys. `doc/development.md` lists the recipes and the CI workflows. The README links both.
+- On Neovim older than 0.12, `setup` stops with one line that names the required and the running version. `require("orbit").unsupported()` returns that line, or nil on a supported Neovim.
 
 ### Changed
 
@@ -64,6 +65,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The startup dashboard no longer moves down one row when Noice loads.
 - Hangar 0.4.2 opens the parser tab without an error and never runs a disabled linter.
 - Hangar 0.4.2 installs Mason packages before Mason has a registry and repairs a broken package. An installed server attaches to open buffers.
+- On Neovim 0.13 and newer, setup no longer fails with `Invalid 'event': 'BufModifiedSet'`. The tab line follows edits through `OptionSet`.
 
 ## [1.1.0] - 2026-11-02
 
