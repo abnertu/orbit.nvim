@@ -1,0 +1,44 @@
+name: Restore Validate
+
+# GitHub disables a scheduled workflow in a public repository after 60 days
+# without repository activity. The next branch push enables Validate again.
+# This workflow has no schedule, so the same rule cannot disable it.
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  actions: write
+
+concurrency:
+  group: restore-validate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  restore_validate:
+    name: Restore a disabled Validate workflow
+    runs-on: ubuntu-latest
+    steps:
+      # bash and gh only: a Neovim install for three API calls costs more than the check.
+      - name: Enable Validate when it is disabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          # The ref name is data, not executable shell source.
+          state=$(gh api "repos/${REPOSITORY}/actions/workflows/validate.yml" --jq .state)
+          echo "Validate state: ${state}"
+          if [ "${state}" = active ]; then
+            exit 0
+          fi
+          if ! gh api --method PUT "repos/${REPOSITORY}/actions/workflows/validate.yml/enable"; then
+            echo "::error::Cannot enable Validate (state ${state}). Run: gh workflow enable validate.yml"
+            exit 1
+          fi
+          if ! gh workflow run validate.yml --repo "${REPOSITORY}" --ref "${REF_NAME}"; then
+            echo "::error::Validate was ${state} and is active again, but no run started on ${REF_NAME}. Run: gh workflow run validate.yml --ref ${REF_NAME}"
+            exit 1
+          fi
+          echo "::warning::Validate was ${state}. It is active again, and a Validate run started on ${REF_NAME}."
