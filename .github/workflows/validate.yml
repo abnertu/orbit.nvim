@@ -12,18 +12,24 @@ on:
 permissions:
   contents: read
 
+# The event is part of the group, so a push does not cancel the daily
+# nightly run on the same ref.
 concurrency:
-  group: validate-${{ github.workflow }}-${{ github.ref }}
+  group: validate-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    name: Validate on ${{ matrix.os }}
+    name: Validate on ${{ matrix.os }} with Neovim ${{ matrix.neovim }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        # Each run tests the oldest supported and the newest stable Neovim.
+        # Nightly runs only on the schedule and on dispatch, so an upstream
+        # break cannot fail an unrelated push or a release.
+        neovim: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["v0.12.5","v0.13.0","nightly"]' || '["v0.12.5","v0.13.0"]') }}
     defaults:
       run:
         shell: pwsh
@@ -37,6 +43,8 @@ jobs:
 
       - name: Install Neovim
         uses: ./.github/actions/install-neovim
+        with:
+          version: ${{ matrix.neovim }}
 
       - name: Install just
         uses: extractions/setup-just@v2
