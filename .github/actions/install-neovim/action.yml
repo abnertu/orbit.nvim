@@ -18,6 +18,11 @@ runs:
       run: |
         $ErrorActionPreference = 'Stop'
         $version = $env:NEOVIM_VERSION
+        # PowerShell wraps a long exception message; print it whole on one line first.
+        function Fail([string] $message) {
+          Write-Output $message
+          throw $message
+        }
         # The only Neovim pins in this repository. Bump them as doc/development.md describes.
         $pins = @{
           'v0.12.5' = @{
@@ -39,7 +44,7 @@ runs:
           $digest = ($release.assets | Where-Object { $_.name -eq $asset } | Select-Object -First 1).digest
           $expected = "$digest" -replace '^sha256:', ''
           $source = 'release digest'
-          if (-not $expected) { throw "Neovim nightly release gives no digest for $asset" }
+          if (-not $expected) { Fail "Neovim nightly release gives no digest for $asset" }
         } elseif ($pins.ContainsKey($version)) {
           $expected = $pins[$version][$asset]
           $source = 'pin'
@@ -51,7 +56,7 @@ runs:
         Invoke-WebRequest "https://github.com/neovim/neovim/releases/download/$version/$asset" -OutFile $archive
         $expected = $expected.ToLowerInvariant()
         $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-        if ($actual -ne $expected) { throw "Neovim archive checksum mismatch: expected $expected, got $actual" }
+        if ($actual -ne $expected) { Fail "Neovim archive checksum mismatch: expected $expected, got $actual" }
         Write-Output "Verified $asset sha256 $actual ($source)"
 
         if ($IsWindows) {
