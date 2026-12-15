@@ -36,27 +36,62 @@ runs:
         }
         $asset = if ($IsWindows) { 'nvim-win64.zip' } else { 'nvim-linux-x86_64.tar.gz' }
 
+        $archive = Join-Path $env:RUNNER_TEMP $asset
+        $url = "https://github.com/neovim/neovim/releases/download/$version/$asset"
+
+        # Download the archive and compare it. Return the reason of a failure, or
+        # nothing when the archive matches.
+        function Test-Archive([string] $expected) {
+          try {
+            Invoke-WebRequest $url -OutFile $archive
+          } catch {
+            return "Neovim download failed for ${asset}: $($_.Exception.Message)"
+          }
+          $script:actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expected = $expected.ToLowerInvariant()
+          if ($script:actual -ne $expected) {
+            return "Neovim archive checksum mismatch: expected $expected, got $($script:actual)"
+          }
+        }
+
         if ($version -eq 'nightly') {
           # Nightly has no pin. The digest that the release publishes proves an intact
-          # transfer, not the provenance of the build.
-          $release = gh api repos/neovim/neovim/releases/tags/nightly | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { throw 'Cannot read the Neovim nightly release' }
-          $digest = ($release.assets | Where-Object { $_.name -eq $asset } | Select-Object -First 1).digest
-          $expected = "$digest" -replace '^sha256:', ''
+          # transfer, not the provenance of the build. Upstream can republish nightly
+          # between the digest read and the download, so only nightly retries.
           $source = 'release digest'
-          if (-not $expected) { Fail "Neovim nightly release gives no digest for $asset" }
+          $attempts = 3
+          $delaySeconds = 30
+          for ($attempt = 1; $attempt -le $attempts; $attempt++) {
+            $reason = $null
+            $release = $null
+            try {
+              $release = gh api repos/neovim/neovim/releases/tags/nightly | ConvertFrom-Json
+            } catch {
+              $release = $null
+            }
+            if ($LASTEXITCODE -ne 0 -or $null -eq $release) {
+              $reason = 'Cannot read the Neovim nightly release'
+            } else {
+              $digest = ($release.assets | Where-Object { $_.name -eq $asset } | Select-Object -First 1).digest
+              $expected = "$digest" -replace '^sha256:', ''
+              if (-not $expected) {
+                $reason = "Neovim nightly release gives no digest for $asset"
+              } else {
+                $reason = Test-Archive $expected
+              }
+            }
+            if (-not $reason) { break }
+            Write-Output "Neovim nightly attempt $attempt of $attempts failed: $reason"
+            if ($attempt -lt $attempts) { Start-Sleep -Seconds $delaySeconds }
+          }
+          if ($reason) { Fail $reason }
         } elseif ($pins.ContainsKey($version)) {
-          $expected = $pins[$version][$asset]
           $source = 'pin'
+          $reason = Test-Archive $pins[$version][$asset]
+          if ($reason) { Fail $reason }
         } else {
           throw "Neovim version $version has no pin in this action"
         }
-
-        $archive = Join-Path $env:RUNNER_TEMP $asset
-        Invoke-WebRequest "https://github.com/neovim/neovim/releases/download/$version/$asset" -OutFile $archive
-        $expected = $expected.ToLowerInvariant()
-        $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-        if ($actual -ne $expected) { Fail "Neovim archive checksum mismatch: expected $expected, got $actual" }
         Write-Output "Verified $asset sha256 $actual ($source)"
 
         if ($IsWindows) {
