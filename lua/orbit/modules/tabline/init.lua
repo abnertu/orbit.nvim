@@ -39,20 +39,24 @@ local function sync(active)
 
   buffers.attach("tabline")
   local group = vim.api.nvim_create_augroup(group_name, { clear = true })
-  vim.api.nvim_create_autocmd({
-    "BufAdd",
-    "BufDelete",
-    "BufEnter",
-    "BufFilePost",
-    "BufModifiedSet",
-    "BufWipeout",
-    "TabEnter",
-  }, {
+  local events = { "BufAdd", "BufDelete", "BufEnter", "BufFilePost", "BufWipeout", "TabEnter" }
+  local function update()
+    vim.schedule(refresh_visibility)
+  end
+  vim.api.nvim_create_autocmd(events, {
     group = group,
-    callback = function()
-      vim.schedule(refresh_visibility)
-    end,
+    callback = update,
     desc = "Update visibility when the tab's buffer entries change",
+  })
+  -- Neovim 0.13 replaced BufModifiedSet with OptionSet for 'modified'.
+  local modified = vim.fn.exists("##BufModifiedSet") == 1
+      and { event = "BufModifiedSet", pattern = "*" }
+    or { event = "OptionSet", pattern = "modified" }
+  vim.api.nvim_create_autocmd(modified.event, {
+    group = group,
+    pattern = modified.pattern,
+    callback = update,
+    desc = "Update visibility when an unnamed buffer gains or loses edits",
   })
   vim.api.nvim_create_autocmd("ColorScheme", {
     group = group,
