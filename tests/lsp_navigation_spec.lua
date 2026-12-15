@@ -122,9 +122,10 @@ for _, item in ipairs({
     end),
     item[1] .. " did not navigate through LSP to the builtin API definition"
   )
-  if item[1] == "gR" then
-    local references = vim.fn.getqflist()
-    assert(#references == 1 and references[1].lnum == 2)
+  -- Neovim 0.13 lists a single implementation in the quickfix window, as it does references.
+  if item[1] == "gR" or (item[1] == "gI" and vim.fn.has("nvim-0.13") == 1) then
+    local locations = vim.fn.getqflist()
+    assert(#locations == 1 and locations[1].lnum == 2, item[1] .. " listed the wrong location")
   else
     assert(vim.api.nvim_win_get_cursor(0)[1] == 2, item[1] .. " jumped to the wrong line")
   end
