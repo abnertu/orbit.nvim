@@ -43,8 +43,15 @@ check("an unsupported Neovim is refused with one line and no activation", functi
     )
     assert(orbit.get_config() == nil, "a refused setup must not activate")
 
-    local loaded, reason = orbit.setup_from_file()
-    assert(loaded == false and reason == message, "setup_from_file must return the message")
+    -- An unreadable settings file proves the refusal comes before the read.
+    local settings = vim.fn.tempname() .. ".json"
+    vim.fn.writefile({ "{ not json" }, settings)
+    local loaded, reason = orbit.setup_from_file(settings)
+    vim.fn.delete(settings)
+    assert(
+      loaded == false and reason == message,
+      "setup_from_file must refuse before it reads settings: " .. tostring(reason)
+    )
     assert(orbit.get_config() == nil, "a refused setup_from_file must not activate")
   end, debug.traceback)
   vim.fn.has = has
