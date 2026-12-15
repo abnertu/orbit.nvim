@@ -1,0 +1,70 @@
+name: Install Neovim
+description: Download a verified Neovim release and put it on PATH.
+
+inputs:
+  version:
+    description: A pinned release tag, such as v0.12.5, or nightly.
+    required: false
+    default: v0.12.5
+
+runs:
+  using: composite
+  steps:
+    # pwsh, not Lua: Lua cannot run before Neovim exists.
+    - shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NEOVIM_VERSION: ${{ inputs.version }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $version = $env:NEOVIM_VERSION
+        # The only Neovim pins in this repository. Bump them as doc/development.md describes.
+        $pins = @{
+          'v0.12.5' = @{
+            'nvim-linux-x86_64.tar.gz' = 'bce0f56eda1f1b1db6eee8f4133d7a38813ea07933837dd1777411ca384c6875'
+            'nvim-win64.zip' = 'de8625ba8cf65ebf40eb80a388ba1ec8e9c15b30218821e2c639119b05920de1'
+          }
+          'v0.13.0' = @{
+            'nvim-linux-x86_64.tar.gz' = 'c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0'
+            'nvim-win64.zip' = '9d740f043722c2c400d36d8ca3fd2e56b8b4438c2dc52e4070111a91194537b8'
+          }
+        }
+        $asset = if ($IsWindows) { 'nvim-win64.zip' } else { 'nvim-linux-x86_64.tar.gz' }
+
+        if ($version -eq 'nightly') {
+          # Nightly has no pin. The digest that the release publishes proves an intact
+          # transfer, not the provenance of the build.
+          $release = gh api repos/neovim/neovim/releases/tags/nightly | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot read the Neovim nightly release' }
+          $digest = ($release.assets | Where-Object { $_.name -eq $asset } | Select-Object -First 1).digest
+          $expected = "$digest" -replace '^sha256:', ''
+          $source = 'release digest'
+          if (-not $expected) { throw "Neovim nightly release gives no digest for $asset" }
+        } elseif ($pins.ContainsKey($version)) {
+          $expected = $pins[$version][$asset]
+          $source = 'pin'
+        } else {
+          throw "Neovim version $version has no pin in this action"
+        }
+
+        $archive = Join-Path $env:RUNNER_TEMP $asset
+        Invoke-WebRequest "https://github.com/neovim/neovim/releases/download/$version/$asset" -OutFile $archive
+        $expected = $expected.ToLowerInvariant()
+        $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actual -ne $expected) { throw "Neovim archive checksum mismatch: expected $expected, got $actual" }
+        Write-Output "Verified $asset sha256 $actual ($source)"
+
+        if ($IsWindows) {
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          $binaryDirectory = Join-Path $env:RUNNER_TEMP 'nvim-win64/bin'
+        } else {
+          tar -xzf $archive -C $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { throw 'Neovim extraction failed' }
+          $binaryDirectory = Join-Path $env:RUNNER_TEMP 'nvim-linux-x86_64/bin'
+        }
+        $binaryDirectory | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+    - shell: pwsh
+      run: |
+        nvim --version
+        if ($LASTEXITCODE -ne 0) { throw 'Neovim installation failed' }
