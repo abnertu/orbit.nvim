@@ -39,7 +39,7 @@ Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md)
 - Each run tests Neovim v0.12.5, the oldest supported release, and v0.13.0, the newest stable release.
 - The daily schedule and manual dispatch also test Neovim nightly. A nightly failure fails that run.
 - `.github/actions/install-neovim/action.yml` holds all Neovim pins and checksums. It checks nightly against the digest that the release publishes.
-- When Neovim releases a new stable version, change the newest stable pin in that action, in `validate.yml` and in `live-upstream.yml`.
+- When Neovim releases a new stable version, change the newest stable pin in that action, in `validate.yml` and in `live-upstream.yml`. Then update the versions in this list.
 - Read the digests with `gh api repos/neovim/neovim/releases/tags/<tag> --jq '.assets[]|select(.name=="nvim-linux-x86_64.tar.gz" or .name=="nvim-win64.zip")|"\(.name) \(.digest)"'`.
 - The install action tries a nightly install up to three times, 30 seconds apart. It tries a pinned version once.
 - A nightly republish that takes longer than the retries still fails the run.
