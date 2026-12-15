@@ -113,11 +113,17 @@ check("Windows spawn compacts only repeated nonempty entries in its child enviro
   local path = [[C:\First;;C:\Tools;c:\first;C:\Unique\;C:\Tools;;]]
   local expected = [[C:\First;;C:\Tools;C:\Unique\;;]]
   vim.env.PATH = path
+  -- Neovim 0.13 normalizes separators in environment values on Windows.
+  path = vim.env.PATH
   local spawned = false
   vim.fn.jobstart = function(_, opts)
     spawned = true
     assert(opts.term == true and opts.detach == false)
-    assert(vim.deep_equal(opts.env, { PATH = expected }), "incorrect child PATH override")
+    local child = opts.env and opts.env.PATH or ""
+    assert(
+      vim.tbl_count(opts.env) == 1 and child:gsub("\\", "/") == expected:gsub("\\", "/"),
+      "incorrect child PATH override: " .. child
+    )
     assert(vim.env.PATH == path, "spawn changed parent PATH")
     return 42
   end
