@@ -304,8 +304,9 @@ if windows then
         vim.cmd("silent !Write-Output 'orbit-direct-ok'")
         assert(vim.v.shell_error == 0)
         vim.api.nvim_buf_set_lines(0, 0, -1, false, {'orbit-filter'})
-        -- Neovim supplies the input pipeline itself for legacy powershell.exe.
-        local input = executable == 'pwsh.exe' and '$input | ' or ''
+        -- Neovim supplies the input pipeline for a PowerShell 'shell'. Before 0.13 it
+        -- missed a quoted path with spaces, which pwsh.exe has under Program Files.
+        local input = executable == 'pwsh.exe' and vim.fn.has('nvim-0.13') == 0 and '$input | ' or ''
         vim.cmd('silent %!' .. input .. 'ForEach-Object { $_.ToUpper() }')
         assert(vim.v.shell_error == 0, vim.inspect(vim.api.nvim_buf_get_lines(0, 0, -1, false)))
         assert(vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] == 'ORBIT-FILTER')

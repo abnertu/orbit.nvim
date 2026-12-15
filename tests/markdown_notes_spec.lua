@@ -43,7 +43,8 @@ check("configured vault is gated by directory existence at Lazy demand", functio
   assert(package.loaded.obsidian == nil)
   local opts = item.opts()
   assert(opts.workspaces[1].name == "knowledge base")
-  assert(opts.workspaces[1].path == vault)
+  -- Neovim 0.13 changed the separators that expand() returns on Windows.
+  assert(vim.fs.normalize(opts.workspaces[1].path) == vim.fs.normalize(vault))
   assert(opts.legacy_commands == false)
   assert(type(opts.frontmatter.func) == "function")
   vim.fn.delete(vault, "rf")
@@ -68,7 +69,8 @@ local function obsidian_stub(counter)
   package.preload.obsidian = function()
     return {
       setup = function(opts)
-        assert(opts.workspaces[1].path == vault)
+        -- Neovim 0.13 changed the separators that expand() returns on Windows.
+        assert(vim.fs.normalize(opts.workspaces[1].path) == vim.fs.normalize(vault))
         assert(opts.frontmatter.func == notes.frontmatter)
         counter.calls = counter.calls + 1
       end,

@@ -47,6 +47,8 @@ if windows then
     vim.env.ORBIT_TERMINAL_CMD = system32 .. "\\cmd.exe"
     vim.env.ORBIT_TERMINAL_SENTINEL = "preserved-42"
     vim.env.PATH = path
+    -- Neovim 0.13 normalizes separators in environment values on Windows.
+    path = vim.env.PATH
     local child
     local ok, err = xpcall(function()
       child = jobstart(
