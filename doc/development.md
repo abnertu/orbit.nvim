@@ -46,6 +46,7 @@ Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md)
 - GitHub disables scheduled workflows in a public repository after 60 days without repository activity. GitHub does not define that activity.
 - While Validate is disabled, the nightly tests do not run. Nothing in this repository reports it until the next branch push.
 - `restore-validate.yml` runs on each branch push. It enables a disabled Validate and starts a Validate run on that branch only.
+- In a fork, `restore-validate.yml` does nothing.
 - To stop Validate on purpose, disable `restore-validate.yml` first.
 - After a period without pushes, read the state with `gh api repos/abnertu/orbit.nvim/actions/workflows/validate.yml --jq .state`. Enable it with `gh workflow enable validate.yml`.
 - Live suites check out each plugin at its `lazy-lock.json` commit.

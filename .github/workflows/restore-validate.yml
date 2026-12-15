@@ -17,6 +17,9 @@ concurrency:
 jobs:
   restore_validate:
     name: Restore a disabled Validate workflow
+    # A fork keeps Validate in the state that its owner chose. Only the
+    # source repository restores it.
+    if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-latest
     steps:
       # bash and gh only: a Neovim install for three API calls costs more than the check.
