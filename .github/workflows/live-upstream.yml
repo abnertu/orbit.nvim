@@ -26,12 +26,14 @@ concurrency:
 
 jobs:
   live:
-    name: Live suites on ${{ matrix.os }}
+    name: Live suites on ${{ matrix.os }} with Neovim ${{ matrix.neovim }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
+        # The oldest supported and the newest stable Neovim, as in Validate.
+        neovim: [v0.12.5, v0.13.0]
     defaults:
       run:
         shell: pwsh
@@ -44,6 +46,8 @@ jobs:
 
       - name: Install Neovim
         uses: ./.github/actions/install-neovim
+        with:
+          version: ${{ matrix.neovim }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
