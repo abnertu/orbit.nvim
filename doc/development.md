@@ -41,6 +41,13 @@ Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md)
 - `.github/actions/install-neovim/action.yml` holds all Neovim pins and checksums. It checks nightly against the digest that the release publishes.
 - When Neovim releases a new stable version, change the newest stable pin in that action and in `validate.yml`.
 - Read the digests with `gh api repos/neovim/neovim/releases/tags/<tag> --jq '.assets[]|select(.name=="nvim-linux-x86_64.tar.gz" or .name=="nvim-win64.zip")|"\(.name) \(.digest)"'`.
+- The install action tries a nightly install up to three times, 30 seconds apart. It tries a pinned version once.
+- A nightly republish that takes longer than the retries still fails the run.
+- GitHub disables scheduled workflows in a public repository after 60 days without repository activity. GitHub does not define that activity.
+- While Validate is disabled, the nightly tests do not run. Nothing in this repository reports it until the next branch push.
+- `restore-validate.yml` runs on each branch push. It enables a disabled Validate and starts a Validate run on that branch only.
+- To stop Validate on purpose, disable `restore-validate.yml` first.
+- After a period without pushes, read the state with `gh api repos/abnertu/orbit.nvim/actions/workflows/validate.yml --jq .state`. Enable it with `gh workflow enable validate.yml`.
 - Live suites check out each plugin at its `lazy-lock.json` commit.
 - `live-upstream.yml` installs pinned tools and runs `just live` on Linux.
 - It runs on manual dispatch and on pushes or pull requests that change `lazy-lock.json`, live tests or the Neovim install action.
