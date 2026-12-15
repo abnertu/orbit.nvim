@@ -39,7 +39,7 @@ Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md)
 - Each run tests Neovim v0.12.5, the oldest supported release, and v0.13.0, the newest stable release.
 - The daily schedule and manual dispatch also test Neovim nightly. A nightly failure fails that run.
 - `.github/actions/install-neovim/action.yml` holds all Neovim pins and checksums. It checks nightly against the digest that the release publishes.
-- When Neovim releases a new stable version, change the newest stable pin in that action and in `validate.yml`.
+- When Neovim releases a new stable version, change the newest stable pin in that action, in `validate.yml` and in `live-upstream.yml`.
 - Read the digests with `gh api repos/neovim/neovim/releases/tags/<tag> --jq '.assets[]|select(.name=="nvim-linux-x86_64.tar.gz" or .name=="nvim-win64.zip")|"\(.name) \(.digest)"'`.
 - The install action tries a nightly install up to three times, 30 seconds apart. It tries a pinned version once.
 - A nightly republish that takes longer than the retries still fails the run.
@@ -50,7 +50,7 @@ Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md)
 - To stop Validate on purpose, disable `restore-validate.yml` first.
 - After a period without pushes, read the state with `gh api repos/abnertu/orbit.nvim/actions/workflows/validate.yml --jq .state`. Enable it with `gh workflow enable validate.yml`.
 - Live suites check out each plugin at its `lazy-lock.json` commit.
-- `live-upstream.yml` installs pinned tools and runs `just live` on Linux.
+- `live-upstream.yml` installs pinned tools and runs `just live` on Linux, with Neovim v0.12.5 and v0.13.0.
 - It runs on manual dispatch and on pushes or pull requests that change `lazy-lock.json`, live tests or the Neovim install action.
 - `schema-preview.yml` prints the generated schema on pull requests that change module settings. It writes no file.
 - `release.yml` validates version tags before publishing. Releases do not run live suites.
