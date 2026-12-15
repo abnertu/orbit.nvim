@@ -36,7 +36,7 @@ jobs:
 
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Release runs test the tagged commit with full ancestry.
           fetch-depth: 0
@@ -47,7 +47,7 @@ jobs:
           version: ${{ matrix.neovim }}
 
       - name: Install just
-        uses: extractions/setup-just@v2
+        uses: extractions/setup-just@v4
         with:
           just-version: '1.51.0'
 
