@@ -52,6 +52,8 @@ orbit.nvim needs these tools:
 - Git, to install orbit.nvim and optional plugins.
 - External tools only for the features that use them, for example `dotnet` for Roslyn or `node` for TypeScript tools.
 
+On an older Neovim, setup stops with a message that names the required version. The configuration-directory install shows that message as one line. In your own `init.lua`, Neovim shows it inside its own error report. `require("orbit").unsupported()` returns the message, or nil on a supported Neovim.
+
 ### As your configuration directory
 
 Clone the repository as your Neovim configuration:
