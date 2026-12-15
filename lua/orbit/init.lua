@@ -1,6 +1,7 @@
 local M = {}
 local configured
 local pending_restart = {}
+local minimum = "0.12"
 
 local function read_manifest()
   local files = vim.api.nvim_get_runtime_file("lua/orbit/modules/manifest.json", false)
@@ -8,9 +9,31 @@ local function read_manifest()
   return vim.json.decode(table.concat(vim.fn.readfile(path), "\n"))
 end
 
+---Return why this Neovim cannot run Orbit, or nil when it can.
+---@return string?
+function M.unsupported()
+  if vim.fn.has("nvim-" .. minimum) == 1 then
+    return nil
+  end
+
+  local version = vim.version()
+  return string.format(
+    "orbit.nvim: Neovim %s or newer is required. This is Neovim %d.%d.%d.",
+    minimum,
+    version.major,
+    version.minor,
+    version.patch
+  )
+end
+
 ---Configure modules as one transaction. Failed activation restores affected module state.
 ---@param opts? Orbit.Config
 function M.setup(opts)
+  local unsupported = M.unsupported()
+  if unsupported then
+    error(unsupported, 0)
+  end
+
   local requested = require("orbit.config").resolve(opts)
   local config, deferred = require("orbit.config").defer_restart(configured, requested)
   local manifest = read_manifest()
@@ -75,6 +98,11 @@ end
 ---@param path? string
 ---@return boolean, string?
 function M.setup_from_file(path)
+  local unsupported = M.unsupported()
+  if unsupported then
+    return false, unsupported
+  end
+
   local settings = require("orbit.settings")
   local options, err, source = settings.read(path)
   if not options then
