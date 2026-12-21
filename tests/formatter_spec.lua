@@ -107,6 +107,60 @@ check("Conform returning false releases ownership and reports no start", functio
   assert(ok, err)
 end)
 
+check("a null LSP formatting reply counts as no edits and reports progress", function()
+  local calls, notes = {}, {}
+  package.preload.conform = function()
+    return {
+      formatters_by_ft = { lua = { "stylua", lsp_format = "first" } },
+      default_format_opts = { lsp_format = "fallback" },
+      list_formatters_to_run = function(buf)
+        if vim.bo[buf].filetype == "lua" then
+          return { { name = "stylua" } }, true
+        end
+        return {}, true
+      end,
+      format = function(opts, callback)
+        calls[#calls + 1] = { opts = opts, callback = callback }
+      end,
+    }
+  end
+  local original_notify = vim.notify
+  vim.notify = function(msg, level, opts)
+    notes[#notes + 1] = { msg = msg, level = level, opts = opts or {} }
+  end
+  local first = vim.api.nvim_create_buf(true, false)
+  local only = vim.api.nvim_create_buf(true, false)
+  local ok, err = xpcall(function()
+    vim.bo[first].filetype = "lua"
+    assert(runtime.format(first))
+    assert(notes[1].msg == "Formatting" and notes[1].opts.orbit_formatter)
+    assert(notes[1].opts.keep(), "running progress must stay visible")
+    -- `lsp_format = "first"` must still run the CLI formatters.
+    calls[1].callback("No result returned from LSP formatter")
+    assert(runtime.is_formatting(first))
+    assert(vim.deep_equal(calls[2].opts.formatters, { "stylua" }))
+    assert(calls[2].opts.lsp_format == "never")
+    calls[2].callback(nil, true)
+    assert(not runtime.is_formatting(first))
+    assert(not notes[1].opts.keep(), "finished progress must expire")
+    assert(notes[2].msg == "Formatted" and notes[2].level == vim.log.levels.INFO)
+
+    -- An LSP-only formatter has nothing left to run.
+    assert(runtime.format(only))
+    calls[3].callback("No result returned from LSP formatter")
+    assert(#calls == 3 and not runtime.is_formatting(only))
+    assert(notes[#notes].msg == "Already formatted")
+    for _, note in ipairs(notes) do
+      assert(note.level ~= vim.log.levels.ERROR, "null reply reported as failure: " .. note.msg)
+    end
+  end, debug.traceback)
+  vim.notify = original_notify
+  vim.api.nvim_buf_delete(first, { force = true })
+  vim.api.nvim_buf_delete(only, { force = true })
+  package.loaded.conform, package.preload.conform = nil, nil
+  assert(ok, err)
+end)
+
 check("formatter exceptions clear pending state", function()
   package.preload.conform = function()
     return {
