@@ -1,5 +1,6 @@
 # Run Orbit development tools and checks on Linux and Windows.
-set windows-shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
+[windows]
+set shell := ["pwsh.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 # List the recipes.
 default:
@@ -19,11 +20,11 @@ lint:
 
 # Run the offline test suites.
 test pattern="":
-    nvim --headless -u NONE -l scripts/test.lua test {{pattern}}
+    nvim --headless -u NONE -l scripts/test.lua test {{ pattern }}
 
 # Run the live suites against real plugins and tools.
 live pattern="":
-    nvim --headless -u NONE -l scripts/test.lua live {{pattern}}
+    nvim --headless -u NONE -l scripts/test.lua live {{ pattern }}
 
 # Check the generated schema and settings validation.
 schema:
