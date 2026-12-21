@@ -40,6 +40,7 @@ M.lsp = {
     note = "uses tsserver from the typescript-language-server package",
   },
   nil_ls = { mason = "nil", ft = { "nix" } },
+  just = { mason = "just-lsp", ft = { "just" } },
 }
 
 -- DAP: adapter type name (as used in dap.adapters) -> { mason?, ft, note? }
@@ -159,6 +160,7 @@ M.parser = {
   yaml = { ft = { "yaml" } },
   json = { ft = { "json", "jsonc" } },
 }
+
 for _, definition in pairs(M.parser) do
   definition.source = "treesitter"
 end

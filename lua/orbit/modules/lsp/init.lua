@@ -21,6 +21,7 @@ local accepted
 ---@field tombi? boolean @default(true) # Enable TOML language server.
 ---@field yamlls? boolean @default(true) # Enable YAML language server.
 ---@field nil_ls? boolean @default(true) # Enable Nix language server.
+---@field just? boolean @default(true) # Enable Just language server.
 
 ---@class Orbit.LspDiagnostics # Shared diagnostics presentation.
 ---@field underline? boolean @default(true) # Underline diagnostics.

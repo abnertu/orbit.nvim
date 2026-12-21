@@ -925,6 +925,11 @@
                   "description": "Enable JSON language server.",
                   "type": "boolean"
                 },
+                "just": {
+                  "default": true,
+                  "description": "Enable Just language server.",
+                  "type": "boolean"
+                },
                 "lemminx": {
                   "default": true,
                   "description": "Enable XML language server.",
