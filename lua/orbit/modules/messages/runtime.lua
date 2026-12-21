@@ -42,7 +42,7 @@ function M.options(c)
     routes = {
       {
         view = "formatter_progress",
-        opts = { timeout = 5000 },
+        opts = { timeout = 1500 },
         filter = {
           event = "notify",
           cond = function(message)
@@ -110,11 +110,14 @@ function M.options(c)
       lsp_doc_border = true,
     },
     views = {
+      -- Match the LSP progress layout. The formatter keeps its running entry
+      -- until the buffer finishes, so the short timeout only ages results.
       formatter_progress = {
         view = "mini",
         format = {
           { "{data.orbit_formatter_icon} ", hl_group = "NoiceLspProgressSpinner" },
-          { "{message}", hl_group = "NoiceLspProgressTitle" },
+          { "{message} ", hl_group = "NoiceLspProgressTitle" },
+          { "{data.orbit_formatter_client} ", hl_group = "NoiceLspProgressClient" },
         },
       },
       popup = {
