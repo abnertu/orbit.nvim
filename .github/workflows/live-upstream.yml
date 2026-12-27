@@ -129,7 +129,7 @@ jobs:
       - name: Install just
         uses: extractions/setup-just@v4
         with:
-          just-version: '1.51.0'
+          just-version: '1.56.0'
       - name: Run the live suites
         run: |
           just live
