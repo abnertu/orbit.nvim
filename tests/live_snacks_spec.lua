@@ -25,7 +25,9 @@ local ok, err = xpcall(function()
   local theme_path = directory .. "/tokyonight"
   lock.checkout("tokyonight.nvim", "folke/tokyonight.nvim", theme_path)
   vim.opt.rtp:prepend(theme_path)
-  vim.o.columns, vim.o.lines = 200, 50
+  -- Keep the default 'lines'. Before 0.13 (neovim c7c0f91990), `nvim -l` does not
+  -- resize the screen grid for a new value, and drawing the status line aborts.
+  vim.o.columns = 200
 
   -- Headless Neovim 0.12 can abort in au_cleanup when a tab line is shown
   -- while Snacks opens floating windows. The tab line has its own tests.
