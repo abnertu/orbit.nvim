@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Each leader mapping has its own which-key icon. The icon is declared next to the mapping in its owning module.
 - Context menu items use the same icon as the which-key entry of the key they press. Menu groups use the matching which-key group icons.
 - Context menu items take their names from the description of the key they press, so the menu and which-key use the same words. Other menu items use sentence case.
-- A `dev` module that installs telemetry.lua `^0.1` through Lazy for the test runner. `:Lazy update` stays within 0.1 releases.
+- A `dev` module that installs telemetry.lua `^0.2` through Lazy for the test runner. `:Lazy update` stays within 0.2 releases.
 - `<leader>ca` runs a code action and `<leader>cr` renames the symbol.
 - Debug keys: `<leader>dq` terminates the session, `<leader>dg` runs to the cursor and `<leader>dB` sets a conditional breakpoint. An empty condition sets no breakpoint.
 - Git hunk keys: `]h` and `[h` move between hunks. `<leader>ghs`, `ghr`, `ghp` and `ghb` stage, reset, preview and blame.
