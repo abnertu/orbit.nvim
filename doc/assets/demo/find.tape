@@ -1,7 +1,8 @@
 # The pickers: files by name, then a grep with its preview. Run it through
 # record.lua, which supplies the output and the session that the hidden line enters.
-# The grep query matches only files under lua/orbit/, so no test file shows. The
-# tape types the query in two parts, so this file does not match it.
+# The grep query matches one file, because rg returns the matches of several files
+# in a random order. The tape types the query in two parts, so this file does not
+# match it.
 
 Set Shell bash
 Set FontSize 15
@@ -27,6 +28,8 @@ Show
 Type "nvim"
 Enter
 Wait+Screen /Neovim loaded/
+# The project has the key 6, so the five recent files are above it.
+Wait+Screen /~\/orbit\.nvim\s+6/
 Sleep 1s
 
 # Beat 1: the file picker with its preview.
@@ -39,13 +42,13 @@ Sleep 1500ms
 Escape
 Sleep 300ms
 
-# Beat 2: the grep picker lists matches in several files.
+# Beat 2: the grep picker lists the matches with their preview.
 Space
 Type "sg"
 Sleep 500ms
-Type@20ms "Orbit.Colors"
-Type@20ms "Options"
-Wait+Screen /runtime\.lua:/
+Type@20ms "Orbit.BlinkCmdline"
+Type@20ms "Events"
+Wait+Screen /cmdline\.lua:/
 Sleep 2500ms
 
 # Beat 3: the selected match opens.

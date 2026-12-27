@@ -26,6 +26,8 @@ Show
 Type "nvim"
 Enter
 Wait+Screen /Neovim loaded/
+# The project has the key 6, so the five recent files are above it.
+Wait+Screen /~\/orbit\.nvim\s+6/
 Sleep 500ms
 
 # Beat 1: the settings file with its schema.

@@ -65,12 +65,13 @@ local TAPES = {
 }
 local SCREENSHOT_BYTES = 600000
 local TOTAL_BYTES = 8000000
--- The session needs these tools on PATH, outside the home that it hides.
--- nvim-treesitter builds the parsers with tree-sitter and cc, and fetches them with
--- curl and tar.
-local SESSION_TOOLS = {
+-- The session takes these tools from the pinned nixpkgs revision. The pickers search
+-- with rg and fd. nvim-treesitter builds the parsers with tree-sitter and cc, and
+-- fetches them with curl and tar.
+local PINNED_TOOLS = {
   "nvim",
-  "git",
+  "rg",
+  "fd",
   "luacheck",
   "vscode-json-language-server",
   "lua-language-server",
@@ -474,6 +475,25 @@ local function seed_history(root)
   end
 end
 
+---Reject a session that finds a pinned tool outside the Nix store, such as a tool of
+---the host that a missing package uncovers.
+---@param root string
+local function check_tools(root)
+  for _, tool in ipairs(PINNED_TOOLS) do
+    local path = session(root, { "bash", "-c", 'command -v "$1"', "bash", tool }, false)
+    if not vim.startswith(path, "/nix/store/") then
+      reject(
+        ("%s must come from /nix/store; the session finds %s"):format(
+          tool,
+          path ~= "" and path or "none"
+        )
+      )
+    end
+
+    print(("tool %s -> %s"):format(tool, path))
+  end
+end
+
 ---Create the session home: the configuration of the recorded commit, its locked
 ---plugins and the project with two uncommitted edits. Return the project state.
 ---@param root string
@@ -493,11 +513,7 @@ local function prepare(root, sha)
     reject("The configuration checkout is not at " .. sha)
   end
 
-  local tools = "command -v " .. table.concat(SESSION_TOOLS, " ")
-  local _, missing = session(root, { "bash", "-c", tools }, false)
-  if missing ~= 0 then
-    reject("The session needs on PATH, outside /home: " .. table.concat(SESSION_TOOLS, ", "))
-  end
+  check_tools(root)
 
   -- The undefined :Lazy command is a demand event: Orbit clones Lazy at its locked
   -- commit, Lazy installs the plugins, and restore checks out each locked commit.
@@ -783,7 +799,7 @@ local function main()
 
   local tools =
     { "git", "nix", "tar", "unshare", "script", "bash", "fc-match", "vhs", "ffmpeg", "ffprobe" }
-  for _, tool in ipairs(vim.list_extend(tools, SESSION_TOOLS)) do
+  for _, tool in ipairs(vim.list_extend(tools, PINNED_TOOLS)) do
     if vim.fn.executable(tool) ~= 1 then
       usage(tool .. " is not on PATH")
     end

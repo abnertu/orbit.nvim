@@ -15,16 +15,21 @@ Each picture shows orbit.nvim at work on its own source tree.
 
 ## Record
 
-The host needs Linux with user namespaces, Nix and Neovim 0.12 or newer.
-It also needs Git, Bash, `curl`, `tar`, `script` and `unshare` from util-linux, and `fc-match` from fontconfig.
-One nixpkgs revision pins [VHS](https://github.com/charmbracelet/vhs), ffmpeg, the font, Luacheck, the JSON language server, the Lua language server, `tree-sitter` and `gcc`.
+The host needs Linux with user namespaces, Nix and Git.
+It also needs Bash, `script` and `unshare` from util-linux, and `fc-match` from fontconfig.
+One nixpkgs revision pins these tools:
+
+- [VHS](https://github.com/charmbracelet/vhs), ffmpeg and the font.
+- Neovim, `rg` and `fd`.
+- Luacheck, the JSON language server and the Lua language server.
+- `tree-sitter`, `gcc`, `curl` and `tar`, which install the parsers.
 
 1. Commit the recorder and the tapes. Push the commit to `main`.
 
 2. Run the recorder from the repository root:
 
    ```sh
-   nix shell github:NixOS/nixpkgs/9166c1c574e359658c018c4a8a852ded7e553a18#{vhs,ffmpeg,luajitPackages.luacheck,vscode-langservers-extracted,lua-language-server,tree-sitter,gcc} -c nvim -l doc/assets/demo/record.lua
+   nix shell github:NixOS/nixpkgs/9166c1c574e359658c018c4a8a852ded7e553a18#{vhs,ffmpeg,neovim,ripgrep,fd,curl,gnutar,luajitPackages.luacheck,vscode-langservers-extracted,lua-language-server,tree-sitter,gcc} -c nvim -l doc/assets/demo/record.lua
    ```
 
 3. Inspect the stills, and the first, the middle and the last frame of each GIF.
@@ -54,7 +59,7 @@ The end of the session ends each process that it started, such as a language ser
 VHS runs with a tmpfs over your home directory, so its browser writes no file there.
 There, `/home` holds only the account `demo`, and the host name is `demo`.
 The environment holds only `HOME`, `USER`, `LOGNAME`, `SHELL`, `PATH`, `TERM`, `COLORTERM`, `LANG` and the status file path.
-`PATH` keeps your entries that resolve outside `/home`. Neovim, Git and the pinned tools must be among them.
+`PATH` keeps your entries that resolve outside `/home`. The pinned tools must be among them, and Git comes from the host.
 
 The session home holds these parts:
 
@@ -81,6 +86,7 @@ A gate that fails publishes nothing.
 - **Tapes.** The first typed line of each tape is hidden and enters the session.
 - **Beats.** Each `Wait+Screen` in a tape names text that only its beat shows. A beat that fails stops VHS.
 - **Font.** `fc-match` resolves the regular, bold and italic font to the pinned package.
+- **Tools.** In the session, each pinned tool comes from `/nix/store`. The recorder prints each path.
 - **Plugins.** Each plugin checkout is at its locked commit.
 - **Parsers.** A new Neovim process loads each registry parser and its highlight query from the session data. Each installed parser has its revision file and its queries.
 - **Clean trees.** The configuration clone has no change before and after each tape.
