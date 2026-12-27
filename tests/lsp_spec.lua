@@ -57,11 +57,13 @@ check("server failures are isolated and diagnostics remain compatible", function
     end
   end
   vim.lsp.enable = function(name)
-    if name == "powershell_es" then
+    -- As Neovim does, one invalid config enables no server of the call.
+    local names = type(name) == "table" and name or { name }
+    if vim.list_contains(names, "powershell_es") then
       error("injected PowerShell activation failure")
     end
 
-    activated[#activated + 1] = name
+    vim.list_extend(activated, names)
   end
   vim.diagnostic.config = function(opts)
     diagnostic = opts

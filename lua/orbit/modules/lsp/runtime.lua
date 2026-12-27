@@ -122,19 +122,27 @@ function M.setup(opts)
         vim.lsp.config(name, config)
       end)
       if registered then
-        local enabled, reason = pcall(vim.lsp.enable, name)
-        if enabled then
-          activated[#activated + 1] = name
-        else
-          failures[name] = tostring(reason)
-        end
+        activated[#activated + 1] = name
       else
         failures[name] = tostring(failure)
       end
+    end
+  end
 
-      if failures[name] then
-        vim.notify("orbit.nvim LSP " .. name .. ": " .. failures[name], vim.log.levels.WARN)
-      end
+  -- Each call starts every enabled server in the open buffers, so one call takes
+  -- all names. It enables none when one config is invalid. Then each name goes
+  -- alone, and the valid servers still start.
+  if not pcall(vim.lsp.enable, activated) then
+    activated = vim.tbl_filter(function(name)
+      local enabled, reason = pcall(vim.lsp.enable, name)
+      failures[name] = not enabled and tostring(reason) or nil
+      return enabled
+    end, activated)
+  end
+
+  for _, name in ipairs(names) do
+    if failures[name] then
+      vim.notify("orbit.nvim LSP " .. name .. ": " .. failures[name], vim.log.levels.WARN)
     end
   end
 

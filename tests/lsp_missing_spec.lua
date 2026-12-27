@@ -137,5 +137,44 @@ check("the startup case passes in a fresh process", function()
   assert(output:find("PASS a buffer open before activation warns", 1, true), output)
 end)
 
+check("a server that a function starts is tried once for an open file", function()
+  local path = vim.fs.joinpath(fixtures, "lsp", "jsonls.lua")
+  local source = [[return {
+    filetypes = { "orbitjson" },
+    cmd = function(dispatchers)
+      return vim.lsp.rpc.start({ "orbit-missing-jsonls" }, dispatchers)
+    end,
+  }]]
+  assert(vim.fn.writefile(vim.split(source, "\n"), path) == 0)
+  -- Neovim attaches enabled servers to open buffers only after VimEnter.
+  local argv = { vim.v.progpath, "--embed", "--headless", "-i", "NONE", "-u", "NONE" }
+  local job = vim.fn.jobstart(argv, { rpc = true })
+  assert(job > 0, "cannot start child Neovim")
+  local ok, messages = pcall(
+    vim.rpcrequest,
+    job,
+    "nvim_exec_lua",
+    [[
+      vim.opt.rtp:prepend(...)
+      local messages = {}
+      vim.notify = function(message)
+        table.insert(messages, message)
+      end
+      vim.bo.filetype = "orbitjson"
+      require("orbit").setup()
+      local item = require("orbit.modules.lsp").spec()[1]
+      item.config(nil, item.opts)
+      return messages
+    ]],
+    { { root, fixtures } }
+  )
+  vim.fn.jobstop(job)
+  assert(ok, messages)
+  local found = vim.tbl_filter(function(message)
+    return message:find("orbit-missing-jsonls", 1, true) ~= nil
+  end, messages)
+  assert(#found == 1, "expected one jsonls warning, got " .. #found)
+end)
+
 vim.fn.delete(fixtures, "rf")
 print(string.format("%d missing LSP executable tests passed.", passed))
