@@ -176,6 +176,9 @@ local function options(c)
       margin = { bottom = 2 },
       timeout = c.notify_timeout,
       filter = notification_filter,
+      style = function(...)
+        require("orbit.modules.snacks.runtime").render_notice(...)
+      end,
     },
     picker = {
       enabled = c.picker,
@@ -200,8 +203,8 @@ local function options(c)
       layouts = vim.deepcopy(layouts),
     },
     styles = {
-      -- Wrap a notice that is wider than the notifier width limit, so that
-      -- its window grows and shows all the text.
+      -- render_notice breaks long lines. A notice with its own style still wraps
+      -- in its window, which then grows and shows all the text.
       notification = { border = "rounded", wo = { wrap = true } },
       input = { border = "rounded" },
     },

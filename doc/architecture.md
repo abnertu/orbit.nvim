@@ -113,7 +113,7 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 ## UI plugins
 
 - `theme` declares tokyonight and applies Orbit highlight overrides after each colorscheme. A theme selection saves only to an existing settings file.
-- `snacks` owns pickers, layouts, the dashboard and the notifier filter.
+- `snacks` owns pickers, layouts, the dashboard, the notifier filter and the line breaks of a notice.
 - The dashboard refreshes startup statistics after `LazyVimStarted`, including when Lazy starts during `UIEnter`.
 - `messages` owns Noice routes and popups at the Lazy callback boundary.
 - `completion` owns Blink, LuaSnip, autopairs and Lazydev. Its callbacks are restart-only.
