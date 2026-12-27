@@ -81,6 +81,35 @@ check("a language server spawn warning starts with its message", function()
   assert(filtered("/x/init.lua:3: Spawning failed") == "/x/init.lua:3: Spawning failed")
 end)
 
+check("the dashboard header takes the middle of the sections beside it", function()
+  local dashboard = feature.spec()[1].opts.dashboard
+  ---@param width integer
+  ---@param rows integer Rows of each section beside the header.
+  local function rendered(width, rows)
+    return dashboard.sections({
+      opts = { width = 60, pane_gap = 4, preset = dashboard.preset },
+      size = function()
+        return { width = width, height = 50 }
+      end,
+      resolve = function(_, items)
+        return items
+      end,
+      format = function()
+        return vim.fn["repeat"]({ {} }, rows)
+      end,
+    })
+  end
+
+  local items = rendered(140, 5)
+  local beside = #items - 1
+  local height = #vim.split(items[1].header, "\n")
+  local above = items[1].padding[2]
+  local below = beside * 5 - height - above
+  assert(above > 0 and math.abs(above - below) <= 1, ("above %d, below %d"):format(above, below))
+  assert(rendered(140, 1)[1].padding[2] == 0, "a short list must not move the header up")
+  assert(rendered(100, 5)[1].padding[1] > 0, "one pane needs space between header and keys")
+end)
+
 check("picker and buffer commands resolve only at the Lazy callback boundary", function()
   local calls = {}
   package.preload.snacks = function()

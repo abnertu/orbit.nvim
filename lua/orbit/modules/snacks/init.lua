@@ -127,6 +127,14 @@ local layouts = {
   },
 }
 
+---@type snacks.dashboard.Section[]
+local dashboard_sections = {
+  { pane = 2, section = "keys", gap = 1, padding = 1 },
+  { pane = 2, title = "Recent Files", section = "recent_files", indent = 2, padding = { 1, 1 } },
+  { pane = 2, title = "Projects", section = "projects", indent = 2, padding = 1 },
+  { pane = 2, section = "startup" },
+}
+
 ---@param c Orbit.SnacksOptions
 ---@return snacks.Config
 local function options(c)
@@ -159,19 +167,9 @@ local function options(c)
     dashboard = {
       enabled = c.dashboard,
       preset = { header = require("orbit.modules.snacks.header") },
-      sections = {
-        { section = "header", align = "center" },
-        { pane = 2, section = "keys", gap = 1, padding = 1 },
-        {
-          pane = 2,
-          title = "Recent Files",
-          section = "recent_files",
-          indent = 2,
-          padding = { 1, 1 },
-        },
-        { pane = 2, title = "Projects", section = "projects", indent = 2, padding = 1 },
-        { pane = 2, section = "startup" },
-      },
+      sections = function(dashboard)
+        return require("orbit.modules.snacks.runtime").center_header(dashboard, dashboard_sections)
+      end,
     },
     notifier = {
       enabled = c.notifier,

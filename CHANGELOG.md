@@ -41,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The dashboard header stays in the middle of the menu and the lists beside it, for each number of recent files and projects.
 - A long Snacks notice breaks its lines between words, not inside them.
 - The notice of a language server that Neovim cannot start begins with the reason, not with a runtime path.
 - The Lazy window and the `TEST` todo comment use Nerd Font icons. Their default `✔`, `➜`, `★` and `⏲` showed as boxes in a Nerd Font without a fallback font.

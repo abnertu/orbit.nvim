@@ -65,6 +65,23 @@ local ok, err = xpcall(function()
     assert(text:find(needle, 1, true), "dashboard is missing " .. needle .. "\n" .. text)
   end
 
+  -- The header box and the sections beside it share one center.
+  local box, right = {}, {}
+  for row, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
+    local box_end = select(2, line:find(".*[╮│╯]"))
+    if line:find("╭", 1, true) then
+      box.first = row
+    elseif line:find("╰", 1, true) then
+      box.last = row
+    end
+
+    if vim.trim(line:sub((box_end or 0) + 1)) ~= "" then
+      right.first, right.last = right.first or row, row
+    end
+  end
+
+  local offset = (box.first + box.last - right.first - right.last) / 2
+  assert(math.abs(offset) <= 1, "the header is " .. offset .. " rows off the center\n" .. text)
   results[#results + 1] = "PASS real Snacks dashboard renders header and sections"
 
   Snacks.notify("roslyn: -32000 request cancelled")

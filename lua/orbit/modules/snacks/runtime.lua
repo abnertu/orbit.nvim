@@ -69,6 +69,32 @@ function M.render_notice(buffer, notice, context)
   vim.api.nvim_buf_set_lines(buffer, 0, -1, false, wrap(lines, width))
 end
 
+---Put the header in the middle of the sections of pane 2. The recent files and
+---the projects set the height of that pane, so no fixed padding fits.
+---@param dashboard snacks.dashboard.Class
+---@param beside snacks.dashboard.Section[]
+---@return snacks.dashboard.Item[]
+function M.center_header(dashboard, beside)
+  local layout = dashboard.opts
+  local header = layout.preset.header
+  local items = dashboard:resolve(vim.deepcopy(beside))
+  local rows = 0
+  for _, item in ipairs(items) do
+    rows = rows + (item.hidden and 0 or #dashboard:format(item))
+  end
+
+  local above = math.floor((rows - #vim.split(header, "\n")) / 2)
+  -- Padding is { below, above }.
+  local padding = { 0, math.max(above, 0) }
+  if dashboard:size().width < 2 * layout.width + layout.pane_gap then
+    -- Snacks stacks the panes, so the header stands above the sections.
+    padding = { 6, 4 }
+  end
+
+  table.insert(items, 1, { header = header, align = "center", padding = padding })
+  return items
+end
+
 ---@param opts snacks.Config
 function M.setup(opts)
   local snacks = require("snacks")
