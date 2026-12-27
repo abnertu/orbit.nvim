@@ -44,6 +44,43 @@ check("picker and UI defaults are configured", function()
   assert(package.loaded.snacks == nil)
 end)
 
+check("a language server spawn warning starts with its message", function()
+  local filter = feature.spec()[1].opts.notifier.filter
+  local function filtered(message)
+    local notice = { msg = message }
+    assert(filter(notice), "the warning must stay visible")
+    return notice.msg
+  end
+
+  -- The texts of Neovim 0.12 and 0.13.
+  local texts = {
+    { "vim/lsp/_transport.lua:68: ", 'Spawning language server with cmd: `{ "x" }` failed.' },
+    { "vim/net/_transport.lua:71: ", 'Spawning process with cmd: `{ "x" }` failed.' },
+  }
+  for _, item in ipairs(texts) do
+    local shown = filtered("...share/nvim/runtime/lua/" .. item[1] .. item[2])
+    assert(shown == item[2], shown)
+  end
+
+  -- The text of the running Neovim.
+  local notify, warning = vim.notify, nil
+  vim.notify = function(message)
+    warning = message
+  end
+  vim.lsp.start({
+    name = "missing",
+    cmd = function(dispatchers)
+      return vim.lsp.rpc.start({ "orbit-missing-server" }, dispatchers)
+    end,
+  })
+  vim.notify = notify
+  assert(warning and warning:find("_transport.lua", 1, true), tostring(warning))
+  assert(vim.startswith(filtered(warning), "Spawning "), filtered(warning))
+
+  -- Another error keeps its position.
+  assert(filtered("/x/init.lua:3: Spawning failed") == "/x/init.lua:3: Spawning failed")
+end)
+
 check("picker and buffer commands resolve only at the Lazy callback boundary", function()
   local calls = {}
   package.preload.snacks = function()

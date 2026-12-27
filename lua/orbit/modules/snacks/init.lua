@@ -39,11 +39,14 @@ local ignored_notifications = {
   "lua_ls: %-32603",
 }
 
+---Hide noisy notices, and drop the source position of a failed server start.
 ---@param notif snacks.notifier.Notif
 ---@return boolean
 local function notification_filter(notif)
+  -- Neovim reports a missing server through error(), which adds a runtime path.
+  notif.msg = tostring(notif.msg):gsub("^[^\n]-_transport%.lua:%d+: (Spawning )", "%1")
   for _, pattern in ipairs(ignored_notifications) do
-    if tostring(notif.msg):find(pattern) then
+    if notif.msg:find(pattern) then
       return false
     end
   end
