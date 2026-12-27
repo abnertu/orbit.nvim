@@ -1,4 +1,4 @@
-name: Preview generated LuaDoc settings schema
+name: Preview Settings Schema
 
 on:
   pull_request:
@@ -7,6 +7,8 @@ on:
       - 'lua/orbit/modules/manifest.json'
       - 'lua/orbit/tooling/schema.lua'
       - 'scripts/schema_preview.lua'
+      - '.github/workflows/schema-preview.yml'
+      - '.github/actions/install-neovim/**'
   workflow_dispatch:
 
 permissions:
@@ -16,6 +18,7 @@ jobs:
   preview:
     name: LuaDoc schema preview on Ubuntu
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         shell: pwsh

@@ -21,6 +21,7 @@ jobs:
     # source repository restores it.
     if: ${{ !github.event.repository.fork }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       # bash and gh only: a Neovim install for three API calls costs more than the check.
       - name: Enable Validate when it is disabled

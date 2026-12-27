@@ -9,11 +9,15 @@ Run the checks with [just](https://github.com/casey/just) on Linux or Windows:
 | `just format` | Format Lua files with StyLua. |
 | `just check-format` | Check Lua formatting without writing files. |
 | `just lint` | Lint Lua files with Luacheck. |
+| `just check-files` | Lint Lua. Check format, lint and relative links of the other languages. |
+| `just format-files` | Format the files that are not Lua. |
+| `just check` | `check-format`, `check-files`, `schema` and `test`. |
 | `just test` | Offline Lua suites and the startup smoke test. |
 | `just live` | Real plugins and tools. These suites need network and the tools that CI installs. |
 | `just schema` | Generated schema, schema contracts and saved settings. |
 
 Install StyLua 2.6.0 for the formatting recipes. Install Luacheck for `just lint`.
+`just check`, `just check-files` and `just format-files` need Nix, so they run on Linux only. `scripts/check-files.sh` pins their tools.
 
 The `dev` module installs [telemetry.lua](https://github.com/Orbit-Lua/telemetry.lua) through Lazy. When its checkout exists, the recipes report through it.
 
@@ -34,7 +38,7 @@ Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md)
 
 ## Continuous integration
 
-- `validate.yml` runs `just check-format`, `just schema`, `just test` and `just live luadoc` on Linux and Windows.
+- `validate.yml` runs `just check-format`, `just schema`, `just test` and `just live luadoc` on Linux and Windows. It runs `scripts/check-files.sh` on Linux.
 - Validation runs on pushes, pull requests and a daily schedule on `main`.
 - Each run tests Neovim v0.12.5, the oldest supported release, and v0.13.0, the newest stable release.
 - The daily schedule and manual dispatch also test Neovim nightly. A nightly failure fails that run.

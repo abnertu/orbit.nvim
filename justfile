@@ -14,6 +14,20 @@ format:
 check-format:
     stylua --check . .luacheckrc
 
+# Check the files of each other language, and lint Lua, with tools that Nix pins.
+[unix]
+check-files:
+    scripts/check-files.sh
+
+# Format the files that are not Lua.
+[unix]
+format-files:
+    scripts/check-files.sh --fix
+
+# Run each offline check.
+[unix]
+check: check-format check-files schema test
+
 # Lint Lua files with the project Luacheck configuration.
 lint:
     luacheck . .luacheckrc

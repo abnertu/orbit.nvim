@@ -22,6 +22,7 @@ jobs:
   test:
     name: Validate on ${{ matrix.os }} with Neovim ${{ matrix.neovim }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -102,3 +103,18 @@ jobs:
         run: |
           git diff --exit-code
           if ($LASTEXITCODE -ne 0) { throw 'Tests changed tracked files' }
+
+  check_files:
+    name: Check the files of each language
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@b85815f71a6de0ddee80b8a80a98d43f4bcc66c7 # v31
+
+      # The script pins its own just, so this job installs none.
+      - name: Check format, lint and links
+        run: scripts/check-files.sh

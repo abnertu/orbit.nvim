@@ -1,4 +1,4 @@
-name: Validate real upstream plugins
+name: Validate Upstream Plugins
 
 on:
   push:
@@ -28,6 +28,7 @@ jobs:
   live:
     name: Live suites on ${{ matrix.os }} with Neovim ${{ matrix.neovim }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
