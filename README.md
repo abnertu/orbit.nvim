@@ -184,3 +184,4 @@ Copyright (C) 2026 abner.
 orbit.nvim is free software under the GNU General Public License, version 3 or (at your option) any later version (GPL-3.0-or-later). See [LICENSE](LICENSE).
 
 The bundled theme data keeps its own MIT notice in [BASE46-LICENSE](lua/orbit/modules/theme/BASE46-LICENSE).
+The [Markdown highlights query](lua/orbit/modules/markdown/highlights.scm) comes from Neovim and nvim-treesitter. It keeps its Apache-2.0 license in [APACHE-2.0-LICENSE](lua/orbit/modules/markdown/APACHE-2.0-LICENSE).

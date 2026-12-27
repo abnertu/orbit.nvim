@@ -1,5 +1,15 @@
 ; Orbit notes replace the upstream Markdown highlights query.
-; Based on MDeiml/tree-sitter-markdown and Helix.
+;
+; Copied from runtime/queries/markdown/highlights.scm of Neovim, revision
+; 8ba047e33fe3a10765c593c810d54b5e3bb906e9. nvim-treesitter has the same file
+; at revision 692b051b09935653befdb8f7ba8afdb640adf17b.
+; Copyright Neovim contributors. All rights reserved.
+; Licensed under the Apache License, Version 2.0. See APACHE-2.0-LICENSE.
+; That file credits its own origin as: From MDeiml/tree-sitter-markdown & Helix
+;
+; Changes by orbit.nvim: code fences and language labels are not concealed, the
+; fence delimiter has the capture @punctuation.delimiter, and the commented-out
+; bullet conceals are removed.
 (setext_heading
   (paragraph) @markup.heading.1
   (setext_h1_underline) @markup.heading.1)
