@@ -137,6 +137,7 @@ M.formatter = {
 M.parser = {
   lua = { ft = { "lua" } },
   luadoc = { ft = { "lua" } },
+  luap = { ft = { "lua" } },
   printf = { ft = { "c", "cpp" } },
   vim = { ft = { "vim" } },
   vimdoc = { ft = { "help" } },
@@ -159,6 +160,8 @@ M.parser = {
   regex = { ft = {} },
   yaml = { ft = { "yaml" } },
   json = { ft = { "json", "jsonc" } },
+  toml = { ft = { "toml" } },
+  query = { ft = { "query" } },
 }
 
 for _, definition in pairs(M.parser) do
