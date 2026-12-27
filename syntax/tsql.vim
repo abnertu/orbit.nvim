@@ -1,6 +1,6 @@
 " Focused syntax fallback for constructs not exposed as useful nodes by
 " tree-sitter-sql. Generic SQL highlighting remains owned by Tree-sitter.
-if exists("b:current_syntax")
+if exists('b:current_syntax')
   finish
 endif
 
@@ -52,4 +52,4 @@ highlight default link tsqlSystemVariable Special
 highlight default link tsqlType Type
 highlight default link tsqlVariable Identifier
 
-let b:current_syntax = "tsql"
+let b:current_syntax = 'tsql'

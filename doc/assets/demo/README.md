@@ -20,6 +20,7 @@ It also needs Git, Bash, `curl`, `tar`, `script` and `unshare` from util-linux, 
 One nixpkgs revision pins [VHS](https://github.com/charmbracelet/vhs), ffmpeg, the font, Luacheck, the JSON language server, the Lua language server, `tree-sitter` and `gcc`.
 
 1. Commit the recorder and the tapes. Push the commit to `main`.
+
 2. Run the recorder from the repository root:
 
    ```sh
@@ -27,6 +28,7 @@ One nixpkgs revision pins [VHS](https://github.com/charmbracelet/vhs), ffmpeg, t
    ```
 
 3. Inspect the stills, and the first, the middle and the last frame of each GIF.
+
 4. Commit the media. Write `Recorded from commit <sha>.` in the commit body, with the commit that the recorder printed.
 
 Never run the recorder automatically. A run needs the network: it clones the plugins, downloads the Mason registry and fetches the parser sources.

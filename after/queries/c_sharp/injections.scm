@@ -7,7 +7,6 @@
 ; Interpolation expressions act as placeholders so the SQL remains parseable.
 ; Strings requiring C# escape decoding are skipped because injection ranges
 ; cannot represent their runtime text accurately.
-
 ((comment) @_injection_comment
   .
   [

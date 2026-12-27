@@ -43,7 +43,8 @@
   (object_reference
     !schema
     name: (identifier) @function.builtin))
-  (#vim-match? @function.builtin "\\c\\v^(convert|dense_rank|error_message|identity|isnull|lead|openjson|quotename|scope_identity|sysutcdatetime|xact_state)$")
+  (#vim-match? @function.builtin
+    "\\c\\v^(convert|dense_rank|error_message|identity|isnull|lead|openjson|quotename|scope_identity|sysutcdatetime|xact_state)$")
   (#set! priority 110))
 
 ((field
