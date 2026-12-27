@@ -107,7 +107,56 @@ if vim.uv.fs_stat(vim.fs.joinpath(telemetry_root, "lua", "telemetry", "init.lua"
   telemetry.exit(result)
 end
 
+-- Windows reports this code when it cannot initialize a new process.
+local WINDOWS_START_FAILURE = 0xC0000142
+
+---Count the live Windows processes by name. This reads them in-process, because
+---no other tool can start after this failure.
+---@return string
+local function windows_processes()
+  local ffi = require("ffi")
+  ffi.cdef([[
+    typedef struct {
+      uint32_t size, usage, pid;
+      uintptr_t heap;
+      uint32_t module, threads, parent;
+      int32_t priority;
+      uint32_t flags;
+      char name[260];
+    } OrbitProcessEntry;
+    void *CreateToolhelp32Snapshot(uint32_t flags, uint32_t pid);
+    int Process32First(void *snapshot, OrbitProcessEntry *entry);
+    int Process32Next(void *snapshot, OrbitProcessEntry *entry);
+    int CloseHandle(void *handle);
+  ]])
+  local snapshot = ffi.C.CreateToolhelp32Snapshot(2, 0) -- TH32CS_SNAPPROCESS
+  local entry = ffi.new("OrbitProcessEntry")
+  entry.size = ffi.sizeof(entry)
+  local total, counts = 0, {}
+  local more = ffi.C.Process32First(snapshot, entry)
+  while more ~= 0 do
+    local name = ffi.string(entry.name)
+    total, counts[name] = total + 1, (counts[name] or 0) + 1
+    more = ffi.C.Process32Next(snapshot, entry)
+  end
+
+  ffi.C.CloseHandle(snapshot)
+  local names = vim.tbl_keys(counts)
+  table.sort(names, function(a, b)
+    return counts[a] == counts[b] and a < b or counts[a] > counts[b]
+  end)
+  return total
+    .. " live processes: "
+    .. table.concat(
+      vim.tbl_map(function(name)
+        return name .. "=" .. counts[name]
+      end, names),
+      " "
+    )
+end
+
 local failed = {}
+local start_failure_reported = false
 for index, item in ipairs(list) do
   local env = private_env(index)
   io.stdout:write((ci and "::group::" or "== ") .. item.name .. "\n")
@@ -140,6 +189,19 @@ for index, item in ipairs(list) do
   )
   if ci then
     io.stdout:write("::endgroup::\n")
+  end
+
+  if result.code == WINDOWS_START_FAILURE and not start_failure_reported then
+    start_failure_reported = true
+    io.stdout:write(
+      (ci and "::error::" or "")
+        .. "Windows could not start a process (0xC0000142). "
+        .. "The first failure can be in the suite before "
+        .. item.name
+        .. ". "
+        .. windows_processes()
+        .. "\n"
+    )
   end
 
   if result.code ~= 0 then
