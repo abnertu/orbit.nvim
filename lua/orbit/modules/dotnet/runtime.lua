@@ -1,4 +1,4 @@
--- Comet b30afe9 exposes no window-highlight option. Its presence check for
+-- Comet has no window-highlight option. Its presence check for
 -- Volt groups must not choose the appearance of the Dotnet Manager.
 local M = {}
 local installed = false

@@ -60,6 +60,10 @@ Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md)
 - `release.yml` validates version tags before publishing. Releases do not run live suites.
 - `delete-merged-branch.yml` deletes the source branch of a merged pull request of this repository.
 
+## Plugin lock
+
+dotnet-cli.nvim needs a matching comet.nvim, and its `validate.yml` pins the Comet commit that it tests in `COMET_REVISION`. When you move dotnet-cli.nvim in `lazy-lock.json`, move comet.nvim to that commit in the same commit. An older Comet rejects options of a newer manager, and `:DotnetManager` then fails. Its `NVIM_DAP_REVISION` follows the nvim-dap commit in this lock instead. Run `just live dotnet_ui` after the move.
+
 ## Media
 
 The README GIFs and stills come from [the demo recorder](assets/demo/README.md).

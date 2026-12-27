@@ -41,6 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Watch and Command Line in `:DotnetManager` no longer show each redraw of the MSBuild terminal logger as a line. The locked dotnet-cli.nvim now supplies the colors of build and test results.
 - A language server that Neovim cannot start warns once for an open file. All servers go to Neovim in one call, so it no longer tries each of them again for each server.
 - The Git hunk preview and the line blame have a border and open below the cursor line. Longer buffer lines no longer look like a part of them.
 - The dashboard header stays in the middle of the menu and the lists beside it, for each number of recent files and projects.
