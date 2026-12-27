@@ -77,7 +77,7 @@ The settings tape runs early, so the relative line numbers of each later tape sh
 The session has no Mason package. Hangar shows the Lua language server as running, because it comes from `PATH`.
 Luacheck, the JSON language server and the Lua language server come from the pinned nixpkgs revision.
 The JSON server reads `settings.schema.json`, so the settings tape shows the schema diagnostics.
-`code.tape` and `git.tape` start Neovim in their hidden part. They wait until the Lua language server attached, then 15 s for its workspace load, about twice the load time on the recording host. Each GIF starts after that wait.
+`code.tape` and `git.tape` start Neovim in their hidden part. They wait until the Lua language server attached, then 15 s for its workspace load, about twice the load time on the recording host. Each GIF starts after that wait. `find.tape` opens a Lua file on camera, so it hides the same wait after the file opens.
 
 ## Gates
 

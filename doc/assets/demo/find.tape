@@ -54,6 +54,13 @@ Sleep 2500ms
 # Beat 3: the selected match opens.
 Enter
 Wait+Screen /NORMAL/
+Sleep 500ms
+# The language server loads the workspace off camera, as in code.tape. So the
+# GIF never ends on a progress notice.
+Hide
+Wait+Screen /lua_ls/
+Sleep 15s
+Show
 Sleep 2500ms
 
 Hide
