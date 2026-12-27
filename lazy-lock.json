@@ -1,9 +1,9 @@
 {
   "LuaSnip": { "branch": "master", "commit": "0abc8f390b278c3b4aabc4c004ac8a088b65cf24" },
   "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
-  "comet.nvim": { "branch": "main", "commit": "85f373a57e503525591426d9678d45833d1bb7fd" },
+  "comet.nvim": { "branch": "main", "commit": "e98892801c485bd02b0a08f832a052fe31688c86" },
   "conform.nvim": { "branch": "master", "commit": "016802de402556da54c36bd7359b441266b01cdd" },
-  "dotnet-cli.nvim": { "branch": "main", "commit": "635f5cf5156a5b03c04e38172b70cbc3bbe121f4" },
+  "dotnet-cli.nvim": { "branch": "main", "commit": "fe96244ae821c5b1d618ade1f73203bfdb54d491" },
   "edgy.nvim": { "branch": "main", "commit": "8bfd2808994a988c975694122f68624b8a219f5f" },
   "friendly-snippets": { "branch": "main", "commit": "b2ea5c41a150ba72fb656eedb4ed0a86d138d945" },
   "gitsigns.nvim": { "branch": "main", "commit": "4bcd99167c265f135886b282baad77afe06206b2" },
