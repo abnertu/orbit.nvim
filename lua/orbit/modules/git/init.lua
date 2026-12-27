@@ -131,6 +131,9 @@ function M.spec()
       opts = {
         signs = translate(config.marks),
         signs_staged = translate(config.staged),
+        -- The gitsigns default has no border and covers the cursor line. The ends of
+        -- longer buffer lines then look like a part of the preview.
+        preview_config = { border = "rounded", row = 1 },
       },
     },
   }
