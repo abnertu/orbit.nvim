@@ -70,7 +70,7 @@ local function hangar_spec(opts)
     { "MunifTanjim/nui.nvim", lazy = true },
     {
       "Orbit-Lua/hangar.nvim",
-      version = "^0.5",
+      version = "^0.6",
       -- Hangar gates tool owners that load later, so it loads at startup.
       lazy = false,
       priority = 900,
