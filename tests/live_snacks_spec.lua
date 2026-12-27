@@ -44,46 +44,122 @@ local ok, err = xpcall(function()
       return { startuptime = 12.5, count = 3, loaded = 2 }
     end,
   }
-  local project = directory .. "/orbit-dashboard-project"
-  assert(vim.fn.mkdir(project, "p") == 1)
-  run({ "git", "init", project })
-  local recent = project .. "/orbit-recent-note.txt"
-  assert(vim.fn.writefile({ "recent" }, recent) == 0)
-  vim.v.oldfiles = { recent }
-  Snacks.dashboard.open()
-  assert(vim.wait(5000, function()
-    return vim.bo.filetype == "snacks_dashboard"
-  end, 20))
-  local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
-  local _, titles = text:gsub("Recent Files", "")
-  assert(titles == 2, "recent-files section did not render beside the key\n" .. text)
-  for _, needle in ipairs({
-    "Powered By",
-    "Projects",
-    "orbit-recent-note.txt",
-    "orbit-dashboard-project",
-    "2/3 plugins",
-  }) do
-    assert(text:find(needle, 1, true), "dashboard is missing " .. needle .. "\n" .. text)
-  end
+  local header = vim.split(require("orbit.modules.snacks.header"), "\n")
+  local layout = { width = 60, gap = 4 } -- The Snacks defaults.
 
-  -- The header box and the sections beside it share one center.
-  local box, right = {}, {}
-  for row, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
-    local box_end = select(2, line:find(".*[╮│╯]"))
-    if line:find("╭", 1, true) then
-      box.first = row
-    elseif line:find("╰", 1, true) then
-      box.last = row
+  ---Open the dashboard with a history, and check each row of the rendered buffer.
+  ---@param columns integer
+  ---@param projects integer
+  ---@param files integer Recent files, spread over the projects.
+  local function check_dashboard(columns, projects, files)
+    local label = ("%d columns, %d projects, %d files"):format(columns, projects, files)
+    vim.o.columns = columns
+    local history, needles = {}, {}
+    for index = 1, files do
+      local name = "orbit-project-" .. (index - 1) % projects
+      local project = vim.fs.joinpath(directory, "history", label, name)
+      if vim.fn.isdirectory(project) == 0 then
+        assert(vim.fn.mkdir(project, "p") == 1)
+        run({ "git", "init", project })
+        needles[#needles + 1] = name
+      end
+
+      local file = "orbit-note-" .. index .. ".txt"
+      history[index] = vim.fs.joinpath(project, file)
+      needles[#needles + 1] = file
+      assert(vim.fn.writefile({ "recent" }, history[index]) == 0)
     end
 
-    if vim.trim(line:sub((box_end or 0) + 1)) ~= "" then
-      right.first, right.last = right.first or row, row
+    vim.v.oldfiles = history
+    vim.cmd("enew")
+    Snacks.dashboard.open()
+    assert(vim.wait(5000, function()
+      return vim.bo.filetype == "snacks_dashboard"
+    end, 20))
+    local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+    local screen = label .. "\n" .. table.concat(lines, "\n")
+    local stacked = columns < 2 * layout.width + layout.gap
+    local width = stacked and layout.width or 2 * layout.width + layout.gap
+    local pane = math.floor((columns - width) / 2) + (stacked and 0 or layout.width + layout.gap)
+
+    -- Beside the header, the cells left of the second pane hold only its lines.
+    local box, right, shown = {}, {}, {}
+    for row, line in ipairs(lines) do
+      local left = vim.trim(vim.fn.strcharpart(line, 0, pane))
+      local text = vim.trim(vim.fn.strcharpart(line, pane))
+      if stacked then
+        left, text = text, text
+      end
+
+      local index = #shown + 1
+      if left ~= "" and header[index] and left == vim.trim(header[index]) then
+        shown[index] = row
+        box.first, box.last = box.first or row, row
+      else
+        assert(
+          stacked or left == "",
+          ("row %d of the left pane holds %q\n%s"):format(row, left, screen)
+        )
+        if text ~= "" then
+          right.first, right.last = right.first or row, row
+        end
+      end
+
+      if not stacked and text ~= "" then
+        right.first, right.last = right.first or row, row
+      end
     end
+
+    assert(#shown == #header, "the header is not complete\n" .. screen)
+    vim.list_extend(needles, { "Find File", "New File", "Find Text", "Config", "Quit" })
+    needles[#needles + 1] = "2/3 plugins"
+    if files > 0 then
+      vim.list_extend(needles, { "Recent Files", "Projects" })
+    end
+
+    local menu
+    for _, needle in ipairs(needles) do
+      local found = false
+      for _, line in ipairs(lines) do
+        local at = line:find(needle, 1, true)
+        if at then
+          found = true
+          local column = vim.api.nvim_strwidth(line:sub(1, at - 1))
+          assert(column >= pane, ("%s starts in column %d\n%s"):format(needle, column, screen))
+          if needle == "Find File" then
+            menu = column
+          elseif needle == "New File" or needle == "Quit" then
+            assert(column == menu, needle .. " is not below the first key\n" .. screen)
+          end
+        end
+      end
+      assert(found, "dashboard is missing " .. needle .. "\n" .. screen)
+    end
+
+    if stacked then
+      assert(box.last < right.first, "the header is not above the keys\n" .. screen)
+      return
+    end
+
+    local offset = (box.first + box.last - right.first - right.last) / 2
+    local room = right.last - right.first - box.last + box.first
+    assert(room < 0 or math.abs(offset) <= 1, ("%s rows off the center\n%s"):format(offset, screen))
+    assert(room >= 0 or box.first == right.first, "a short list moved the header\n" .. screen)
+    results[#results + 1] = ("  %s: header %d rows, sections %d rows"):format(
+      label,
+      box.last - box.first + 1,
+      right.last - right.first + 1
+    )
   end
 
-  local offset = (box.first + box.last - right.first - right.last) / 2
-  assert(math.abs(offset) <= 1, "the header is " .. offset .. " rows off the center\n" .. text)
+  for _, columns in ipairs({ 200, 125, 100 }) do
+    check_dashboard(columns, 0, 0)
+    check_dashboard(columns, 1, 1)
+    check_dashboard(columns, 1, 5)
+    check_dashboard(columns, 5, 5)
+  end
+
+  vim.o.columns = 200
   results[#results + 1] = "PASS real Snacks dashboard renders header and sections"
 
   Snacks.notify("roslyn: -32000 request cancelled")

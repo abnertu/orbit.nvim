@@ -102,11 +102,12 @@ check("the dashboard header takes the middle of the sections beside it", functio
 
   local items = rendered(140, 5)
   local beside = #items - 1
-  local height = #vim.split(items[1].header, "\n")
-  local above = items[1].padding[2]
+  local height = #vim.split(dashboard.preset.header, "\n")
+  local above = #vim.split(items[1].header, "\n") - height
   local below = beside * 5 - height - above
   assert(above > 0 and math.abs(above - below) <= 1, ("above %d, below %d"):format(above, below))
-  assert(rendered(140, 1)[1].padding[2] == 0, "a short list must not move the header up")
+  assert(items[1].padding == 0, "Snacks leaves the rows of upper padding empty")
+  assert(rendered(140, 1)[1].header == dashboard.preset.header, "a short list moved the header")
   assert(rendered(100, 5)[1].padding[1] > 0, "one pane needs space between header and keys")
 end)
 

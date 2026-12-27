@@ -84,14 +84,17 @@ function M.center_header(dashboard, beside)
   end
 
   local above = math.floor((rows - #vim.split(header, "\n")) / 2)
-  -- Padding is { below, above }.
-  local padding = { 0, math.max(above, 0) }
+  -- Snacks does not fill the rows of upper padding, and the second pane then
+  -- starts at the left edge of the first one. Blank header rows are filled.
+  local text = ("\n"):rep(above) .. header
+  local padding = 0 ---@type integer|integer[]
   if dashboard:size().width < 2 * layout.width + layout.pane_gap then
     -- Snacks stacks the panes, so the header stands above the sections.
-    padding = { 6, 4 }
+    -- Padding is { below, above }.
+    text, padding = header, { 6, 4 }
   end
 
-  table.insert(items, 1, { header = header, align = "center", padding = padding })
+  table.insert(items, 1, { header = text, align = "center", padding = padding })
   return items
 end
 
