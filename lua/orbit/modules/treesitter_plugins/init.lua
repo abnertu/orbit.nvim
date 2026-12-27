@@ -6,6 +6,7 @@ local accepted
 ---@field enabled? boolean @default(true) @restart(true) # Include Tree-sitter plugin specs.
 ---@field core? boolean @default(true) @restart(true) # Install the main parser manager.
 ---@field install_all? boolean @default(true) @restart(true) # Add TSInstallAll for every registry parser.
+---@field install_hint? boolean @default(true) @restart(true) # Name TSInstallAll once in a session when a file opens without its registry parser.
 ---@field context? boolean @default(true) @restart(true) # Enable Tree-sitter context view.
 ---@field autotag? boolean @default(true) @restart(true) # Enable HTML/XML auto tags.
 ---@field context_lines? integer @default(3) @minimum(0) @maximum(50) @restart(true) # Context line limit.

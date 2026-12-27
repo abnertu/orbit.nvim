@@ -89,6 +89,50 @@ check("missing parser retries on BufEnter and stops after success", function()
   vim.treesitter.start = original
 end)
 
+check("an absent registry parser gives one install hint in a session", function()
+  ---@param options string Lua table source with the module options.
+  ---@param filetypes string[] Files to open, by filetype.
+  ---@return string[] messages
+  local function hints(options, filetypes)
+    local script = ([[
+      vim.opt.rtp:prepend(%q)
+      _G.messages = {}
+      vim.notify = function(message)
+        table.insert(_G.messages, message)
+      end
+      require("orbit").setup({ modules = { treesitter_plugins = %s } })
+      require("orbit.modules.treesitter_plugins.runtime").setup()
+      for _, filetype in ipairs(%s) do
+        vim.cmd.enew()
+        vim.bo.filetype = filetype
+      end
+      vim.wait(50)
+      io.write(vim.json.encode(_G.messages))
+    ]]):format(root, options, vim.inspect(filetypes))
+    local path = vim.fn.tempname() .. ".lua"
+    vim.fn.writefile(vim.split(script, "\n"), path)
+    -- The test directories hold no parser, so only the bundled ones exist.
+    local argv = { vim.v.progpath, "--headless", "-i", "NONE", "-u", "NONE", "-l", path }
+    local result = vim.system(argv, { text = true }):wait()
+    vim.fn.delete(path)
+    assert(result.code == 0, result.stderr)
+    return vim.json.decode(result.stdout)
+  end
+
+  local shown = hints("{}", { "python", "go" })
+  assert(#shown == 1, vim.inspect(shown))
+  assert(shown[1]:find("python", 1, true) and shown[1]:find(":TSInstallAll", 1, true), shown[1])
+
+  local bundled = hints("{}", { "lua", "c", "markdown", "help" })
+  assert(#bundled == 0, "a bundled parser needs no hint: " .. vim.inspect(bundled))
+  local unknown = hints("{}", { "orbitunknown" })
+  assert(#unknown == 0, "Orbit installs no parser for this type: " .. vim.inspect(unknown))
+  local off = hints("{ install_hint = false }", { "python" })
+  assert(#off == 0, "the setting turns the hint off: " .. vim.inspect(off))
+  local without_command = hints("{ install_all = false }", { "python" })
+  assert(#without_command == 0, "the hint names a command that does not exist")
+end)
+
 check("autotag setup callback invokes plugin with accepted options", function()
   local called = 0
   package.preload["nvim-ts-autotag"] = function()

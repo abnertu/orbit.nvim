@@ -106,7 +106,7 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 - `lsp` warns once in a session for each enabled server whose `cmd` executable is missing. Neovim drops that server and writes only to `lsp.log`.
 - `lsp_providers` owns Roslyn and TypeScript tools. Roslyn selects a unique root solution. TypeScript tools removes semantic tokens and filters duplicate tsserver diagnostics.
 - `formatter` (Conform) and `linter` (nvim-lint) declare their tools; Hangar filters them. Each async operation belongs to one buffer and stops when the buffer is wiped.
-- `treesitter_plugins` owns parsers, context and autotag. `:TSInstallAll` installs the registry parsers.
+- `treesitter_plugins` owns parsers, context and autotag. `:TSInstallAll` installs the registry parsers. A file without its parser gives one hint in a session.
 - `dap` registers debugpy launch and attach, closes DAP UI when a session ends, and delegates CoreCLR to the `dotnet` owner.
 - `mason` declares the command-lazy package manager. It does not enable servers.
 

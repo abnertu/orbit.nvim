@@ -1657,6 +1657,12 @@
               "type": "string",
               "x-orbit-restart": true
             },
+            "install_hint": {
+              "default": true,
+              "description": "Name TSInstallAll once in a session when a file opens without its registry parser.",
+              "type": "boolean",
+              "x-orbit-restart": true
+            },
             "sql_dialect": {
               "default": "tsql",
               "description": "Default SQL dialect for fallback syntax.",

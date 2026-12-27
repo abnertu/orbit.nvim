@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The Hangar registry lists the `json` parser for `json` and `jsonc`. `:TSInstallAll` installs it.
 - `doc/keys.md` lists the commands and keys. `doc/development.md` lists the recipes and the CI workflows. The README links both.
 - On Neovim older than 0.12, `setup` stops with one line that names the required and the running version. `require("orbit").unsupported()` returns that line, or nil on a supported Neovim.
+- Orbit names `:TSInstallAll` once in a session when a file opens without its registry parser. `modules.treesitter_plugins.install_hint = false` turns the hint off.
 
 ### Changed
 
@@ -40,6 +41,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A long Snacks notice breaks its lines between words, not inside them.
+- The notice of a language server that Neovim cannot start begins with the reason, not with a runtime path.
 - The Lazy window and the `TEST` todo comment use Nerd Font icons. Their default `✔`, `➜`, `★` and `⏲` showed as boxes in a Nerd Font without a fallback font.
 - The key guide separates a key from its label with `→`. Which-key's `➜` showed as a box in FiraCode Nerd Font.
 - A finished LSP progress notification shows the Nerd Font check. Noice's `✔` showed as a box in a terminal without an emoji fallback font.

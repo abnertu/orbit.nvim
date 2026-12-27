@@ -51,6 +51,7 @@ orbit.nvim needs these tools:
 - Neovim 0.12 or newer.
 - Git, to install orbit.nvim and optional plugins.
 - External tools only for the features that use them, for example `dotnet` for Roslyn or `node` for TypeScript tools.
+- For `:TSInstallAll`: `tree-sitter-cli` 0.26.1 or later, a C compiler, `curl` and `tar`. Install `tree-sitter-cli` with your package manager, not with npm.
 
 On an older Neovim, setup stops with a message that names the required version. The configuration-directory install shows that message as one line. In your own `init.lua`, Neovim shows it inside its own error report. `require("orbit").unsupported()` returns the message, or nil on a supported Neovim.
 
@@ -63,6 +64,8 @@ git clone https://github.com/abnertu/orbit.nvim ~/.config/nvim
 ```
 
 On Windows, clone it into `~/AppData/Local/nvim`. The bundled `init.lua` enables all features. On the first start, Orbit clones Lazy and Lazy installs the plugins.
+
+Then run `:TSInstallAll` to install the Tree-sitter parsers. Neovim bundles parsers only for C, Lua, Markdown, queries, Vim script and help files. Orbit names the command once in a session when a file opens without its parser. Set `modules.treesitter_plugins.install_hint = false` to turn this hint off.
 
 ### As a package
 
