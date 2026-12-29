@@ -73,16 +73,18 @@ assert(vim.wait(5000, function()
 end, 10))
 assert(recorded()[1] == "pane focus --direction right --current", vim.inspect(recorded()))
 
--- An upgrade can remove the path that Herdr gave to the pane. Windows starts
--- a bare name only as an .exe file, so the fake .cmd cannot prove it there.
+-- An upgrade can remove the path that Herdr gave to the pane.
 local path = vim.env.PATH
 vim.env.PATH = directory .. (windows and ";" or ":") .. path
 start("w1:p1", vim.fs.joinpath(directory, "missing"))
 vim.fn.delete(calls)
 press("<C-h>")
-assert(windows or vim.wait(5000, function()
-  return #recorded() > 0
-end, 10), "no call through PATH")
+assert(
+  vim.wait(5000, function()
+    return #recorded() > 0
+  end, 10),
+  "no call through PATH"
+)
 vim.env.PATH = directory .. "-empty"
 
 -- A Herdr that cannot start raises no error and moves nothing.
