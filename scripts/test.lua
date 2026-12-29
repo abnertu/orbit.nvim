@@ -6,6 +6,13 @@ local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local group, pattern = arg[1], arg[2]
 local ci = vim.env.GITHUB_ACTIONS == "true"
 
+-- In a Herdr pane, a window key of a suite would move the user's real focus.
+for name in pairs(vim.fn.environ()) do
+  if vim.startswith(name, "HERDR_") then
+    vim.env[name] = nil
+  end
+end
+
 ---@class Orbit.TestSuite
 ---@field name string
 ---@field argv string[]

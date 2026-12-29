@@ -39,6 +39,9 @@ Leader keys group by purpose:
 
 ## Other keys
 
+`<C-h>`, `<C-j>`, `<C-k>` and `<C-l>` focus the window in that direction. Inside a [Herdr](https://herdr.dev/) pane, they focus the next pane when no window is left.
+To return with the same keys, bind them in Herdr and let it send them to Neovim.
+
 `]h` and `[h` go to the next and previous Git hunk. `<C-Left>` and `<C-Right>` resize nvim-tree only inside the tree.
 
 With an attached LSP, `gd`, `gD`, `gI`, `gy`, and `gR` navigate definitions, declarations, implementations, types, and references.

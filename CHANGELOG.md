@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Inside a Herdr pane, `<C-h>`, `<C-j>`, `<C-k>` and `<C-l>` focus the next pane when no window is left in that direction.
 - Which-key displays leader group icons separately from key descriptions.
 - Each leader mapping has its own which-key icon. The icon is declared next to the mapping in its owning module.
 - Context menu items use the same icon as the which-key entry of the key they press. Menu groups use the matching which-key group icons.

@@ -31,10 +31,10 @@ end
 
 local definitions = {
   { field = "save", mode = "n", rhs = "<cmd>write<cr>", desc = "Save the current buffer" },
-  { field = "window_left", mode = "n", rhs = "<C-w>h", desc = "Focus left window" },
-  { field = "window_right", mode = "n", rhs = "<C-w>l", desc = "Focus right window" },
-  { field = "window_up", mode = "n", rhs = "<C-w>k", desc = "Focus upper window" },
-  { field = "window_down", mode = "n", rhs = "<C-w>j", desc = "Focus lower window" },
+  { field = "window_left", mode = "n", window = "h", desc = "Focus left window" },
+  { field = "window_right", mode = "n", window = "l", desc = "Focus right window" },
+  { field = "window_up", mode = "n", window = "k", desc = "Focus upper window" },
+  { field = "window_down", mode = "n", window = "j", desc = "Focus lower window" },
   -- Plugin-independent editing keys use fixed slots. They share the
   -- owner lifecycle with the configurable save and window navigation keys.
   { lhs = "<C-c>", mode = "n", rhs = "<cmd>%y+<cr>", desc = "Copy the whole file" },
@@ -163,7 +163,8 @@ local function targets(opts)
       mode = definition.mode,
       lhs = lhs,
       key = key,
-      rhs = definition.rhs,
+      rhs = definition.window and require("orbit.modules.corekeys.herdr").rhs(definition.window)
+        or definition.rhs,
       expr = definition.expr,
       silent = definition.silent,
       desc = definition.desc,
