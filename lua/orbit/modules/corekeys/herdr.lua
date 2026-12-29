@@ -7,25 +7,23 @@ local M = {}
 local directions = { h = "left", j = "down", k = "up", l = "right" }
 
 ---@param key Orbit.WindowKey
----@param pane string
-local function focus(key, pane)
+local function focus(key)
   local before = vim.api.nvim_get_current_win()
   vim.cmd.wincmd({ args = { key }, count = vim.v.count1 })
   if vim.api.nvim_get_current_win() ~= before then
     return
   end
 
-  -- vim.system raises an error when the command does not exist. The key then
-  -- does nothing, as at an edge outside Herdr.
-  pcall(vim.system, {
-    vim.env.HERDR_BIN_PATH or "herdr",
-    "pane",
-    "focus",
-    "--direction",
-    directions[key],
-    "--pane",
-    pane,
-  })
+  -- Herdr names its own executable, but an upgrade can remove that path while
+  -- Neovim runs. vim.system raises an error when a command does not exist. When
+  -- both are gone, the key does nothing, as at an edge outside Herdr.
+  -- --current follows a pane that moved to another workspace.
+  for _, command in ipairs({ vim.env.HERDR_BIN_PATH or "herdr", "herdr" }) do
+    local argv = { command, "pane", "focus", "--direction", directions[key], "--current" }
+    if pcall(vim.system, argv) then
+      return
+    end
+  end
 end
 
 ---Return the right-hand side of a window key: the plain Vim command outside Herdr.
@@ -38,7 +36,7 @@ function M.rhs(key)
   end
 
   return function()
-    focus(key, pane)
+    focus(key)
   end
 end
 

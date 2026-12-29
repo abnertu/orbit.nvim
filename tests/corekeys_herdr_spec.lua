@@ -47,7 +47,9 @@ assert(vim.fn.winnr() == 3, "a count must move across windows")
 press("9<C-h>")
 assert(vim.fn.winnr() == 1, "a count past the edge must stop at the last window")
 
--- The first call is the first press at an edge, so no move above called Herdr.
+vim.wait(200)
+assert(#recorded() == 0, "a move between windows called Herdr")
+
 for key, direction in pairs({ ["<C-h>"] = "left", ["<C-j>"] = "down", ["<C-k>"] = "up" }) do
   vim.fn.delete(calls)
   press(key)
@@ -58,7 +60,7 @@ for key, direction in pairs({ ["<C-h>"] = "left", ["<C-j>"] = "down", ["<C-k>"] 
     "no call at the edge for " .. key
   )
   assert(
-    vim.deep_equal(recorded(), { "pane focus --direction " .. direction .. " --pane w1:p1" }),
+    vim.deep_equal(recorded(), { "pane focus --direction " .. direction .. " --current" }),
     vim.inspect(recorded())
   )
 end
@@ -69,13 +71,26 @@ press("<C-l>")
 assert(vim.wait(5000, function()
   return #recorded() > 0
 end, 10))
-assert(recorded()[1] == "pane focus --direction right --pane w1:p1", vim.inspect(recorded()))
+assert(recorded()[1] == "pane focus --direction right --current", vim.inspect(recorded()))
+
+-- An upgrade can remove the path that Herdr gave to the pane. Windows starts
+-- a bare name only as an .exe file, so the fake .cmd cannot prove it there.
+local path = vim.env.PATH
+vim.env.PATH = directory .. (windows and ";" or ":") .. path
+start("w1:p1", vim.fs.joinpath(directory, "missing"))
+vim.fn.delete(calls)
+press("<C-h>")
+assert(windows or vim.wait(5000, function()
+  return #recorded() > 0
+end, 10), "no call through PATH")
+vim.env.PATH = directory .. "-empty"
 
 -- A Herdr that cannot start raises no error and moves nothing.
 start("w1:p1", vim.fs.joinpath(directory, "missing"))
 vim.v.errmsg = ""
 press("<C-h>")
 assert(vim.v.errmsg == "" and vim.fn.winnr() == 1, vim.v.errmsg)
+vim.env.PATH = path
 
 -- Outside Herdr, an edge stays an edge.
 vim.fn.delete(calls)
