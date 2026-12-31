@@ -67,7 +67,6 @@ check("registry is typed Hangar input and import does not load Hangar", function
   local tools = require("orbit.modules.mason.registry")
   assert(tools.lsp.lua_ls.mason == "lua-language-server")
   assert(tools.lsp.roslyn.mason == "roslyn-language-server")
-  assert(tools.lsp["typescript-tools"].ft[1] == "typescript")
   assert(tools.dap.coreclr.mason == "netcoredbg")
   assert(tools.formatter.ruff_format.mason == "ruff")
   assert(tools.formatter_defaults.python[1] == "ruff_fix")

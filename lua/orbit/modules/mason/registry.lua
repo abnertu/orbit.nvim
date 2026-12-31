@@ -35,9 +35,10 @@ M.lsp = {
   powershell_es = { mason = "powershell-editor-services", ft = { "ps1" } },
   lemminx = { mason = "lemminx", ft = { "xml" } },
   yamlls = { mason = "yaml-language-server", ft = { "yaml" } },
-  ["typescript-tools"] = {
+  tsc = {
+    mason = "tsc",
     ft = { "typescript", "typescriptreact", "javascript", "javascriptreact", "jsx" },
-    note = "uses tsserver from the typescript-language-server package",
+    note = "a project with its own TypeScript 7 uses that one",
   },
   nil_ls = { mason = "nil", ft = { "nix" } },
   just = { mason = "just-lsp", ft = { "just" } },
@@ -167,16 +168,6 @@ M.parser = {
 for _, definition in pairs(M.parser) do
   definition.source = "treesitter"
 end
-
--- Mason packages needed by configuration code but not represented by a
--- directly toggleable runtime tool.
----@type table<string, Hangar.Definition>
-M.package = {
-  ["typescript-language-server"] = {
-    source = "mason",
-    note = "provides the tsserver runtime used by the TypeScript LSP config",
-  },
-}
 
 -- Default formatter order per ft where more than one formatter applies.
 ---@type table<string, string[]>
