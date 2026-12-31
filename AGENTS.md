@@ -1,5 +1,7 @@
 # AGENTS Instructions
 
+orbit.nvim is a Neovim configuration in Lua for Linux and Windows. Users run it in their own Neovim, beside their own mappings, commands and settings.
+
 ## Code
 
 - Keep one public namespace under `orbit`.
@@ -7,40 +9,53 @@
 - Prefer Neovim built-in Lua APIs over Python packages or external runtime dependencies.
 - Use another language only for a concrete limitation. Document the reason at its source.
 - Keep JSON Schema and GitHub Actions YAML as declarative formats, not executable scripts.
-- Give every module a `setup(opts)` entry point and matching `capture(opts)` / `restore(snapshot)` lifecycle hooks.
-- Use explicit option types and validate settings before module activation.
 - Annotate Lazy plugin spec lists with `LazySpec`, including every module's `spec()` return.
-- Give snapshots, callback arguments and return values precise LuaDoc types; do not use generic `table` for known shapes.
+- Give snapshots, callback arguments and return values precise LuaDoc types. Do not use the generic `table` for a known shape.
 - Prefer `vim.tbl_extend` for shallow overlays and `vim.tbl_deep_extend` for nested option maps.
-- Preserve array replacement, explicit `false`, and lifecycle behavior when applying table merges.
+- Do not introduce global variables for internal state.
+- Keep Linux and Windows as equal targets for every feature.
+
+## Modules
+
+- Give every module a `setup(opts)` entry point and matching `capture(opts)` / `restore(snapshot)` lifecycle hooks.
 - Keep declarations separate from runtime side effects.
 - Keep cross-module dependencies explicit.
-- Use hermetic Lua and local Git fixtures for Lazy startup tests. Do not download plugins during CI.
-- Clone Lazy only when the configuration sets `bootstrap = true`, and only on first demand. Respect locked revisions and never replace existing checkouts.
-- Treat activated plugin managers as restart-only; do not claim rollback of external plugin state.
-- Native LSP must not duplicate the Roslyn registration.
-- Keep specialist LSP diagnostics and solution selection independent of generic server registration.
 - Make one owner responsible for each shared task.
-- Collect Lazy specs from existing module entries. Do not maintain a second feature inventory.
-- Use the Hangar registry in `orbit.modules.mason.registry` as the canonical inventory for managed tools and parsers.
-- Let hangar.nvim gate tool activation. Consumers do not call Hangar or read its state files.
-- Keep Python debug adapter paths platform-aware and delegate CoreCLR registration to its dotnet-cli owner.
-- Keep each plugin spec independent of external plugin imports until Lazy activates that feature.
-- Treat completion and snippet callback setup as restart-only; preserve SQL and JSX snippets without eager imports.
-- Do not hardcode the total number of registered features in shared integration fixtures.
+- Native LSP must not duplicate the Roslyn registration.
+- Keep the diagnostics and the solution selection of Roslyn independent of generic server registration.
+- Use the Hangar registry in `orbit.modules.mason.registry` as the only list of managed tools and parsers.
+- Let hangar.nvim decide which tools start. Other modules do not call Hangar or read its state files.
+- Keep Python debug adapter paths platform-aware. Leave the CoreCLR registration to its dotnet-cli owner.
+
+## Settings
+
+- Use explicit option types and validate settings before module activation.
+- Preserve array replacement, explicit `false`, and lifecycle behavior when applying table merges.
 - Declare module types, defaults, bounds and descriptions only in the owning `init.lua` LuaDoc.
-- Mark defaulted LuaDoc options as optional (`---@field name? type`); keep generated JSON property names unchanged.
+- Mark defaulted LuaDoc options as optional (`---@field name? type`). Keep the generated JSON property names unchanged.
 - Generate `settings.schema.json` from LuaDoc annotations. Do not author module `schema.json` files.
 - Use local LuaDoc classes for nested objects and typed arrays. Reject recursive class schemas.
+
+## Plugin loading
+
+- Collect Lazy specs from existing module entries. Do not maintain a second list of features.
+- Keep each plugin spec independent of external plugin imports until Lazy activates that feature.
+- Clone Lazy only when the configuration sets `bootstrap = true`, and only on first demand. Respect locked revisions and never replace existing checkouts.
+- Treat activated plugin managers as restart-only. Do not claim that Orbit can undo the state of an external plugin.
+- Treat completion and snippet callback setup as restart-only. Preserve SQL and JSX snippets without eager imports.
+- Use isolated Lua and local Git fixtures for Lazy startup tests. Do not download plugins in the offline suites.
+- Do not hardcode the total number of registered features in shared integration fixtures.
+
+## User state
+
+A user can turn a module off, and an activation can fail, while Neovim runs. After both, a user expects the editor as it was before the module changed it.
+
 - Preserve global, buffer-local and window-local option scope when options change owners.
-- Preserve pre-existing Neovim filetype mappings when a feature disables or rolls back.
+- Preserve the filetype mappings that existed before a feature, when it disables or rolls back.
 - Restore prior user key mappings when disabling or rolling back a mapping owner.
-- Do not introduce global variables for internal state.
 - Preserve commands, mappings and persistent data unless the approved plan changes them.
 - Never overwrite a user-owned command. Create settings files only on explicit open.
 - Own and reuse Neovim autocommand groups. Do not replay or duplicate event handlers on reload.
-- Emit FilePost only once after a ready file; preserve existing observer execution counts.
-- Keep Linux and Windows as equal targets for every feature.
 
 ## Git
 
@@ -85,7 +100,6 @@
 - Reject tests that only compare copied source text or duplicate configuration inventories.
 - Validate saved settings before applying them. Preserve accepted settings when file reading or validation fails.
 - On explicit reload, apply only changed option fields so unchanged buffer/window overrides survive.
-- Observe only the configured settings path and replace the watcher on repeated setup.
 - Run tests through `scripts/test.lua` so each suite gets private XDG directories.
 - Run Neovim startup and behavior checks before claiming runtime compatibility.
 - Fail required integration checks when dependencies are unavailable.
@@ -97,7 +111,8 @@
 - Run `just check` before you push a source change. It needs Nix, which pins the tools of `just check-files`.
 - On Windows, run `just check-format`, `just schema` and `just test` instead.
 - Run `just check-files` after you change only docs, workflows or configuration.
-- Run `just schema` after you change settings or the schema.
+- Run `just schema` after you change settings, the schema, a key or a command.
+- Run `nvim --headless -u NONE -l scripts/generate_keys.lua` after you change a key, a command or its description.
 - Run `just format` for Lua files and `just format-files` for the other files.
 - When you add a file in a new language, add its formatter and its linter to `scripts/check-files.sh`.
 - Keep the layout of `lua/orbit/modules/markdown/highlights.scm`. It is a changed copy of an upstream file, and a reformat hides our changes.
@@ -146,11 +161,17 @@
 ## Docs
 
 - Keep each doc concise and plain. Each sentence must carry information.
-- Write only standing rules in `AGENTS.md`. A standing rule changes how an agent does later, unrelated tasks.
+- Write only general rules in `AGENTS.md`. A general rule changes how an agent does later, unrelated tasks.
 - Record a fact about one place or one failure at its source: a code comment, a test, a commit body, an ADR or an issue.
 - Generate a reference for options, commands and an API from the code. Write Markdown by hand only for content that no declaration holds. A hand-copied table goes stale.
 - Give the reason of a rule in the same list item, when an agent cannot derive it. The reason decides the cases that the rule does not name.
-- Write English docs in US English, to the [ASD-STE100](https://www.asd-ste100.org/) writing rules:
+- Start a section of rules with a lead paragraph only when its rules share one reason or one principle. State it in one to three descriptions.
+- Write no instruction in a lead. Write each rule as a list item, one rule for each item.
+- A lead must decide a case that no item names. Delete a lead for which you can name no such case.
+- State only what a reader can check in the code, a test, a measurement or a source. Describe a planned feature as planned.
+- Leave out praise words, such as `powerful` or `seamless`. Use `all`, `each` and `never` in a claim only when the code enforces it.
+- Use the word that a developer with English as a second language knows. Explain a term of the project once, at its first use.
+- Write English docs in US English. Follow these rules of [ASD-STE100](https://www.asd-ste100.org/), but not its dictionary:
   - Give one instruction in each sentence.
   - Write instructions in the imperative and in the active voice.
   - Use one word for one meaning, and one meaning for one word.
@@ -167,5 +188,7 @@
 - Keep user installation and configuration instructions in `README.md`.
 - Read [architecture](doc/architecture.md) before changing module boundaries.
 - Read [settings](doc/settings.md) before changing saved settings or validation behavior.
-- Keep commands and keys in [keys](doc/keys.md), and recipes and CI in [development](doc/development.md).
+- Do not edit `doc/reference/keys.md`, which `scripts/generate_keys.lua` writes. Write in [keys](doc/keys.md) only the behavior that it cannot show.
+- Describe a recipe in its comment in `justfile`, which `just --list` prints. Read [development](doc/development.md) before you change CI.
 - Record the README media only with the [demo recorder](doc/assets/demo/README.md). Do not edit a recorded file.
+- Record only what Orbit itself does, with a result on the screen. Leave out a feature of a plugin.
