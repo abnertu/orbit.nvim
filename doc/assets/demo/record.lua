@@ -1,4 +1,4 @@
--- Record the README GIFs and stills from a pushed commit, in a disposable session.
+-- Record the README GIF and stills from a pushed commit, in a temporary session.
 -- Usage: nvim -l doc/assets/demo/record.lua [--out DIR] [--rehearse]
 -- See README.md in this directory.
 local uv = vim.uv
@@ -23,55 +23,28 @@ local GIF_FILTER = "fps=15,split[a][b];[a]palettegen=max_colors=128:stats_mode=d
 ---@field gif? {seconds: number, bytes: integer} Budget of the published GIF.
 ---@field screenshots string[] Published screenshots.
 
--- Each tape starts from the same state, so the order only matters as evidence:
--- the settings tape runs early, and the later tapes show that its file is gone.
+-- Each tape starts from the same state, so the order only matters as evidence: the
+-- settings tape runs first, and hangar.png shows that its file is gone.
 ---@type Orbit.DemoTape[]
 local TAPES = {
+  {
+    name = "settings",
+    commands = { "nvim justfile" },
+    gif = { seconds = 26, bytes = 1200000 },
+    screenshots = {},
+  },
   {
     name = "screenshots",
     commands = { "nvim" },
     screenshots = { "dashboard.png", "keys.png", "hangar.png" },
   },
-  {
-    name = "settings",
-    commands = { "nvim" },
-    gif = { seconds = 22, bytes = 1200000 },
-    screenshots = {},
-  },
-  {
-    name = "demo",
-    commands = { "git status --short", "nvim" },
-    gif = { seconds = 30, bytes = 2500000 },
-    screenshots = {},
-  },
-  {
-    name = "find",
-    commands = { "nvim" },
-    gif = { seconds = 15, bytes = 1500000 },
-    screenshots = {},
-  },
-  {
-    name = "code",
-    commands = { "nvim lua/orbit/modules/terminal/init.lua" },
-    gif = { seconds = 18, bytes = 1500000 },
-    screenshots = {},
-  },
-  {
-    name = "git",
-    commands = { "nvim lua/orbit/modules/terminal/init.lua" },
-    gif = { seconds = 15, bytes = 1200000 },
-    screenshots = {},
-  },
 }
 local SCREENSHOT_BYTES = 600000
-local TOTAL_BYTES = 8000000
--- The session takes these tools from the pinned nixpkgs revision. The pickers search
--- with rg and fd. nvim-treesitter builds the parsers with tree-sitter and cc, and
--- fetches them with curl and tar.
+local TOTAL_BYTES = 3000000
+-- The session takes these tools from the pinned nixpkgs revision. nvim-treesitter
+-- builds the parsers with tree-sitter and cc, and fetches them with curl and tar.
 local PINNED_TOOLS = {
   "nvim",
-  "rg",
-  "fd",
   "luacheck",
   "vscode-json-language-server",
   "lua-language-server",
@@ -83,20 +56,6 @@ local PINNED_TOOLS = {
 
 -- The project on camera: the tree of the recorded commit, as a new repository.
 local PROJECT = HOME .. "/orbit.nvim"
--- After the first commit of the project, each edit replaces one line, so Git signs show.
----@type {file: string, from: string, to: string}[]
-local EDITS = {
-  {
-    file = "lua/orbit/modules/terminal/init.lua",
-    from = "if accepted and accepted.enabled then",
-    to = "if accepted ~= nil and accepted.enabled then",
-  },
-  {
-    file = "lua/orbit/modules/terminal/init.lua",
-    from = "if not accepted or not accepted.enabled then",
-    to = "if accepted == nil or not accepted.enabled then",
-  },
-}
 -- Session state that a tape can leave behind. The recorder removes it before each tape,
 -- and then restores the seeded history.
 local RESET = { ".local/state/nvim", ".local/share/nvim/settings.json", ".local/share/nvim/snacks" }
@@ -495,7 +454,7 @@ local function check_tools(root)
 end
 
 ---Create the session home: the configuration of the recorded commit, its locked
----plugins and the project with two uncommitted edits. Return the project state.
+---plugins and the project. Return the project state.
 ---@param root string
 ---@param sha string
 ---@return string
@@ -563,16 +522,6 @@ local function prepare(root, sha)
   session(root, vim.list_extend(vim.deepcopy(git), { "init", "--quiet" }))
   session(root, vim.list_extend(vim.deepcopy(git), { "add", "--all" }))
   session(root, vim.list_extend(vim.deepcopy(git), { "commit", "--quiet", "-m", "orbit.nvim" }))
-  for _, edit in ipairs(EDITS) do
-    local path = vim.fs.joinpath(project, edit.file)
-    local text, count = read(path):gsub(vim.pesc(edit.from), (edit.to:gsub("%%", "%%%%")))
-    if count ~= 1 then
-      reject(edit.file .. " does not hold `" .. edit.from .. "` once")
-    end
-
-    write(path, text)
-  end
-
   seed_history(root)
   return project_state(root)
 end

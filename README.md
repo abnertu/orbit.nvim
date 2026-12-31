@@ -4,33 +4,20 @@ Modular Neovim configuration for Linux and Windows. Each module validates its se
 
 [![Validate](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml?query=branch%3Amain) [![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io/)
 
-![orbit.nvim on its own source: the dashboard, the file picker, a module with Git signs, the leader key groups and a terminal split](doc/assets/demo.gif)
+Orbit checks a saved setting before it applies. The JSON language server marks a wrong value from the schema, a reload refuses it, and the corrected value applies.
+
+![A saved settings file: the schema marks a value of the wrong type, a reload refuses it, and the corrected value applies](doc/assets/settings.gif)
 
 ## What it does
 
 - Native editor defaults, key mappings, terminals, a statusline, a tabline and color previews need no plugin.
 - Optional plugins load through Lazy, and `lazy-lock.json` pins their commits: Snacks, Blink, LuaSnip, Noice, Oil, nvim-tree, Harpoon, Trouble, Edgy and more.
+- The plugins add file and text search, Git signs with keys for each hunk, side panels and context menus.
 - Language tools cover native LSP, Roslyn, TypeScript, Conform, nvim-lint, SQLFluff, Tree-sitter, and nvim-dap with debugpy and CoreCLR.
 - Mason installs external tools. Hangar turns each tool on or off and orders them.
 - Orbit can read settings from a JSON file. It checks the file before it applies a value, and it can reload the file when you save it in Neovim.
 
 ## Tour
-
-The file picker narrows by path, and the grep picker previews each match.
-
-![The file picker and the grep picker on the orbit.nvim source, each with a preview](doc/assets/find.gif)
-
-The Lua language server gives hover, completion with live diagnostics, and go to definition.
-
-![Hover, completion with a live diagnostic, and go to definition in an Orbit module](doc/assets/code.gif)
-
-Git signs mark each changed hunk, hunk keys move between hunks and preview them, and the status picker shows the diff.
-
-![Git signs, hunk jumps, a hunk preview and the Git status picker](doc/assets/git.gif)
-
-The JSON language server checks saved settings against the generated schema, and a reload rejects an invalid value but applies a valid one.
-
-![A saved settings file with a schema diagnostic, a rejected reload and an accepted reload](doc/assets/settings.gif)
 
 The leader key opens the key guide with the leader groups.
 

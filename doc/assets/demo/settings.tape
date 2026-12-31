@@ -1,9 +1,10 @@
-# Saved settings: the JSON language server reads the generated schema and marks an
-# invalid value. The reload rejects it, and applies the valid value. Run it through
-# record.lua, which supplies the output and the session that the hidden line enters.
+# A saved setting is checked before it applies. The line numbers of the upper window
+# show the value in use: relative at first, still relative after the refused reload,
+# and absolute after the accepted one. Run it through record.lua, which supplies the
+# output and the session that the hidden line enters.
 
 Set Shell bash
-Set FontSize 15
+Set FontSize 20
 Set LetterSpacing 0
 Set FontFamily "FiraCode Nerd Font"
 Set Width 1280
@@ -21,48 +22,60 @@ Wait
 Type "clear"
 Enter
 Wait
-Show
 
-Type "nvim"
+# Open a source file above and the settings file below. The file holds the default
+# value, so the first frame shows what the setting does.
+Type "nvim justfile"
 Enter
-Wait+Screen /Neovim loaded/
-# The project has the key 6, so the five recent files are above it.
-Wait+Screen /~\/orbit\.nvim\s+6/
-Sleep 500ms
-
-# Beat 1: the settings file with its schema.
+Wait+Screen /NORMAL/
+Type "12G"
+Type ":belowright split"
+Enter
 Type ":OrbitSettings"
 Enter
 Wait+Screen /\$schema/
-Sleep 1s
+Type@5ms `:call setline(2, getline(2) .. ",")`
+Enter
+Type@5ms `:call append(2, ['  "modules": {', '    "editor": {', '      "relativenumber": true', '    }', '  }'])`
+Enter
+Type ":w"
+Enter
+Type "5G$b"
+Sleep 5s
+Show
 
-# Beat 2: the JSON language server marks the invalid value.
-Type "jA,"
-Escape
-Type `o"modules": { "editor": { "relativenumber": "no" } }`
-Escape
+# Beat 1: relative line numbers, and the saved value that sets them.
+Sleep 2500ms
+
+# Beat 2: a value of the wrong type. The JSON language server reads the schema and
+# marks it.
+Type `:s/true/"no"/`
+Enter
 Wait+Screen /Expected "boolean"/
 Sleep 2500ms
 
-# Beat 3: the reload rejects the value in one line.
+# Beat 3: the reload refuses the value and names its path. The line numbers stay.
 Type ":w"
 Enter
 Type ":OrbitSettings reload"
+Sleep 500ms
 Enter
 Wait+Screen /orbit\.nvim settings/
-Sleep 3s
+Sleep 3500ms
 
-# Beat 4: the valid value applies. With absolute line numbers, the last line has
-# the number 4.
+# Beat 4: a valid value.
 Type `:s/"no"/false/`
 Enter
-Sleep 500ms
+Sleep 1s
 Type ":w"
 Enter
 Type ":OrbitSettings reload"
+Sleep 500ms
 Enter
-Wait+Screen / 4\s+\}/
-Sleep 3s
+
+# Proof: the upper window shows absolute line numbers.
+Wait+Screen / 7\s+@just --list/
+Sleep 3500ms
 
 Hide
 Type ":qa!"

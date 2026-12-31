@@ -60,5 +60,5 @@ dotnet-cli.nvim needs a matching comet.nvim, and its `validate.yml` pins the Com
 
 ## Media
 
-The README GIFs and stills come from [the demo recorder](assets/demo/README.md).
+The README GIF and stills come from [the demo recorder](assets/demo/README.md).
 Record them again when a change alters what they show.
