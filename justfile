@@ -8,11 +8,11 @@ default:
 
 # Format Lua files with the project StyLua configuration.
 format:
-    stylua --verify . .luacheckrc
+    nvim --headless -u NONE -l scripts/stylua.lua --verify . .luacheckrc
 
 # Check Lua formatting without writing files.
 check-format:
-    stylua --check . .luacheckrc
+    nvim --headless -u NONE -l scripts/stylua.lua --check . .luacheckrc
 
 # Check the files of each other language, and lint Lua, with tools that Nix pins.
 [unix]

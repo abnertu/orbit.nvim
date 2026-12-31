@@ -16,7 +16,7 @@ Run the checks with [just](https://github.com/casey/just) on Linux or Windows:
 | `just live` | Real plugins and tools. These suites need network and the tools that CI installs. |
 | `just schema` | Generated schema, schema contracts and saved settings. |
 
-Install StyLua 2.6.0 for the formatting recipes. Install Luacheck for `just lint`.
+`scripts/stylua.lua` pins StyLua for the formatting recipes, and CI runs the same recipes. Its first run downloads the release with `curl` and unpacks it with `unzip`, or with `tar` on Windows. Install Luacheck for `just lint`.
 `just check`, `just check-files` and `just format-files` need Nix, so they run on Linux only. `scripts/check-files.sh` pins their tools.
 
 The `dev` module installs [telemetry.lua](https://github.com/Orbit-Lua/telemetry.lua) through Lazy. When its checkout exists, the recipes report through it.

@@ -5,7 +5,7 @@
 # shellcheck shell=bash
 #
 # Check the tracked files of each language. The header pins each tool.
-# StyLua is not here: `just check-format` runs it on Linux and Windows.
+# StyLua is not here: scripts/stylua.lua pins it for Linux and Windows.
 # This is Bash and not Lua, because nix-shell starts it and Windows has no Nix.
 #
 # Usage: scripts/check-files.sh [--fix]
