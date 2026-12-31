@@ -40,6 +40,6 @@ test pattern="":
 live pattern="":
     nvim --headless -u NONE -l scripts/test.lua live {{ pattern }}
 
-# Check the generated schema and settings validation.
+# Check the generated schema, the reference of commands and keys, and settings validation.
 schema:
     nvim --headless -u NONE -l scripts/test.lua schema

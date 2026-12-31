@@ -51,6 +51,7 @@ local groups = {
   schema = function()
     return {
       suite("scripts/generate_schema.lua", nil, { "--check" }),
+      suite("scripts/generate_keys.lua", nil, { "--check" }),
       suite("tests/schema_spec.lua"),
       suite("tests/settings_spec.lua"),
     }
