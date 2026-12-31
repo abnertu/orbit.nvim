@@ -381,7 +381,7 @@
             },
             "ruler": {
               "default": false,
-              "description": "Hide the redundant cursor ruler.",
+              "description": "Show the cursor position in the command line.",
               "type": "boolean"
             },
             "shiftwidth": {
@@ -393,7 +393,7 @@
             },
             "showmode": {
               "default": false,
-              "description": "Hide the extra mode indicator.",
+              "description": "Show the mode in the command line.",
               "type": "boolean"
             },
             "signcolumn": {
@@ -484,7 +484,7 @@
         },
         "events": {
           "additionalProperties": false,
-          "description": "Standalone core Neovim events.",
+          "description": "Startup events and the redraw on new diagnostics.",
           "properties": {
             "diagnostics_redraw": {
               "default": true,
@@ -504,7 +504,7 @@
             },
             "filepost": {
               "default": true,
-              "description": "Emit a one-shot FilePost event when a normal file is ready.",
+              "description": "Emit the FilePost event once, when a normal file is ready.",
               "type": "boolean",
               "x-orbit-restart": true
             },
@@ -732,7 +732,7 @@
         },
         "keymaps": {
           "additionalProperties": false,
-          "description": "Minimal key mappings owned by orbit.nvim.",
+          "description": "Leader mappings, terminal toggles and the save key.",
           "properties": {
             "enabled": {
               "default": true,
@@ -1380,7 +1380,7 @@
             },
             "recreate_stub": {
               "default": true,
-              "description": "Register the guarded Pyright stub regeneration command.",
+              "description": "Register `:PyrightReCreateStub`, which writes a stub again.",
               "type": "boolean"
             }
           },

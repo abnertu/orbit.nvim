@@ -14,7 +14,7 @@ format:
 check-format:
     nvim --headless -u NONE -l scripts/stylua.lua --check . .luacheckrc
 
-# Check the files of each other language, and lint Lua, with tools that Nix pins.
+# Check the format, lint and relative links of the other languages, and lint Lua.
 [unix]
 check-files:
     scripts/check-files.sh
@@ -24,7 +24,7 @@ check-files:
 format-files:
     scripts/check-files.sh --fix
 
-# Run each offline check.
+# Run check-format, check-files, schema and test.
 [unix]
 check: check-format check-files schema test
 
@@ -32,11 +32,11 @@ check: check-format check-files schema test
 lint:
     luacheck . .luacheckrc
 
-# Run the offline test suites.
+# Run the offline test suites and the startup smoke test. A pattern selects suites by path.
 test pattern="":
     nvim --headless -u NONE -l scripts/test.lua test {{ pattern }}
 
-# Run the live suites against real plugins and tools.
+# Run the live suites with real plugins and tools. They need network and installed tools.
 live pattern="":
     nvim --headless -u NONE -l scripts/test.lua live {{ pattern }}
 

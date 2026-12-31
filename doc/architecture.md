@@ -15,7 +15,7 @@ Orbit settings use local LuaDoc contracts for JSON validation. Plugin options an
 LazyDev adds installed libraries for annotation-only references, including `LazySpec` and Snacks option classes.
 The project LuaLS configuration leaves library discovery to Neovim and LazyDev.
 
-`lua/orbit/modules/manifest.json` orders module activation. The runtime, the Lazy import and the schema generator read this manifest. No second feature inventory exists.
+`lua/orbit/modules/manifest.json` orders module activation. The runtime, the Lazy import and the schema generator read this manifest. No second list of modules exists.
 
 ## Option rules
 
@@ -31,24 +31,25 @@ The project LuaLS configuration leaves library discovery to Neovim and LazyDev.
 
 | Component | Responsibility |
 | --- | --- |
-| `lua/orbit/init.lua` | Public setup, transactional activation and rollback |
+| `lua/orbit/init.lua` | Public setup, activation, and rollback after a failure |
 | `lua/orbit/config.lua` | Option validation and defaults |
 | `lua/orbit/settings.lua` | JSON settings input, reload, watch and atomic updates |
-| `lua/orbit/modules/manifest.json` | Module inventory and activation order |
+| `lua/orbit/modules/manifest.json` | List of modules and activation order |
 | `lua/orbit/modules/*/init.lua` | Settings contract and module owner |
 | `lua/orbit/plugins/init.lua` | Lazy spec import built from the manifest |
 | `lua/orbit/buffers.lua` | Tab-local order of listed buffers, loaded or not |
 | `lua/orbit/sqlfluff.lua` | Shared SQLFluff configuration for Conform and nvim-lint |
-| `lua/orbit/tooling/schema.lua`, `scripts/generate_schema.lua` | Deterministic schema generation |
-| `settings.schema.json` | Generated schema; do not edit |
+| `lua/orbit/tooling/schema.lua`, `scripts/generate_schema.lua` | Schema generation with sorted keys, so that equal input gives an equal file |
+| `lua/orbit/tooling/keys.lua`, `scripts/generate_keys.lua` | Reference of commands and keys, generated from the modules |
+| `settings.schema.json`, `doc/reference/keys.md` | Generated files; do not edit |
 
 ## Lifecycle
 
-- Setup is transactional. When a module fails, Orbit restores every module from its `capture()` snapshot.
+- Setup applies all changed modules or none. When a module fails, Orbit restores each module that it already changed from its `capture()` snapshot.
 - Owners restore replaced options, mappings, commands and filetype rules when they disable or roll back.
 - Owners create their autocommand groups once and reuse them on repeated setup.
 - Orbit never replaces a user-defined command.
-- Activated plugin managers and loaded plugins are restart-only. Orbit does not claim rollback of external plugin state.
+- Activated plugin managers and loaded plugins are restart-only. Orbit does not undo the state of an external plugin.
 
 ## Plugin loading
 
@@ -58,7 +59,7 @@ The `plugins` module owns Lazy. It is disabled by default.
 - Lazy starts on the first demand event or on a lookup of a missing module.
 - An attached UI starts an installed Lazy during setup, so Lazy times `UIEnter` after start plugins.
 - New file observer groups receive missed demand events. Existing observers are not replayed.
-- Late one-shot UI callbacks receive the first `UIEnter`, including Lazy's startup timer.
+- UI callbacks that register late and run once still receive the first `UIEnter`. Lazy's startup timer is one of them.
 - `bootstrap = true` clones Lazy on first demand. A lockfile pins the commit. An existing checkout is never replaced.
 - The owner keeps Orbit's runtime and `after` directories through Lazy's runtimepath reset.
 - `import` defaults to `orbit.plugins`. Each module adds its specs from `spec()`.
@@ -67,7 +68,7 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 
 ## Startup events
 
-- The `events` module owns core events, the DiagnosticChanged redraw and the one-shot `User FilePost` event.
+- The `events` module owns core events, the DiagnosticChanged redraw and the `User FilePost` event.
 - FilePost fires once after UI entry, when a named normal buffer is ready.
 - After FilePost, the owner sends FileType to that buffer again, so late filetype observers attach.
 - When `vim.g.editorconfig` is on, it then applies EditorConfig to the same buffer.
@@ -92,16 +93,16 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 - With no explicit Windows shell, setup selects pwsh, then Windows PowerShell. Interactive sessions load profiles with `-NoLogo`.
 - The internal shell helper declares candidates and flags, tracks user overrides, and restores owned options on disable or rollback.
 - External PowerShell commands skip profiles and capture UTF-8 output. Capture preserves native and PowerShell failure status.
-- Shell provenance survives disable and rollback because restoring option values cannot clear Neovim's `was_set` metadata.
+- Orbit remembers who set a shell option, also after a disable or a rollback. A restored value cannot clear the `was_set` mark of Neovim.
 - `statusline` and `tabline` set only the global options through `%!` expressions and restore the previous values.
 - Trouble loads on `LspAttach` and supplies the statusline symbol path. The render loop never imports external plugins.
-- The theme owns bar and plugin highlights. [Appearance](appearance.md) records their sources and rendering contracts.
+- The theme owns bar and plugin highlights. [Appearance](appearance.md) records their sources and their layout rules.
 - `colors` draws swatches for hex codes in visible rows and uses the built-in LSP document color provider.
 
 ## Language tools
 
-- `mason` owns Mason, hangar.nvim and the Hangar registry. The registry is the canonical inventory of Mason packages, parsers and tool metadata.
-- hangar.nvim gates LSP, DAP, Conform, nvim-lint and Tree-sitter from saved state. No consumer calls Hangar.
+- `mason` owns Mason, hangar.nvim and the Hangar registry. The registry is the only list of Mason packages, parsers and tool data.
+- hangar.nvim reads its saved state and decides which tools of LSP, DAP, Conform, nvim-lint and Tree-sitter start. No other module calls Hangar.
 - `lsp` registers generic servers once at `VeryLazy`. It does not register Roslyn.
 - `lsp` selects one TypeScript server for each file by the nearest TypeScript package. TypeScript 7 runs its own `tsc --lsp`. TypeScript 6, or none, runs the `tsc` on `PATH`. TypeScript 5 or older runs `ts_ls` with the tsserver of the project.
 - A project whose `ts_ls` cannot run uses `tsc`. `tsc` hides the errors about options that TypeScript 7 removed if the project has an older TypeScript.
@@ -110,7 +111,7 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 - `formatter` (Conform) and `linter` (nvim-lint) declare their tools; Hangar filters them. Each async operation belongs to one buffer and stops when the buffer is wiped.
 - `treesitter_plugins` owns parsers, context and autotag. `:TSInstallAll` installs the registry parsers. A file without its parser gives one hint in a session.
 - `dap` registers debugpy launch and attach, closes DAP UI when a session ends, and delegates CoreCLR to the `dotnet` owner.
-- `mason` declares the command-lazy package manager. It does not enable servers.
+- `mason` loads Mason only on its commands. It does not enable servers.
 
 ## UI plugins
 
@@ -126,6 +127,6 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 
 ## Tests
 
-- Offline suites use hermetic Lua fixtures and local Git checkouts. They do not download plugins.
+- Offline suites use isolated Lua fixtures and local Git checkouts. They do not download plugins.
 - Live suites use the `lazy-lock.json` plugin commits and pinned tools. CI runs them on Linux.
 - `scripts/test.lua` runs each suite in its own process with private XDG directories.

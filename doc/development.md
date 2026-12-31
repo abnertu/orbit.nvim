@@ -2,19 +2,7 @@
 
 ## Recipes
 
-Run the checks with [just](https://github.com/casey/just) on Linux or Windows:
-
-| Recipe | Checks |
-| --- | --- |
-| `just format` | Format Lua files with StyLua. |
-| `just check-format` | Check Lua formatting without writing files. |
-| `just lint` | Lint Lua files with Luacheck. |
-| `just check-files` | Lint Lua. Check format, lint and relative links of the other languages. |
-| `just format-files` | Format the files that are not Lua. |
-| `just check` | `check-format`, `check-files`, `schema` and `test`. |
-| `just test` | Offline Lua suites and the startup smoke test. |
-| `just live` | Real plugins and tools. These suites need network and the tools that CI installs. |
-| `just schema` | Generated schema, schema contracts and saved settings. |
+Run the checks with [just](https://github.com/casey/just) on Linux or Windows. `just --list` shows each recipe.
 
 `scripts/stylua.lua` pins StyLua for the formatting recipes, and CI runs the same recipes. Its first run downloads the release with `curl` and unpacks it with `unzip`, or with `tar` on Windows. Install Luacheck for `just lint`.
 `just check`, `just check-files` and `just format-files` need Nix, so they run on Linux only. `scripts/check-files.sh` pins their tools.
@@ -34,7 +22,13 @@ Module settings are LuaDoc annotations in each module's `init.lua`. After you ch
 nvim --headless -u NONE -l scripts/generate_schema.lua
 ```
 
-Do not edit `settings.schema.json` by hand. Read [architecture](architecture.md) before you change module boundaries.
+After you change a key, a command or its description, regenerate its reference:
+
+```sh
+nvim --headless -u NONE -l scripts/generate_keys.lua
+```
+
+Do not edit `settings.schema.json` or `doc/reference/keys.md` by hand. Read [architecture](architecture.md) before you change module boundaries.
 
 ## Continuous integration
 

@@ -11,7 +11,7 @@ This page lists what each module registers with its default settings.
 | `:ClearShada` | Remove stale ShaDa temporary files without touching main.shada | `system` |
 | `:Hangar` | Open Hangar tool manager | `mason` |
 | `:OrbitSettings` | Open, reload or inspect orbit.nvim settings | `commands` |
-| `:PyrightReCreateStub` | Regenerate a Pyright stub with failure recovery | `python_tools` |
+| `:PyrightReCreateStub` | Regenerate a Pyright stub, and restore the old one after a failure | `python_tools` |
 | `:TSInstallAll` | Install all configured Tree-sitter parsers | `treesitter_plugins` |
 
 ## Leader group `<leader>b`: buffer

@@ -17,9 +17,9 @@ local M = {}
 ---@field number? boolean @default(true) # Show absolute line numbers.
 ---@field numberwidth? integer @default(2) @minimum(1) @maximum(20) # Set minimum line number width.
 ---@field relativenumber? boolean @default(true) # Show relative line numbers.
----@field ruler? boolean @default(false) # Hide the redundant cursor ruler.
+---@field ruler? boolean @default(false) # Show the cursor position in the command line.
 ---@field shiftwidth? integer @default(2) @minimum(0) @maximum(16) # Number of spaces used for indentation.
----@field showmode? boolean @default(false) # Hide the extra mode indicator.
+---@field showmode? boolean @default(false) # Show the mode in the command line.
 ---@field signcolumn? 'yes'|'no'|'auto' @default("yes") # Keep the sign column visible.
 ---@field smartindent? boolean @default(true) # Enable automatic indentation.
 ---@field splitkeep? 'screen'|'cursor'|'topline' @default("screen") # Preserve screen text while splitting.

@@ -1,11 +1,11 @@
 # Appearance
 
-Orbit keeps orbitvim's default Tokyo Night palette and its active highlight integrations, with higher contrast for reading-critical groups.
+Orbit keeps orbitvim's default Tokyo Night palette and its active highlight integrations, with higher contrast for the groups in the table below.
 Other colorschemes supply their own foreground, background and accent colors.
 
 ## Contrast
 
-The Tokyo Night branch of `theme/runtime.lua` sets these WCAG contrast floors against the background:
+The Tokyo Night branch of `theme/runtime.lua` sets colors with at least this WCAG contrast against the background:
 
 | Group | Contrast |
 | --- | --- |
@@ -57,7 +57,7 @@ Runtime rendering does not import nv-base46 or nv-ui.
 The editor enables `cursorline` with `cursorlineopt=number`.
 Option reloads preserve unchanged window overrides.
 The tabline shows the explorer offset and the current tab's buffers.
-A pristine unnamed buffer adds no entry.
+An empty unnamed buffer adds no entry.
 Editing an unnamed buffer adds a `[No Name]` entry.
 The tabline stays hidden while the current tab has no entries.
 The separator uses the editor background from the nvim-tree split through the tabline.
@@ -69,7 +69,7 @@ A container joins its visible children with its `gap`. A `spacer(n)` adds space 
 A `separator()` draws a dim divider and follows the spacer rules.
 Narrow status lines drop symbols, LSP names, Git counts, the directory and the branch, in that order.
 Terminal, help, list and plugin buffers show a label instead of the file.
-File icons retain their source foreground and use the surrounding bar's background.
+File icons keep their own color and use the surrounding bar's background.
 `icons/colors.lua` maps file extensions and names to Orbit palette colors, independent of the icon provider.
 The theme colors the matching `OrbitFileIcon*` groups. Without the Orbit theme, each group links to the closest `MiniIcons*` group.
 `icons/provider.lua` applies the map to mini.icons. Other modules read icons only through this adapter.

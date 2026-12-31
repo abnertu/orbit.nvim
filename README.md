@@ -1,18 +1,18 @@
 # orbit.nvim
 
-orbit.nvim is a modular Neovim configuration for Linux and Windows. Each feature is a module with its own validated settings.
+Modular Neovim configuration for Linux and Windows. Each module validates its settings, and a JSON Schema generated from the code describes the options.
 
-[![Validate](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml?query=branch%3Amain) [![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io/) [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![Validate](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/abnertu/orbit.nvim/actions/workflows/validate.yml?query=branch%3Amain) [![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io/)
 
 ![orbit.nvim on its own source: the dashboard, the file picker, a module with Git signs, the leader key groups and a terminal split](doc/assets/demo.gif)
 
 ## What it does
 
 - Native editor defaults, key mappings, terminals, a statusline, a tabline and color previews need no plugin.
-- Optional plugins load through Lazy at locked commits: Snacks, Blink, LuaSnip, Noice, Oil, nvim-tree, Harpoon, Trouble, Edgy and more.
+- Optional plugins load through Lazy, and `lazy-lock.json` pins their commits: Snacks, Blink, LuaSnip, Noice, Oil, nvim-tree, Harpoon, Trouble, Edgy and more.
 - Language tools cover native LSP, Roslyn, TypeScript, Conform, nvim-lint, SQLFluff, Tree-sitter, and nvim-dap with debugpy and CoreCLR.
-- Hangar and Mason manage the tool state.
-- Saved JSON settings have validation, reload and an optional file watcher. A generated JSON Schema documents every option.
+- Mason installs external tools. Hangar turns each tool on or off and orders them.
+- Orbit can read settings from a JSON file. It checks the file before it applies a value, and it can reload the file when you save it in Neovim.
 
 ## Tour
 
@@ -63,7 +63,7 @@ Clone the repository as your Neovim configuration:
 git clone https://github.com/abnertu/orbit.nvim ~/.config/nvim
 ```
 
-On Windows, clone it into `~/AppData/Local/nvim`. The bundled `init.lua` enables all features. On the first start, Orbit clones Lazy and Lazy installs the plugins.
+On Windows, clone it into `~/AppData/Local/nvim`. The bundled `init.lua` turns on plugin loading. On the first start, Orbit clones Lazy and Lazy installs the plugins.
 
 Then run `:TSInstallAll` to install the Tree-sitter parsers. Neovim bundles parsers only for C, Lua, Markdown, queries, Vim script and help files. Orbit names the command once in a session when a file opens without its parser. Set `modules.treesitter_plugins.install_hint = false` to turn this hint off.
 
@@ -120,7 +120,7 @@ Most features load through Lazy. Both install methods above enable it.
 - `bootstrap = true` clones Lazy on first demand when the checkout is missing. It uses the `lazy.nvim` commit from `lazy-lock.json` when that file exists.
 - The repository tracks `lazy-lock.json`. Run `:Lazy restore` to install the locked plugin commits.
 - After `:Lazy update` or `:Lazy sync`, commit `lazy-lock.json` to keep the new versions.
-- `import` selects the Lazy spec module. The default is `orbit.plugins`, which collects the specs of all enabled modules.
+- `import` selects the module that lists the plugins for Lazy. The default is `orbit.plugins`, which collects the plugins of the enabled modules.
 - Plugin options apply only after a restart.
 
 ### Modules
@@ -139,7 +139,7 @@ require("orbit").setup({
 })
 ```
 
-- Omitted options use validated defaults.
+- Omitted options use their defaults.
 - Set `enabled = false` to skip a module.
 - Invalid options stop setup and keep the previous configuration.
 - `settings.schema.json` lists every module, option, default and bound.
@@ -160,9 +160,9 @@ end
 
 - Reading never creates or changes the file.
 - A missing file uses the defaults.
-- Invalid input keeps the accepted configuration.
+- Invalid input keeps the configuration that is active.
 - `reload_from_file(path)` applies only the changed fields, so buffer and window overrides stay.
-- `watch_settings(path)` reloads on change. `unwatch_settings()` stops it.
+- `watch_settings(path)` reloads the file when you save it in Neovim. `unwatch_settings()` stops it.
 - Fields marked restart-only apply after a restart. `get_pending_restart()` lists them.
 
 `:OrbitSettings` opens the file, and `:OrbitSettings reload` validates and applies it.
@@ -172,13 +172,14 @@ Add `"$schema": "<orbit.nvim>/settings.schema.json"` to the file for editor comp
 
 | Document | Content |
 | --- | --- |
-| [Commands and keys](doc/keys.md) | The commands, the leader key groups, the LSP keys and the terminal shell rules. |
+| [Commands and keys](doc/keys.md) | The settings command, the LSP keys and the terminal shell rules. |
+| [Reference of commands and keys](doc/reference/keys.md) | Each command and each key with its module, generated from the code. |
 | [Saved settings](doc/settings.md) | Validation, reload, the file watcher, writes and restart-only fields. |
-| [Appearance](doc/appearance.md) | Contrast floors, highlight owners, the statusline and the tabline. |
+| [Appearance](doc/appearance.md) | The minimum contrast, the statusline, the tabline and the module that sets each highlight. |
 | [Architecture](doc/architecture.md) | The module contract, ownership, plugin loading and startup events. |
 | [Development](doc/development.md) | The `just` recipes, schema generation and continuous integration. |
-| [Startup and performance](doc/performance.md) | The startup baseline and its limits. |
-| [Product acceptance](doc/product.md) | The completion target and its gates. |
+| [Startup and performance](doc/performance.md) | The startup test and its limits. |
+| [Product requirements](doc/product.md) | The behaviors that a complete product must have. |
 
 ## License
 

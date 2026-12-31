@@ -4,7 +4,7 @@ local owns_command = false
 
 ---@class Orbit.PythonToolsOptions # Python project maintenance commands.
 ---@field enabled? boolean @default(true) # Enable Python project maintenance commands.
----@field recreate_stub? boolean @default(true) # Register the guarded Pyright stub regeneration command.
+---@field recreate_stub? boolean @default(true) # Register `:PyrightReCreateStub`, which writes a stub again.
 
 local function list_stubs(root)
   local parent = vim.fs.joinpath(root, "typings")
@@ -62,7 +62,7 @@ local function register()
         )
       end)
     end)
-  end, { desc = "Regenerate a Pyright stub with failure recovery" })
+  end, { desc = "Regenerate a Pyright stub, and restore the old one after a failure" })
   owns_command = true
 end
 

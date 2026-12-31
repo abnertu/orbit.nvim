@@ -8,7 +8,7 @@ Missing input uses module defaults. Reading does not create or rewrite any file.
 ## Validation
 
 `settings.schema.json` is generated from LuaDoc in each module's `init.lua`.
-No per-module `schema.json` files are authored.
+No module has a `schema.json` file of its own.
 
 Run `nvim --headless -u NONE -l scripts/generate_schema.lua` after you change module LuaDoc.
 The read-only `schema-preview.yml` workflow prints numbered JSON fragments, a byte count and a SHA256 checksum on schema pull requests.
@@ -33,11 +33,11 @@ A rejected reload returns its reason in one line, without a stack traceback.
 
 ## Optional save observation
 
-Call `require("orbit").watch_settings(path)` to watch one settings file after you load it.
-Saving that file in Neovim starts the same validated reload.
-A save of another file has no effect.
+Call `require("orbit").watch_settings(path)` to reload one settings file on each save.
+A save of that file in Neovim starts the same validated reload.
+A save of another file has no effect. Orbit does not see a change by another program.
 
-Repeated calls replace the observer. Call `require("orbit").unwatch_settings()` to remove it.
+A repeated call replaces the earlier one. Call `require("orbit").unwatch_settings()` to remove it.
 An invalid save shows the same one-line warning and keeps the accepted values.
 
 ## Writes
@@ -45,18 +45,18 @@ An invalid save shows the same one-line warning and keeps the accepted values.
 Orbit writes the settings file only in two cases:
 
 - `:OrbitSettings` creates the file when it is missing, with a `$schema` reference.
-- A theme selected with `<leader>ut` is saved to an existing file. The write is validated and atomic, and the JSON keys are sorted.
+- A theme selected with `<leader>ut` is saved to an existing file. Orbit checks the values first, writes a temporary file and renames it over the old one. The JSON keys are sorted.
 
 A failed write keeps the file contents and the accepted settings.
 
 ## Restart-only settings
 
 Fields marked `@restart(true)` in module LuaDoc apply on first setup.
-Later setup and reload calls defer changed restart-only values. Other validated fields apply immediately.
+Later setup and reload calls keep a changed restart-only value for the next start. Other valid fields apply immediately.
 
-- `require("orbit").get_pending_restart()` returns the deferred values keyed by their `orbit.modules.*` paths.
+- `require("orbit").get_pending_restart()` returns the waiting values, keyed by their `orbit.modules.*` paths.
 - Restart Neovim to apply them.
 - If a reload fails, the active and pending values stay unchanged.
-- Nested restart-only fields defer independently. Arrays with restart-only members defer as a whole.
+- Each nested restart-only field waits on its own. An array with a restart-only member waits as a whole.
 
 When Orbit loads an explicit path, the settings command keeps that path across reloads. An explicit `modules.commands.path` value in the JSON file takes precedence.

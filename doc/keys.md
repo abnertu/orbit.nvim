@@ -37,7 +37,7 @@ Set `modules.terminal.enabled = false` to disable terminal actions without stopp
 
 - Without an explicit `shell` on Windows, the terminal owner selects pwsh when available, then Windows PowerShell.
 - Interactive PowerShell loads profiles and suppresses its startup banner.
-- Explicit shell choices and flags take priority.
+- A shell or flags that you set take priority.
 - External PowerShell commands skip profiles and use UTF-8 capture.
 - `:make` collects diagnostics without live console output.
 - Explicit command options take priority.
