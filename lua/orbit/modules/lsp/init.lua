@@ -19,6 +19,7 @@ local accepted
 ---@field pyright? boolean @default(true) # Enable Pyright Python language server.
 ---@field ruff? boolean @default(true) # Enable Ruff Python language server.
 ---@field tombi? boolean @default(true) # Enable TOML language server.
+---@field tsc? boolean @default(true) # Enable TypeScript 7 language server.
 ---@field yamlls? boolean @default(true) # Enable YAML language server.
 ---@field nil_ls? boolean @default(true) # Enable Nix language server.
 ---@field just? boolean @default(true) # Enable Just language server.

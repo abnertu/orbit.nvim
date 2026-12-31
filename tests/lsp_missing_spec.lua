@@ -176,5 +176,121 @@ check("a server that a function starts is tried once for an open file", function
   assert(#found == 1, "expected one jsonls warning, got " .. #found)
 end)
 
+---Write a `tsc` launcher of one version and return its directory.
+---@param version string
+---@return string
+local function fake_tsc(version)
+  local bin = vim.fs.joinpath(fixtures, "tsc-" .. version)
+  assert(vim.fn.mkdir(bin, "p") == 1)
+  local server = vim.fs.joinpath(root, "tests", "support", "fake_tsc.lua")
+  local command = ('"%s" --headless -u NONE -l "%s" %s'):format(vim.v.progpath, server, version)
+  if vim.fn.has("win32") == 1 then
+    vim.fn.writefile({ "@" .. command .. " %*" }, vim.fs.joinpath(bin, "tsc.cmd"))
+  else
+    local path = vim.fs.joinpath(bin, "tsc")
+    vim.fn.writefile({ "#!/bin/sh", "exec " .. command .. ' "$@"' }, path)
+    assert(vim.uv.fs_chmod(path, 493))
+  end
+
+  return bin
+end
+
+---Run Lua in a child Neovim that has only the `tsc` server and the given PATH.
+---@param path string
+---@param source string It can call open(file) and warnings().
+---@param ... any
+local function with_tsc(path, source, ...)
+  local argv = { vim.v.progpath, "--embed", "--headless", "-i", "NONE", "-u", "NONE" }
+  local job = vim.fn.jobstart(argv, { rpc = true, env = { PATH = path } })
+  assert(job > 0, "cannot start child Neovim")
+  local prelude = [[
+    local root = ...
+    vim.opt.rtp:prepend(root)
+    local messages = {}
+    vim.notify = function(message)
+      table.insert(messages, message)
+    end
+    local function warnings()
+      return vim.tbl_filter(function(message)
+        return vim.startswith(message, "orbit.nvim LSP tsc: ")
+      end, messages)
+    end
+    local function open(file)
+      vim.cmd.edit(vim.fn.fnameescape(file))
+      vim.bo.filetype = "typescript"
+      return vim.api.nvim_get_current_buf()
+    end
+    local function attached(buffer)
+      return vim.wait(20000, function()
+        local client = vim.lsp.get_clients({ bufnr = buffer, name = "tsc" })[1]
+        return client ~= nil and client.initialized
+      end, 20)
+    end
+    require("orbit").setup()
+    local item = require("orbit.modules.lsp").spec()[1]
+    for name in pairs(item.opts.servers) do
+      item.opts.servers[name] = name == "tsc"
+    end
+    item.config(nil, item.opts)
+  ]]
+  local ok, failure = pcall(vim.rpcrequest, job, "nvim_exec_lua", prelude .. source, { root, ... })
+  vim.fn.jobstop(job)
+  assert(ok, failure)
+end
+
+---@param ... string Path below the fixture directory.
+---@return string
+local function project_file(...)
+  local path = vim.fs.joinpath(fixtures, ...)
+  vim.fn.mkdir(vim.fs.dirname(path), "p")
+  assert(vim.fn.writefile({ "" }, path) == 0)
+  return path
+end
+
+check("a missing TypeScript 7 warns once, and an install works without a restart", function()
+  local first = project_file("plain", "first.ts")
+  local second = project_file("plain", "second.ts")
+  with_tsc(
+    vim.fs.joinpath(fixtures, "empty"),
+    [[
+      local _, first, second, old, new = ...
+      open(first)
+      assert(#warnings() == 1, vim.inspect(messages))
+      assert(warnings()[1]:find(":MasonInstall tsc", 1, true), warnings()[1])
+      vim.env.PATH = old
+      local buffer = open(second)
+      assert(#warnings() == 1, vim.inspect(messages))
+      vim.env.PATH = new
+      vim.lsp.enable("tsc")
+      assert(attached(buffer), "the open file got no client after the install")
+      -- A client starts late, so its version tells whether TypeScript 6 was selected.
+      local client = vim.lsp.get_clients({ bufnr = buffer, name = "tsc" })[1]
+      assert(client.server_info.version == "7.0.2", vim.inspect(client.server_info))
+    ]],
+    first,
+    second,
+    fake_tsc("6.0.3"),
+    fake_tsc("7.0.2")
+  )
+end)
+
+check("a Deno project gets no tsc", function()
+  project_file("mixed", "package-lock.json")
+  project_file("mixed", "deno", "deno.json")
+  with_tsc(
+    fake_tsc("7.0.2"),
+    [[
+      local _, deno, node = ...
+      local deno_buffer = open(deno)
+      local node_buffer = open(node)
+      assert(attached(node_buffer), "the sibling outside Deno got no client")
+      assert(#vim.lsp.get_clients({ bufnr = deno_buffer }) == 0, "tsc serves the Deno file")
+      assert(#warnings() == 0, vim.inspect(messages))
+    ]],
+    project_file("mixed", "deno", "main.ts"),
+    project_file("mixed", "main.ts")
+  )
+end)
+
 vim.fn.delete(fixtures, "rf")
 print(string.format("%d missing LSP executable tests passed.", passed))

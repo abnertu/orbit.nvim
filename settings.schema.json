@@ -975,6 +975,11 @@
                   "description": "Enable TOML language server.",
                   "type": "boolean"
                 },
+                "tsc": {
+                  "default": true,
+                  "description": "Enable TypeScript 7 language server.",
+                  "type": "boolean"
+                },
                 "yamlls": {
                   "default": true,
                   "description": "Enable YAML language server.",
@@ -989,7 +994,7 @@
         },
         "lsp_providers": {
           "additionalProperties": false,
-          "description": "Specialist Roslyn and TypeScript LSP providers.",
+          "description": "Specialist Roslyn LSP provider.",
           "properties": {
             "enabled": {
               "default": true,
@@ -1008,24 +1013,6 @@
               "description": "Roslyn file-watching policy.",
               "minLength": 1,
               "type": "string",
-              "x-orbit-restart": true
-            },
-            "ts_inlay_hints": {
-              "default": true,
-              "description": "Enable safe TypeScript inlay hints.",
-              "type": "boolean",
-              "x-orbit-restart": true
-            },
-            "tsserver_path": {
-              "default": "",
-              "description": "Optional explicit tsserver.js path.",
-              "type": "string",
-              "x-orbit-restart": true
-            },
-            "typescript_tools": {
-              "default": true,
-              "description": "Enable TypeScript tools provider.",
-              "type": "boolean",
               "x-orbit-restart": true
             }
           },

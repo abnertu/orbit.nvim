@@ -18,17 +18,12 @@ check("provider import is inert and is independent of generic LSP", function()
   assert(#owner.spec() == 0)
   orbit.setup()
   local specs = owner.spec()
-  assert(#specs == 2)
+  assert(#specs == 1)
   assert(specs[1][1] == "seblyng/roslyn.nvim")
   assert(specs[1].ft[1] == "cs")
   assert(specs[1].event[1] == "BufReadPre *.cs")
   assert(specs[1].opts.filewatching == "roslyn")
   assert(type(specs[1].opts.choose_target) == "function")
-  assert(specs[2][1] == "pmizio/typescript-tools.nvim")
-  assert(specs[2].ft[1] == "typescript")
-  assert(specs[2].dependencies[2] == "neovim/nvim-lspconfig")
-  assert(type(specs[2].opts) == "function")
-  assert(package.loaded["typescript-tools"] == nil)
 end)
 
 check("Roslyn selects one matching solution and rejects ambiguous targets", function()
@@ -55,61 +50,6 @@ check("Roslyn prefers the repository solution in a Git worktree", function()
   vim.fn.writefile({ "" }, nested_solution)
   assert(runtime.choose_target({ nested_solution, root_solution }) == root_solution)
   vim.fn.delete(project, "rf")
-end)
-
-check("TypeScript options preserve server capabilities and parser preferences", function()
-  local item = owner.spec()[2]
-  local opts = item.opts()
-  assert(opts.filetypes[2] == "typescriptreact")
-  assert(opts.settings.separate_diagnostic_server == true)
-  assert(opts.settings.code_lens == "off")
-  assert(opts.settings.tsserver_file_preferences.includeCompletionsForModuleExports)
-  assert(opts.settings.tsserver_file_preferences.includeInlayParameterNameHints == "literals")
-  assert(
-    opts.settings.tsserver_file_preferences.includeInlayVariableTypeHintsWhenTypeMatchesName == true
-  )
-  local disabled = runtime.typescript_options(
-    vim.tbl_extend(
-      "force",
-      vim.deepcopy(orbit.get_config().modules.lsp_providers),
-      { ts_inlay_hints = false, tsserver_path = "custom/tsserver.js" }
-    )
-  )
-  assert(disabled.settings.tsserver_path == "custom/tsserver.js")
-  assert(
-    disabled.settings.tsserver_file_preferences.includeInlayVariableTypeHintsWhenTypeMatchesName
-      == false
-  )
-  assert(opts.settings.tsserver_path:find("tsserver.js", 1, true))
-  assert(opts.handlers["textDocument/publishDiagnostics"] == runtime.publish_typescript_diagnostics)
-  local client = { server_capabilities = { semanticTokensProvider = {} } }
-  opts.on_attach(client)
-  assert(client.server_capabilities.semanticTokensProvider == nil)
-end)
-
-check("TypeScript diagnostics remove only exact duplicates from tsserver", function()
-  local seen
-  local original = vim.lsp.diagnostic.on_publish_diagnostics
-  vim.lsp.diagnostic.on_publish_diagnostics = function(_, result)
-    seen = result.diagnostics
-    return "handled"
-  end
-  local data = {
-    uri = "file:///fixture.ts",
-    diagnostics = {
-      { source = "tsserver", message = "Repeated", range = { start = { line = 1 } } },
-      { source = "tsserver", message = "Repeated", range = { start = { line = 1 } } },
-      { source = "tsserver", message = "Repeated", range = { start = { line = 2 } } },
-      { source = "typescript", message = "Repeated", range = { start = { line = 1 } } },
-    },
-  }
-  local ok, result = pcall(runtime.publish_typescript_diagnostics, nil, data, { client_id = 1 })
-  vim.lsp.diagnostic.on_publish_diagnostics = original
-  assert(ok and result == "handled")
-  assert(#seen == 3)
-  assert(seen[1].range.start.line == 1 and seen[2].range.start.line == 2)
-  assert(seen[3].source == "typescript")
-  assert(#data.diagnostics == 4, "provider input was mutated")
 end)
 
 check("provider options are restart-only and invalid keys are rejected", function()

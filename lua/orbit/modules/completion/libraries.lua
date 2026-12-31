@@ -21,7 +21,6 @@ local libraries = {
   { path = "trouble.nvim", words = { "trouble%." } },
   { path = "todo-comments.nvim", words = { "TodoOptions" } },
   { path = "roslyn.nvim", words = { "RoslynNvimConfig" } },
-  { path = "typescript-tools.nvim", words = { "Orbit%.Typescript" } },
   { path = "nvim-treesitter", words = { "TSConfig" } },
   { path = "nvim-treesitter-context", words = { "TSContext%." } },
   { path = "nvim-ts-autotag", words = { "nvim%-ts%-autotag%." } },

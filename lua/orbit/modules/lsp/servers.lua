@@ -1,5 +1,5 @@
--- Specialized standard-server defaults. Roslyn and TypeScript tooling
--- are separate plugin owners and are intentionally not registered here.
+-- Specialized standard-server defaults. Roslyn is a separate plugin owner
+-- and is intentionally not registered here.
 local M = {}
 
 local function json_settings()
@@ -93,6 +93,8 @@ function M.get(name)
         },
       },
     }
+  elseif name == "tsc" then
+    return require("orbit.modules.lsp.tsc").config()
   elseif name == "jsonls" then
     return json_settings()
   elseif name == "yamlls" then
