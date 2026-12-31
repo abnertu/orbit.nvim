@@ -18,9 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Debug keys: `<leader>dq` terminates the session, `<leader>dg` runs to the cursor and `<leader>dB` sets a conditional breakpoint. An empty condition sets no breakpoint.
 - Git hunk keys: `]h` and `[h` move between hunks. `<leader>ghs`, `ghr`, `ghp` and `ghb` stage, reset, preview and blame.
 - The GPL-3.0-or-later license.
-- README GIFs and stills that show orbit.nvim at work on its own source: a hero GIF, four feature GIFs and three stills. `doc/assets/demo/record.lua` records them in a disposable session.
+- One README GIF, which shows how Orbit checks a saved setting, and three stills. `doc/assets/demo/record.lua` records them in a temporary session.
 - The Hangar registry lists the `json`, `luap`, `query` and `toml` parsers. `:TSInstallAll` installs them.
-- `doc/keys.md` lists the commands and keys. `doc/development.md` lists the recipes and the CI workflows. The README links both.
+- `doc/reference/keys.md` lists the commands and keys. `scripts/generate_keys.lua` generates it from the modules. `doc/development.md` describes the CI workflows. The README links both.
 - On Neovim older than 0.12, `setup` stops with one line that names the required and the running version. `require("orbit").unsupported()` returns that line, or nil on a supported Neovim.
 - Orbit names `:TSInstallAll` once in a session when a file opens without its registry parser. `modules.treesitter_plugins.install_hint = false` turns the hint off.
 
