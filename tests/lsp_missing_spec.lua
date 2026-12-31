@@ -176,18 +176,19 @@ check("a server that a function starts is tried once for an open file", function
   assert(#found == 1, "expected one jsonls warning, got " .. #found)
 end)
 
----Write a `tsc` launcher of one version and return its directory.
+---Write a launcher that serves LSP and return its directory.
+---@param name string
 ---@param version string
 ---@return string
-local function fake_tsc(version)
-  local bin = vim.fs.joinpath(fixtures, "tsc-" .. version)
+local function fake_server(name, version)
+  local bin = vim.fs.joinpath(fixtures, name .. "-" .. version)
   assert(vim.fn.mkdir(bin, "p") == 1)
   local server = vim.fs.joinpath(root, "tests", "support", "fake_tsc.lua")
   local command = ('"%s" --headless -u NONE -l "%s" %s'):format(vim.v.progpath, server, version)
   if vim.fn.has("win32") == 1 then
-    vim.fn.writefile({ "@" .. command .. " %*" }, vim.fs.joinpath(bin, "tsc.cmd"))
+    vim.fn.writefile({ "@" .. command .. " %*" }, vim.fs.joinpath(bin, name .. ".cmd"))
   else
-    local path = vim.fs.joinpath(bin, "tsc")
+    local path = vim.fs.joinpath(bin, name)
     vim.fn.writefile({ "#!/bin/sh", "exec " .. command .. ' "$@"' }, path)
     assert(vim.uv.fs_chmod(path, 493))
   end
@@ -195,11 +196,11 @@ local function fake_tsc(version)
   return bin
 end
 
----Run Lua in a child Neovim that has only the `tsc` server and the given PATH.
+---Run Lua in a child Neovim that has only the TypeScript servers and the given PATH.
 ---@param path string
 ---@param source string It can call open(file) and warnings().
 ---@param ... any
-local function with_tsc(path, source, ...)
+local function with_typescript(path, source, ...)
   local argv = { vim.v.progpath, "--embed", "--headless", "-i", "NONE", "-u", "NONE" }
   local job = vim.fn.jobstart(argv, { rpc = true, env = { PATH = path } })
   assert(job > 0, "cannot start child Neovim")
@@ -212,7 +213,7 @@ local function with_tsc(path, source, ...)
     end
     local function warnings()
       return vim.tbl_filter(function(message)
-        return vim.startswith(message, "orbit.nvim LSP tsc: ")
+        return vim.startswith(message, "orbit.nvim LSP ")
       end, messages)
     end
     local function open(file)
@@ -222,14 +223,23 @@ local function with_tsc(path, source, ...)
     end
     local function attached(buffer)
       return vim.wait(20000, function()
-        local client = vim.lsp.get_clients({ bufnr = buffer, name = "tsc" })[1]
+        local client = vim.lsp.get_clients({ bufnr = buffer })[1]
         return client ~= nil and client.initialized
       end, 20)
     end
+    -- Wait for a server, then name every server of the buffer.
+    local function servers(buffer)
+      assert(attached(buffer), "no server attached: " .. vim.inspect(messages))
+      vim.wait(200)
+      return table.concat(vim.tbl_map(function(client)
+        return client.name
+      end, vim.lsp.get_clients({ bufnr = buffer })), ",")
+    end
+    vim.g.orbit_no_ts_ls = vim.env.ORBIT_TEST_NO_TS_LS == "1"
     require("orbit").setup()
     local item = require("orbit.modules.lsp").spec()[1]
     for name in pairs(item.opts.servers) do
-      item.opts.servers[name] = name == "tsc"
+      item.opts.servers[name] = name == "tsc" or (name == "ts_ls" and not vim.g.orbit_no_ts_ls)
     end
     item.config(nil, item.opts)
   ]]
@@ -250,7 +260,7 @@ end
 check("a missing TypeScript 7 warns once, and an install works without a restart", function()
   local first = project_file("plain", "first.ts")
   local second = project_file("plain", "second.ts")
-  with_tsc(
+  with_typescript(
     vim.fs.joinpath(fixtures, "empty"),
     [[
       local _, first, second, old, new = ...
@@ -269,16 +279,16 @@ check("a missing TypeScript 7 warns once, and an install works without a restart
     ]],
     first,
     second,
-    fake_tsc("6.0.3"),
-    fake_tsc("7.0.2")
+    fake_server("tsc", "6.0.3"),
+    fake_server("tsc", "7.0.2")
   )
 end)
 
 check("a Deno project gets no tsc", function()
   project_file("mixed", "package-lock.json")
   project_file("mixed", "deno", "deno.json")
-  with_tsc(
-    fake_tsc("7.0.2"),
+  with_typescript(
+    fake_server("tsc", "7.0.2"),
     [[
       local _, deno, node = ...
       local deno_buffer = open(deno)
@@ -289,6 +299,122 @@ check("a Deno project gets no tsc", function()
     ]],
     project_file("mixed", "deno", "main.ts"),
     project_file("mixed", "main.ts")
+  )
+end)
+
+---Write a project that has TypeScript 5 and return two of its files.
+---@param name string
+---@param without_library? boolean
+---@return string, string
+local function legacy_project(name, without_library)
+  local package = vim.fs.joinpath(fixtures, name, "node_modules", "typescript")
+  assert(vim.fn.mkdir(vim.fs.joinpath(package, "lib"), "p") == 1)
+  vim.fn.writefile({ '{ "version": "5.9.3" }' }, vim.fs.joinpath(package, "package.json"))
+  if not without_library then
+    vim.fn.writefile({ "" }, vim.fs.joinpath(package, "lib", "tsserver.js"))
+  end
+
+  project_file(name, "package-lock.json")
+  return project_file(name, "first.ts"), project_file(name, "second.ts")
+end
+
+---@param ... string
+---@return string
+local function join_path(...)
+  return table.concat({ ... }, vim.fn.has("win32") == 1 and ";" or ":")
+end
+
+local tsc_bin = fake_server("tsc", "7.0.2")
+local node_bin = fake_server("node", "24.0.0")
+local ts_ls_bin = fake_server("typescript-language-server", "6.1.0")
+
+check("a TypeScript 5 project without its server uses tsc and gives one hint", function()
+  local first, second = legacy_project("hint")
+  local other = legacy_project("other-hint")
+  with_typescript(
+    join_path(tsc_bin, node_bin),
+    [[
+      local _, first, second, other = ...
+      assert(servers(open(first)) == "tsc")
+      assert(servers(open(second)) == "tsc")
+      assert(servers(open(other)) == "tsc")
+      assert(#messages == 1, vim.inspect(messages))
+      assert(messages[1]:find(":MasonInstall typescript-language-server", 1, true), messages[1])
+    ]],
+    first,
+    second,
+    other
+  )
+  with_typescript(
+    node_bin,
+    [[
+      local _, first, second, other = ...
+      open(first)
+      open(second)
+      open(other)
+      assert(#messages == 1, vim.inspect(messages))
+      assert(messages[1]:find(":MasonInstall typescript-language-server", 1, true), messages[1])
+    ]],
+    first,
+    second,
+    other
+  )
+end)
+
+check("a buffer that names no file on disk gets no server", function()
+  with_typescript(
+    join_path(tsc_bin, node_bin),
+    [[
+      local _, file = ...
+      local archived = open("zipfile:///archive.zip::main.ts")
+      assert(servers(open(file)) == "tsc")
+      assert(#vim.lsp.get_clients({ bufnr = archived }) == 0, "a server runs for an archive")
+      assert(#messages == 0, vim.inspect(messages))
+    ]],
+    project_file("on-disk", "main.ts")
+  )
+end)
+
+check("a TypeScript 5 project that its server cannot serve uses tsc without a hint", function()
+  local source = [[
+    local _, file = ...
+    assert(servers(open(file)) == "tsc")
+    assert(#messages == 0, vim.inspect(messages))
+  ]]
+  local file = legacy_project("fallback")
+  with_typescript(join_path(tsc_bin, ts_ls_bin), source, file)
+  with_typescript(join_path(tsc_bin, node_bin, ts_ls_bin), source, (legacy_project("bare", true)))
+  vim.env.ORBIT_TEST_NO_TS_LS = "1"
+  local ok, failure = pcall(with_typescript, join_path(tsc_bin, node_bin, ts_ls_bin), source, file)
+  vim.env.ORBIT_TEST_NO_TS_LS = nil
+  assert(ok, failure)
+end)
+
+check("an install in the session gives no open file a second server", function()
+  local file = legacy_project("open")
+  local later = legacy_project("later")
+  project_file("untyped", "package-lock.json")
+  with_typescript(
+    join_path(tsc_bin, node_bin),
+    [[
+      local _, file, later, untyped, bin, package = ...
+      local buffer, untyped_buffer = open(file), open(untyped)
+      assert(servers(buffer) == "tsc" and servers(untyped_buffer) == "tsc")
+      -- The project without TypeScript gets version 5, and the launcher appears.
+      vim.fn.mkdir(package .. "/lib", "p")
+      vim.fn.writefile({ '{ "version": "5.9.3" }' }, package .. "/package.json")
+      vim.fn.writefile({ "" }, package .. "/lib/tsserver.js")
+      vim.env.PATH = bin .. (vim.fn.has("win32") == 1 and ";" or ":") .. vim.env.PATH
+      vim.lsp.enable("ts_ls")
+      assert(servers(open(later)) == "ts_ls")
+      assert(servers(buffer) == "tsc", servers(buffer))
+      assert(servers(untyped_buffer) == "tsc", servers(untyped_buffer))
+    ]],
+    file,
+    later,
+    project_file("untyped", "main.ts"),
+    ts_ls_bin,
+    vim.fs.joinpath(fixtures, "untyped", "node_modules", "typescript")
   )
 end)
 

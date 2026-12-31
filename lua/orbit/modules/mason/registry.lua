@@ -40,6 +40,11 @@ M.lsp = {
     ft = { "typescript", "typescriptreact", "javascript", "javascriptreact", "jsx" },
     note = "a project with its own TypeScript 7 uses that one",
   },
+  ts_ls = {
+    mason = "typescript-language-server",
+    ft = { "typescript", "typescriptreact", "javascript", "javascriptreact", "jsx" },
+    note = "serves projects with TypeScript 5 or older",
+  },
   nil_ls = { mason = "nil", ft = { "nix" } },
   just = { mason = "just-lsp", ft = { "just" } },
 }

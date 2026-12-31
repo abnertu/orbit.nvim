@@ -975,6 +975,11 @@
                   "description": "Enable TOML language server.",
                   "type": "boolean"
                 },
+                "ts_ls": {
+                  "default": true,
+                  "description": "Enable TypeScript 5 language server, which runs the version of the project.",
+                  "type": "boolean"
+                },
                 "tsc": {
                   "default": true,
                   "description": "Enable TypeScript 7 language server.",

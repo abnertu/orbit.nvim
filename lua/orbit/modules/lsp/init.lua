@@ -20,6 +20,7 @@ local accepted
 ---@field ruff? boolean @default(true) # Enable Ruff Python language server.
 ---@field tombi? boolean @default(true) # Enable TOML language server.
 ---@field tsc? boolean @default(true) # Enable TypeScript 7 language server.
+---@field ts_ls? boolean @default(true) # Enable TypeScript 5 language server, which runs the version of the project.
 ---@field yamlls? boolean @default(true) # Enable YAML language server.
 ---@field nil_ls? boolean @default(true) # Enable Nix language server.
 ---@field just? boolean @default(true) # Enable Just language server.

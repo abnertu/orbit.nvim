@@ -94,7 +94,9 @@ function M.get(name)
       },
     }
   elseif name == "tsc" then
-    return require("orbit.modules.lsp.tsc").config()
+    return require("orbit.modules.lsp.typescript").tsc()
+  elseif name == "ts_ls" then
+    return require("orbit.modules.lsp.typescript").ts_ls()
   elseif name == "jsonls" then
     return json_settings()
   elseif name == "yamlls" then
