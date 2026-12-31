@@ -227,6 +227,24 @@ check("closing from the tab line keeps the window and refuses edits", function()
   vim.bo[current].modified = false
 end)
 
+check("closing from the tab line prefers a file over an empty buffer", function()
+  vim.cmd("tabnew")
+  local placeholder = vim.api.nvim_get_current_buf()
+  local first = vim.fn.bufadd(vim.fn.tempname() .. "-close-first")
+  vim.bo[first].buflisted = true
+  local empty = vim.api.nvim_create_buf(true, false)
+  local second = vim.fn.bufadd(vim.fn.tempname() .. "-close-second")
+  vim.bo[second].buflisted = true
+  vim.api.nvim_set_current_buf(first)
+
+  require("orbit.modules.tabline.render").close(first)
+  assert(vim.api.nvim_get_current_buf() == second, "close showed an empty buffer")
+  vim.cmd("tabclose!")
+  for _, buffer in ipairs({ placeholder, empty, second }) do
+    vim.api.nvim_buf_delete(buffer, { force = true })
+  end
+end)
+
 check("disabling restores the prior tab line and detaches buffer order", function()
   orbit.setup({ modules = { tabline = { enabled = false } } })
   assert(vim.go.tabline == "user tabline" and vim.go.showtabline == 1)

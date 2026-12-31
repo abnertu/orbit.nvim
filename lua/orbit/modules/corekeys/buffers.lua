@@ -2,8 +2,8 @@
 -- No plugin or global variable is required to load this module.
 local M = {}
 
-local function listed_buffers()
-  return require("orbit.buffers").list()
+local function cycle_buffers()
+  return require("orbit.buffers").entries()
 end
 
 local function current_index(buffers)
@@ -16,7 +16,7 @@ local function current_index(buffers)
 end
 
 function M.next()
-  local buffers = listed_buffers()
+  local buffers = cycle_buffers()
   if #buffers == 0 then
     return
   end
@@ -26,7 +26,7 @@ function M.next()
 end
 
 function M.prev()
-  local buffers = listed_buffers()
+  local buffers = cycle_buffers()
   if #buffers == 0 then
     return
   end

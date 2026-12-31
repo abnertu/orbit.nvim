@@ -123,14 +123,23 @@ local function delete_buffers(buffers)
   end
 end
 
+---Create a listed buffer that has a tab line entry.
+---@param label string
+---@return integer
+local function named_buffer(label)
+  local buffer = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_buf_set_name(buffer, vim.fn.tempname() .. "-" .. label)
+  return buffer
+end
+
 check("buffer cycling follows the tracked order and is lazy-loaded", function()
   assert(package.loaded["orbit.modules.corekeys.buffers"] == nil)
   assert(type(tab_key("<Tab>")) == "function")
   assert(type(tab_key("<S-Tab>")) == "function")
   local current = vim.api.nvim_get_current_buf()
-  local first = vim.api.nvim_create_buf(true, false)
-  local second = vim.api.nvim_create_buf(true, false)
-  local third = vim.api.nvim_create_buf(true, false)
+  local first = named_buffer("first")
+  local second = named_buffer("second")
+  local third = named_buffer("third")
   vim.api.nvim_set_current_buf(first)
 
   tab_key("<Tab>")()
@@ -145,11 +154,32 @@ check("buffer cycling follows the tracked order and is lazy-loaded", function()
   delete_buffers({ first, second, third })
 end)
 
+check("buffer cycling skips an empty unnamed buffer", function()
+  vim.cmd("tabnew")
+  local empty = vim.api.nvim_get_current_buf()
+  local first, second = named_buffer("skip-first"), named_buffer("skip-second")
+  vim.api.nvim_set_current_buf(first)
+  vim.api.nvim_set_current_buf(second)
+
+  tab_key("<Tab>")()
+  assert(vim.api.nvim_get_current_buf() == first, "next stopped at the empty buffer")
+  tab_key("<S-Tab>")()
+  assert(vim.api.nvim_get_current_buf() == second, "previous stopped at the empty buffer")
+
+  -- An unnamed buffer with text has a tab line entry, so the keys reach it.
+  vim.api.nvim_buf_set_lines(empty, 0, -1, false, { "unsaved" })
+  tab_key("<Tab>")()
+  assert(vim.api.nvim_get_current_buf() == empty, "next skipped unsaved text")
+
+  vim.cmd("tabclose!")
+  delete_buffers({ empty, first, second })
+end)
+
 check("buffer cycling ignores tab variables from other owners", function()
   local current = vim.api.nvim_get_current_buf()
-  local first = vim.api.nvim_create_buf(true, false)
-  local second = vim.api.nvim_create_buf(true, false)
-  local third = vim.api.nvim_create_buf(true, false)
+  local first = named_buffer("first")
+  local second = named_buffer("second")
+  local third = named_buffer("third")
   vim.t.bufs = { first, third, second }
   vim.api.nvim_set_current_buf(first)
 
@@ -162,10 +192,11 @@ check("buffer cycling ignores tab variables from other owners", function()
 end)
 
 check("buffer cycling stays within the current tab", function()
-  local outer = vim.api.nvim_create_buf(true, false)
+  local outer = named_buffer("outer")
   vim.cmd("tabnew")
   local tab_first = vim.api.nvim_get_current_buf()
-  local tab_second = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_buf_set_name(tab_first, vim.fn.tempname() .. "-tab-first")
+  local tab_second = named_buffer("tab_second")
   vim.api.nvim_set_current_buf(tab_second)
 
   tab_key("<Tab>")()
@@ -183,7 +214,7 @@ end)
 
 check("buffer cycling loads unloaded listed buffers and skips unlisted ones", function()
   local current = vim.api.nvim_get_current_buf()
-  local first = vim.api.nvim_create_buf(true, false)
+  local first = named_buffer("first")
   -- A named buffer stays listed while unloaded, as after :badd or a picker.
   local path = vim.fn.tempname() .. " corekeys unloaded.txt"
   assert(vim.fn.writefile({ "unloaded" }, path) == 0)

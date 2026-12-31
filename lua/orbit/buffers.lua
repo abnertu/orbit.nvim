@@ -123,8 +123,23 @@ function M.list(tab)
   return vim.tbl_filter(eligible, vim.api.nvim_list_bufs())
 end
 
+---Tell whether the user has something to see in a buffer. An unnamed buffer
+---without edits is a leftover of startup or of a closed file.
+---@param buffer integer
+---@return boolean
+local function has_entry(buffer)
+  return vim.api.nvim_buf_get_name(buffer) ~= "" or vim.bo[buffer].modified
+end
+
+---Return the buffers of a tab that the tab line shows and the cycle keys reach.
+---@param tab? integer
+---@return integer[]
+function M.entries(tab)
+  return vim.tbl_filter(has_entry, M.list(tab))
+end
+
 ---Delete a listed normal buffer while keeping every window that shows it.
----Each such window moves to the neighbour in this tab's order, or to a new
+---Each such window moves to the neighbour in this tab's order, or to an
 ---empty buffer. Modified and special buffers are refused.
 ---@param buffer integer
 ---@return boolean, string?
@@ -137,7 +152,14 @@ function M.close(buffer)
     return false, "buffer has unsaved changes: " .. vim.api.nvim_buf_get_name(buffer)
   end
 
-  local list = M.list()
+  -- Without another entry, an empty buffer that exists replaces the last file.
+  local list = vim.tbl_filter(function(item)
+    return item == buffer or has_entry(item)
+  end, M.list())
+  if #list < 2 then
+    list = M.list()
+  end
+
   local index = 1
   for position, item in ipairs(list) do
     if item == buffer then

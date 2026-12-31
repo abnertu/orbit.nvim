@@ -43,6 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `<Tab>` and `<S-Tab>` skip an empty unnamed buffer, which the tab line does not show. Closing a file from the tab line also shows another file first.
 - Hangar clears the warnings of a linter when you disable it.
 - In `:DotnetManager`, an interactive job keeps the focus on the output panel, and the first `<Esc>` leaves only that panel. `Test` and Test Explorer say when no tests ran, where they reported a success.
 - Hangar `^0.6` shows a tool from `PATH` as available without its Mason package, and Space enables it at once.
