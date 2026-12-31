@@ -18,7 +18,7 @@
 - Use hermetic Lua and local Git fixtures for Lazy startup tests. Do not download plugins during CI.
 - Clone Lazy only when the configuration sets `bootstrap = true`, and only on first demand. Respect locked revisions and never replace existing checkouts.
 - Treat activated plugin managers as restart-only; do not claim rollback of external plugin state.
-- Native LSP must not duplicate Roslyn or TypeScript-tools registration.
+- Native LSP must not duplicate the Roslyn registration.
 - Keep specialist LSP diagnostics and solution selection independent of generic server registration.
 - Make one owner responsible for each shared task.
 - Collect Lazy specs from existing module entries. Do not maintain a second feature inventory.

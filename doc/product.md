@@ -33,7 +33,7 @@ The module manifest remains the runtime feature inventory.
 | G11 | Side layouts | Provide layout toggling and window selection. Position Trouble views by their requested side without capturing unrelated windows. |
 | G12 | Generic LSP | Register configured servers once. Preserve capabilities, diagnostics, keymaps, language defaults, failure isolation, and managed-tool enablement. |
 | G13 | C# provider | Run Roslyn through its owner. Honor solution selection and enablement. Publish real diagnostics from a disposable C# project. |
-| G14 | TypeScript provider | Run TypeScript-tools with real tsserver. Preserve provider diagnostics, inlays, semantic-token policy, and independent registration. |
+| G14 | TypeScript server | Run the real TypeScript 7 language server from the project or from `PATH`. Preserve diagnostics and inlays. Serve projects with an older TypeScript. |
 | G15 | Python debugging | Launch and attach through debugpy. Reach a breakpoint, continue, disconnect, and clean UI listeners without duplicate sessions. |
 | G16 | .NET tools | Provide manager, build, publish, global.json, debug, and attach commands. Delegate CoreCLR registration to the dotnet-cli owner. |
 | G17 | Formatting and linting | Preserve per-buffer ownership, debounce, cancellation, and managed-tool filtering. Use real SQLFluff project configuration and stdin arguments. |
@@ -60,7 +60,7 @@ Hermetic suites use local fixtures and do not download plugins.
 Separate integration workflows fetch pinned dependencies and provision their explicit tools.
 Fixtures isolate configuration, caches, state, projects, vaults, and processes.
 
-The external session targets are Roslyn, TypeScript-tools, debugpy, CoreCLR, SQLFluff, and Markdown preview.
+The external session targets are Roslyn, TypeScript 7, debugpy, CoreCLR, SQLFluff, and Markdown preview.
 Other registry entries retain their configuration, argument, registration, and enablement contracts.
 Arbitrary external versions do not expand this fixed session matrix.
 
