@@ -17,6 +17,8 @@ local REMOVED_OPTION = { ["5102"] = true, ["5108"] = true }
 ---@type table<string, string[]> The server command of each project root.
 local commands = {}
 local warned = false
+---@type {identity: string, major: integer}? The last `tsc` on PATH that gave its version.
+local probed
 
 ---Find the TypeScript that a file resolves to inside its project.
 ---@param path string
@@ -45,6 +47,32 @@ local function project_typescript(path, root)
   end
 end
 
+---Return the major version of a `tsc`, which starts Node.js. The version stays
+---until the file changes. A symlink can move between files with equal times.
+---@param command string
+---@return integer?
+local function command_major(command)
+  local real = vim.uv.fs_realpath(command)
+  local stat = real and vim.uv.fs_stat(real)
+  if not stat then
+    return
+  end
+
+  local identity = vim.inspect({ real, stat.size, stat.mtime, stat.ctime })
+  if probed and probed.identity == identity then
+    return probed.major
+  end
+
+  local ok, result = pcall(function()
+    return vim.system({ command, "--version" }, { text = true, timeout = 10000 }):wait()
+  end)
+  local version = ok and result.code == 0 and vim.version.parse(result.stdout or "")
+  if version then
+    probed = { identity = identity, major = version.major }
+    return version.major
+  end
+end
+
 ---@param path string
 ---@param root string
 ---@return string[]? command
@@ -55,15 +83,7 @@ local function select_command(path, root)
   end
 
   local global = vim.fn.exepath("tsc")
-  if global == "" then
-    return
-  end
-
-  local ok, result = pcall(function()
-    return vim.system({ global, "--version" }, { text = true, timeout = 10000 }):wait()
-  end)
-  local version = ok and result.code == 0 and vim.version.parse(result.stdout or "")
-  if version and version.major >= 7 then
+  if global ~= "" and (command_major(global) or 0) >= 7 then
     return { global, "--lsp", "--stdio" }
   end
 end
@@ -92,7 +112,11 @@ local function root_dir(buffer, on_dir)
     return
   end
 
-  root = root or vim.fs.dirname(path)
+  -- A new file can name directories that do not exist yet. The server cannot start in one.
+  root = root
+    or vim.iter(vim.fs.parents(path)):find(function(directory)
+      return vim.fn.isdirectory(directory) == 1
+    end)
   -- A failure is not kept, so the next file finds a TypeScript that was installed since.
   commands[root] = commands[root] or select_command(path, root)
   if commands[root] then
@@ -135,9 +159,7 @@ function M.config()
     filetypes = { "typescript", "typescriptreact", "javascript", "javascriptreact", "jsx" },
     root_dir = root_dir,
     cmd = function(dispatchers, config)
-      -- A new file can name a directory that does not exist yet.
-      local cwd = vim.fn.isdirectory(config.root_dir) == 1 and config.root_dir or nil
-      return vim.lsp.rpc.start(commands[config.root_dir], dispatchers, { cwd = cwd })
+      return vim.lsp.rpc.start(commands[config.root_dir], dispatchers, { cwd = config.root_dir })
     end,
     handlers = { ["textDocument/publishDiagnostics"] = publish_diagnostics },
   }
