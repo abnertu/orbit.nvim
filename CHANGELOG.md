@@ -35,7 +35,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Tokyo Night uses cyan for information diagnostics.
 - The `mason` module owns hangar.nvim `^0.5` and its tool registry. Hangar loads even when Mason is disabled.
 - **Breaking:** The TypeScript 7 language server `tsc` replaces typescript-tools. `modules.lsp.servers.tsc` turns it off. The settings `typescript_tools`, `tsserver_path` and `ts_inlay_hints` of `modules.lsp_providers` and the `:TSTools*` commands are removed.
-- A project without its own TypeScript 7 uses the `tsc` on `PATH`. `:MasonInstall tsc` installs it, and the Hangar registry lists it. TypeScript 7 applies its own defaults, so set `strict` and `types` in the `tsconfig.json` of an older project.
+- A project with TypeScript 6, or without TypeScript, uses the `tsc` on `PATH`. `:MasonInstall tsc` installs it, and the Hangar registry lists it.
+- A project with TypeScript 5 or older uses typescript-language-server with its own version, so the editor and its compiler show the same errors. `:MasonInstall typescript-language-server` installs it, and `modules.lsp.servers.ts_ls` turns it off. Without it, `tsc` serves the project by the rules of TypeScript 7.
 - Hangar 0.5 separates its header rows and exposes heading, context and separator highlight groups.
 - Lazy skips unused built-in runtime plugins: gzip, rplugin, spellfile, tar, tutor and zip.
 - Prettier replaces `deno_fmt` for CSS, HTML, JavaScript, TypeScript, JSX, JSON and JSONC.

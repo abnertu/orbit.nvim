@@ -10,7 +10,7 @@ orbit.nvim is a modular Neovim configuration for Linux and Windows. Each feature
 
 - Native editor defaults, key mappings, terminals, a statusline, a tabline and color previews need no plugin.
 - Optional plugins load through Lazy at locked commits: Snacks, Blink, LuaSnip, Noice, Oil, nvim-tree, Harpoon, Trouble, Edgy and more.
-- Language tools cover native LSP, Roslyn, TypeScript 7, Conform, nvim-lint, SQLFluff, Tree-sitter, and nvim-dap with debugpy and CoreCLR.
+- Language tools cover native LSP, Roslyn, TypeScript, Conform, nvim-lint, SQLFluff, Tree-sitter, and nvim-dap with debugpy and CoreCLR.
 - Hangar and Mason manage the tool state.
 - Saved JSON settings have validation, reload and an optional file watcher. A generated JSON Schema documents every option.
 
@@ -50,7 +50,7 @@ orbit.nvim needs these tools:
 
 - Neovim 0.12 or newer.
 - Git, to install orbit.nvim and optional plugins.
-- External tools only for the features that use them, for example `dotnet` for Roslyn or `node` for the TypeScript 7 language server.
+- External tools only for the features that use them, for example `dotnet` for Roslyn or `node` for the TypeScript language servers. Run `:MasonInstall tsc typescript-language-server` to serve projects without their own TypeScript 7. typescript-language-server serves TypeScript 5 or older and needs Node.js 22.22.2 or newer.
 - For `:TSInstallAll`: `tree-sitter-cli` 0.26.1 or later, a C compiler, `curl` and `tar`. Install `tree-sitter-cli` with your package manager, not with npm.
 
 On an older Neovim, setup stops with a message that names the required version. The configuration-directory install shows that message as one line. In your own `init.lua`, Neovim shows it inside its own error report. `require("orbit").unsupported()` returns the message, or nil on a supported Neovim.

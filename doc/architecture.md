@@ -103,7 +103,8 @@ Keep plugin loading with Lazy and tool state with hangar.nvim.
 - `mason` owns Mason, hangar.nvim and the Hangar registry. The registry is the canonical inventory of Mason packages, parsers and tool metadata.
 - hangar.nvim gates LSP, DAP, Conform, nvim-lint and Tree-sitter from saved state. No consumer calls Hangar.
 - `lsp` registers generic servers once at `VeryLazy`. It does not register Roslyn.
-- `lsp` runs `tsc --lsp` from the TypeScript 7 of the project, or from the `tsc` on `PATH`. A project with an older TypeScript hides the errors about options that TypeScript 7 removed.
+- `lsp` selects one TypeScript server for each file by the nearest TypeScript package. TypeScript 7 runs its own `tsc --lsp`. TypeScript 6, or none, runs the `tsc` on `PATH`. TypeScript 5 or older runs `ts_ls` with the tsserver of the project.
+- A project whose `ts_ls` cannot run uses `tsc`. `tsc` hides the errors about options that TypeScript 7 removed if the project has an older TypeScript.
 - `lsp` warns once in a session for each enabled server whose `cmd` executable is missing. Neovim drops that server and writes only to `lsp.log`.
 - `lsp_providers` owns Roslyn. Roslyn selects a unique root solution.
 - `formatter` (Conform) and `linter` (nvim-lint) declare their tools; Hangar filters them. Each async operation belongs to one buffer and stops when the buffer is wiped.
