@@ -2,6 +2,11 @@
 
 orbit.nvim is a Neovim configuration in Lua for Linux and Windows. Users run it in their own Neovim, beside their own mappings, commands and settings.
 
+## Scope
+
+- Build only the parts that the user named. A part is a command, an option, a package, a tool or a guide.
+- Write each part that a review finding or your own idea asks for as a question to the user. Do not build it. A project otherwise grows beyond its purpose.
+
 ## Code
 
 - Keep one public namespace under `orbit`.
@@ -108,6 +113,7 @@ A user can turn a module off, and an activation can fail, while Neovim runs. Aft
 ## Validation
 
 - Load the `code-quality` skill before you change code.
+- Prove a result on the program that the user runs, in its version. A test with another copy can pass while the program of the user fails.
 - Run `just check` before you push a source change. It needs Nix, which pins the tools of `just check-files`.
 - On Windows, run `just check-format`, `just schema` and `just test` instead.
 - Run `just check-files` after you change only docs, workflows or configuration.
